@@ -48,6 +48,7 @@ try {
     if ($cluster -notin $clusters.name) {
         Invoke-Checked $K3d @('cluster', 'create', $cluster,
             '--image', 'rancher/k3s:v1.33.5-k3s1', '--wait', '--timeout', '6m',
+            '--api-port', '127.0.0.1:6550',
             '--kubeconfig-update-default=false', '--kubeconfig-switch-context=false',
             '--k3s-arg', '--disable=traefik,servicelb@server:0')
     }
@@ -104,28 +105,33 @@ try {
     $goodRevision = git -C $fixture rev-parse HEAD
     $good = Invoke-Smoke $goodRevision ''
     if ($good.code -ne 0) { throw 'Initial GitOps release did not pass.' }
-    $report = ($good.output | Select-Object -Last 1) | ConvertFrom-Json
-
     if ($VerifyRollback) {
+        $reportId = kubectl -n eightd-demo exec deployment/backend -c backend -- env `
+            EIGHTD_SMOKE_URL=http://frontend:8080 node /app/ops/scripts/create-demo-report.mjs
+        if ($LASTEXITCODE -ne 0 -or $reportId -notmatch '^[a-f0-9-]{36}$') {
+            throw 'Could not create the report used to test persistence.'
+        }
         Invoke-Checked kubectl @('-n', 'eightd-demo', 'delete', 'pod', 'postgres-0', '--wait=true')
-        Invoke-Checked kubectl @('-n', 'eightd-demo', 'rollout', 'status', 'statefulset/postgres', '--timeout=180s')
-        $afterDbRestart = Invoke-Smoke $goodRevision $report.reportId
+        Invoke-Checked kubectl @('-n', 'eightd-demo', 'wait', '--for=create', 'pod/postgres-0', '--timeout=180s')
+        Invoke-Checked kubectl @('-n', 'eightd-demo', 'wait', '--for=condition=Ready', 'pod/postgres-0', '--timeout=180s')
+        $afterDbRestart = Invoke-Smoke $goodRevision $reportId
         if ($afterDbRestart.code -ne 0) { throw 'The report did not survive PostgreSQL Pod replacement.' }
 
         Invoke-Checked node (@('ops/scripts/set-release.mjs', $configPath) + $images + @('fault'))
         Invoke-Checked git @('-C', $fixture, 'add', 'ops/k8s/kustomization.yaml')
         Invoke-Checked git @('-C', $fixture, 'commit', '-m', 'Inject the controlled demo failure')
         $badRevision = git -C $fixture rev-parse HEAD
-        $bad = Invoke-Smoke $badRevision $report.reportId
+        $bad = Invoke-Smoke $badRevision $reportId
         $clock = [Diagnostics.Stopwatch]::StartNew()
         Invoke-Checked git @('-C', $fixture, 'revert', '--no-edit', $badRevision)
         $reverted = git -C $fixture rev-parse HEAD
-        $recovery = Invoke-Smoke $reverted $report.reportId
+        $recovery = Invoke-Smoke $reverted $reportId
         $clock.Stop()
         if ($bad.code -eq 0 -or ($bad.output -join ' ') -notmatch 'returned HTTP 503') {
             throw 'The broken revision did not fail the expected API check.'
         }
         if ($recovery.code -ne 0) { throw 'Rollback did not restore the report and model checks.' }
+        $report = ($recovery.output | Select-Object -Last 1) | ConvertFrom-Json
         $result = @{
             initialRevision = $goodRevision
             failedRevision = $badRevision

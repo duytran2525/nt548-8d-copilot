@@ -58,9 +58,32 @@ Remove-Item Env:EIGHTD_SMOKE_REPORT_ID
 
 Nếu backend đang khởi động, đợi trạng thái healthy rồi chạy lại kiểm tra. Sau khi dừng thử nghiệm, `docker compose --env-file .env.nt548.local -f compose.nt548.yml stop` giữ volume cho lần sau.
 
+## Chạy lại các cổng DevSecOps trên máy local
+
+Các lệnh Checkov và Trivy dùng cùng tiêu chí với CI. Checkov kiểm tra cả cấu hình đồ án và một mẫu phải bị từ chối. Quét Trivy sau khi đã build ba image Compose.
+
+```powershell
+$infra = (Resolve-Path 'ops/terraform').Path
+$checks = (Resolve-Path 'ops/scripts').Path
+docker run --rm --entrypoint python -v "${infra}:/infra:ro" -v "${checks}:/checks:ro" `
+    bridgecrew/checkov:3.2.495 /checks/check-iac.py --infra /infra
+if ($LASTEXITCODE -ne 0) { throw 'Checkov did not pass' }
+
+New-Item -ItemType Directory -Path 'ops/.local' -Force | Out-Null
+$evidence = (Resolve-Path 'ops/.local').Path
+foreach ($service in 'backend', 'frontend', 'model') {
+    docker save "eightd-${service}:demo" -o "ops/.local/${service}.tar"
+    if ($LASTEXITCODE -ne 0) { throw "Could not export $service" }
+    docker run --rm -v "${evidence}:/evidence" -v eightd-nt548-trivy:/root/.cache/trivy `
+        aquasec/trivy:0.66.0 image --input "/evidence/${service}.tar" --scanners vuln `
+        --severity CRITICAL --ignore-unfixed --exit-code 1 --format json --output "/evidence/trivy-${service}.json"
+    if ($LASTEXITCODE -ne 0) { throw "Trivy rejected $service" }
+}
+```
+
 ## Chạy K3s và diễn tập rollback local
 
-Cần k3d, kubectl, Python 3 và PowerShell 7. Sau khi build đủ ba image Compose:
+Cần k3d, kubectl, Python 3 và PowerShell 7. Cụm mới dùng cổng API `127.0.0.1:6550`. Lần đầu có thể mất vài phút để tải image. Sau khi build đủ ba image Compose:
 
 ```powershell
 pwsh -File ops/scripts/local-k3s.ps1 -K3d k3d -VerifyRollback
@@ -77,7 +100,7 @@ $env:KUBECONFIG = (Resolve-Path ops/.local/kubeconfig.yaml).Path
 kubectl -n eightd-demo port-forward svc/grafana 13000:3000
 ```
 
-App ở [cổng 8089](http://127.0.0.1:8089). Dashboard ở [cổng 13000](http://127.0.0.1:13000/d/nt548-8d). Script tạo repo GitOps local trong `ops/.local`, chạy phép thử trên revision tốt, commit lỗi demo và commit hoàn tác. File `ops/.local/gitops-evidence.json` lưu ba revision, ID báo cáo, phiên bản mô hình và thời gian phục hồi khi nghiệm thu qua.
+App ở [cổng 8089](http://127.0.0.1:8089). Dashboard ở [cổng 13000](http://127.0.0.1:13000/d/nt548-8d). Script tạo repo GitOps local trong `ops/.local`, tạo báo cáo mới qua API, thay Pod PostgreSQL, rồi kiểm tra lại đúng báo cáo đó sau commit gây lỗi và commit hoàn tác. File `ops/.local/gitops-evidence.json` lưu ba revision, ID báo cáo, phiên bản mô hình và thời gian phục hồi khi nghiệm thu qua.
 
 Kịch bản lỗi chạy trong cụm demo riêng. Backend trả HTTP 503 cho API báo cáo nhưng vẫn phản hồi health. Việc khôi phục được điều khiển qua Git. Volume dữ liệu local giúp dữ liệu tồn tại qua lần thay Pod trên cùng node. Tình huống mất node và phục hồi database từ backup nằm ngoài phần rollback ứng dụng.
 
@@ -93,13 +116,20 @@ python ops/ml/train.py --majority-baseline --output ops/ml/artifacts/rejected
 
 Lần thứ hai phải trả mã 2, ghi metrics và không sinh `model.joblib`. Điểm đo mô hình chỉ mô tả tập dữ liệu demo. Gợi ý trong UI hỗ trợ người xem phân loại, không tự thay đổi báo cáo.
 
+## Kịch bản trình bày local
+
+1. Mở [minh chứng kiểm thử](VERIFICATION.md) và đối chiếu quy trình build, kiểm thử, Checkov và Trivy với workflow.
+2. Mở một báo cáo trong 8D Copilot, bấm **Suggest defect group**, rồi chỉ ra phiên bản mô hình và cổng F1-macro.
+3. Dựng cụm trước buổi demo bằng lệnh trên bỏ cờ `-VerifyRollback`. Mở Grafana, rồi chạy lại với `-VerifyRollback` và theo dõi **Reports API status code** khi Argo CD đồng bộ revision lỗi và revision hoàn tác.
+4. Đối chiếu ID báo cáo trong log sau khi thay Pod PostgreSQL và sau rollback. Dùng `gitops-evidence.json` để trình bày ba revision và thời gian khôi phục.
+
 ## AWS và GitHub khi được phép triển khai
 
 1. Xác nhận về quyền chia sẻ repo và các gói đi kèm, tạo repo và registry riêng cho đồ án. Cấp cho cluster quyền đọc image, cho Argo CD quyền đọc nhánh GitOps, và giới hạn đường truy cập demo qua đường hầm SSH. Mô hình xác thực demo và các dịch vụ dữ liệu dùng trong phạm vi riêng.
 2. Tạo `ops/terraform/demo.tfvars` từ file ví dụ, dùng đăng nhập AWS qua profile, chạy init, validate, plan. Sau khi đối chiếu tài nguyên và chi phí, áp dụng plan để lấy IP và ID instance.
 3. Dùng Ansible với inventory chỉ chứa IP của demo node. Cài Argo CD và tạo Secret demo trên cụm. Xác nhận EC2 xuất hiện trong AWS Systems Manager trước khi dùng workflow kiểm tra qua SSM.
 4. Đưa ba image tốt đầu tiên lên registry đã duyệt, chuẩn bị `gitops-demo` với `ops/k8s` và dùng `ops/scripts/set-release.mjs` để ghi digest vào kustomization. Tạo Application `eightd` bằng `ops/scripts/kube-demo.mjs application REPO_URL gitops-demo` rồi kiểm tra phiên bản đầu tiên.
-5. Trong GitHub Actions, tạo environment `nt548-demo` và cấu hình các biến `NT548_AWS_REGION`, `NT548_INSTANCE_ID`, `NT548_AWS_ROLE_ARN`, `NT548_SMOKE_DOCUMENT`. Role OIDC dùng đúng subject của repo và environment đã cấp quyền. Environment chỉ cho phép nhánh đồ án. Bật `ENABLE_NT548_RELEASE=true` sau khi bản GitOps đầu tiên đã qua smoke test. Chạy workflow `NT548 release` từ nhánh đồ án. Trường hợp lỗi demo có thể chạy qua input `simulate_fault`.
+5. Trong GitHub Actions, tạo environment `nt548-demo` và cấu hình các biến `NT548_AWS_REGION`, `NT548_INSTANCE_ID`, `NT548_AWS_ROLE_ARN`, `NT548_SMOKE_DOCUMENT`. Role OIDC dùng đúng subject của repo và environment đã cấp quyền. Environment chỉ cho phép nhánh đồ án. Bật `ENABLE_NT548_RELEASE=true` sau khi bản GitOps đầu tiên đã qua smoke test. Một lần push lên nhánh đồ án sẽ kích hoạt `NT548 release`. Để chọn `simulate_fault` khi chạy thủ công, workflow phải có trên nhánh mặc định của repo đồ án. [Tài liệu GitHub Actions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
 Workflow kiểm tra bản đang chạy trước khi cập nhật GitOps. Sau thay đổi, workflow chờ revision mới, kiểm tra nghiệp vụ và hoàn tác commit nếu phép thử thất bại. Khi bên khác đã cập nhật GitOps trong lúc kiểm tra, workflow dừng để xem lại revision. Một lượt rollback đã khôi phục vẫn đánh dấu bản phát hành lỗi là thất bại.
 

@@ -6,7 +6,7 @@ import time
 
 
 def kubectl(command, *args, timeout=15):
-    return subprocess.run([*command, *args], text=True, capture_output=True, timeout=timeout)
+    return subprocess.run([*command, *args], encoding='utf-8', errors='replace', capture_output=True, timeout=timeout)
 
 
 def main():

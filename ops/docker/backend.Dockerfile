@@ -34,6 +34,8 @@ COPY --from=build --chown=node:node /workspace/db ./db
 COPY --from=build --chown=node:node /workspace/srv ./srv
 COPY --from=build --chown=node:node /workspace/ops/runtime/backend.mjs ./ops/runtime/backend.mjs
 COPY --from=build --chown=node:node /workspace/ops/scripts/smoke.mjs ./ops/scripts/smoke.mjs
+COPY --chown=node:node ops/scripts/create-demo-report.mjs ./ops/scripts/create-demo-report.mjs
+COPY --chown=node:node test-case-valid-sample.json ./test-case-valid-sample.json
 USER node
 EXPOSE 4008
 CMD ["node", "/app/ops/runtime/backend.mjs", "serve"]
