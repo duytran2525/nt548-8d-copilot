@@ -76,3 +76,13 @@ docs/
 # Temporary local root lock
 /BAN_CHAT_LOGIC_AI_VA_DB.pdf
 docs_sprint2/USER_FEEDBACK_SURVEY_PROPOSAL.md
+
+# NT548 demo credentials, Terraform state and model outputs
+.env.nt548.local
+ops/.local/
+ops/ml/artifacts/
+ops/terraform/.terraform/
+ops/terraform/*.tfstate*
+ops/terraform/*.tfvars
+ops/terraform/*.tfvars.json
+ops/terraform/*.tfplan

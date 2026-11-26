@@ -1,0 +1,112 @@
+# NT548.R12 · 8D Copilot DevOps
+
+**Đề tài** — Xây dựng quy trình CI/CD theo GitOps, tích hợp DevSecOps và MLOps cho ứng dụng 8D Copilot trên Kubernetes tại AWS.
+
+Ứng dụng React/Vite, SAP CAP và dữ liệu mẫu có sẵn từ dự án 8D Copilot. Nhánh `nt548/8d-devops` bổ sung môi trường container, cấu hình hạ tầng, pipeline, giám sát, khôi phục phiên bản và mô hình gợi ý nhóm lỗi. Môi trường nghiệm thu dùng dữ liệu demo và chạy riêng trên máy phát triển.
+
+[Xem các kết quả đã ghi nhận khi nghiệm thu local](VERIFICATION.md).
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    TF[Terraform tạo EC2] --> AN[Ansible cài K3s]
+    AN --> CL[Kubernetes]
+    SRC[Git và pull request] --> CI[GitHub Actions]
+    CI --> BUILD[Jest, Docker, Checkov và Trivy]
+    ML[Dữ liệu mẫu và F1-macro] --> REG[Image đã kiểm tra]
+    BUILD --> REG
+    REG --> GIT[Commit cấu hình GitOps]
+    GIT --> ARGO[Argo CD]
+    ARGO --> CL
+    CL --> DATA[React, CAP, PostgreSQL và mô hình]
+    DATA --> MON[Prometheus và Grafana]
+    DATA --> TEST[Kiểm tra báo cáo và mô hình]
+    TEST -->|Lỗi| REV[Hoàn tác commit]
+    REV --> GIT
+```
+
+| Mục | Mã triển khai | Minh chứng |
+|---|---|---|
+| Cloud, IaC, quản lý cấu hình | `ops/terraform`, `ops/ansible/k3s.yml` | Terraform validate, Ansible syntax-check. Khi có AWS, đối chiếu plan và node Ready. |
+| Git, container, CI, DevSecOps | `ops/docker`, `compose.nt548.yml`, `.github/workflows/nt548-ci.yml` | Jest, bản build sạch, smoke test và kết quả Checkov/Trivy. |
+| CD, Kubernetes, GitOps | `ops/k8s`, `ops/scripts/kube-demo.mjs` | Git commit trùng revision Argo CD đồng bộ, report đọc được từ dữ liệu mẫu. |
+| Giám sát và rollback | `ops/k8s/observability`, `ops/scripts/cloud-smoke.py`, `ops/scripts/release.sh` | API có lỗi trong khi health vẫn OK, revert Git, API phục hồi, ghi nhận thời gian. |
+| MLOps | `ops/ml`, `ops/docker/model.Dockerfile` | F1-macro trên tập test cố định. Bản dưới ngưỡng không sinh model. Thành phần 8D hiển thị gợi ý và mã phiên bản. |
+
+## Chạy Compose trên máy local
+
+Cần Node.js 22, Git, Docker Engine Linux và Docker Compose. Tại thư mục gốc của repo:
+
+```powershell
+node ops/scripts/setup-demo.mjs
+docker compose --env-file .env.nt548.local -f compose.nt548.yml build backend frontend model
+docker compose --env-file .env.nt548.local -f compose.nt548.yml up --no-build -d --wait --wait-timeout 240
+node ops/scripts/smoke.mjs
+```
+
+Mở [8D Copilot local](http://127.0.0.1:8088). Trong chi tiết một báo cáo có mô tả, bấm **Suggest defect group** để kiểm tra kết quả và phiên bản mô hình. Cổng được bind vào loopback. Tài khoản demo có mật khẩu sinh ngẫu nhiên trong file môi trường local. Frontend proxy cấp quyền demo phía máy chủ.
+
+```powershell
+$env:EIGHTD_SMOKE_REPORT_ID = node ops/scripts/create-demo-report.mjs
+$before = node ops/scripts/smoke.mjs | ConvertFrom-Json
+docker compose --env-file .env.nt548.local -f compose.nt548.yml restart backend
+$env:EIGHTD_SMOKE_REPORT_ID = $before.reportId
+node ops/scripts/smoke.mjs
+Remove-Item Env:EIGHTD_SMOKE_REPORT_ID
+```
+
+Nếu backend đang khởi động, đợi trạng thái healthy rồi chạy lại kiểm tra. Sau khi dừng thử nghiệm, `docker compose --env-file .env.nt548.local -f compose.nt548.yml stop` giữ volume cho lần sau.
+
+## Chạy K3s và diễn tập rollback local
+
+Cần k3d, kubectl, Python 3 và PowerShell 7. Sau khi build đủ ba image Compose:
+
+```powershell
+pwsh -File ops/scripts/local-k3s.ps1 -K3d k3d -VerifyRollback
+$env:KUBECONFIG = (Resolve-Path ops/.local/kubeconfig.yaml).Path
+kubectl -n eightd-demo get pods,pvc
+kubectl -n argocd get application eightd
+kubectl -n eightd-demo port-forward svc/frontend 8089:8080
+```
+
+Trong terminal thứ hai, sử dụng cùng kubeconfig để mở dashboard:
+
+```powershell
+$env:KUBECONFIG = (Resolve-Path ops/.local/kubeconfig.yaml).Path
+kubectl -n eightd-demo port-forward svc/grafana 13000:3000
+```
+
+App ở [cổng 8089](http://127.0.0.1:8089). Dashboard ở [cổng 13000](http://127.0.0.1:13000/d/nt548-8d). Script tạo repo GitOps local trong `ops/.local`, chạy phép thử trên revision tốt, commit lỗi demo và commit hoàn tác. File `ops/.local/gitops-evidence.json` lưu ba revision, ID báo cáo, phiên bản mô hình và thời gian phục hồi khi nghiệm thu qua.
+
+Kịch bản lỗi chạy trong cụm demo riêng. Backend trả HTTP 503 cho API báo cáo nhưng vẫn phản hồi health. Việc khôi phục được điều khiển qua Git. Volume dữ liệu local giúp dữ liệu tồn tại qua lần thay Pod trên cùng node. Tình huống mất node và phục hồi database từ backup nằm ngoài phần rollback ứng dụng.
+
+## Kiểm tra cổng chất lượng mô hình
+
+Data CSV gồm các tình huống mô phỏng bằng tiếng Anh và tiếng Việt, với tập huấn luyện và kiểm thử cố định. Ngưỡng mặc định là F1-macro 0,70. Chạy bằng Python 3.12 trong môi trường ảo:
+
+```powershell
+python -m pip install -r ops/ml/requirements.txt
+python ops/ml/train.py --output ops/ml/artifacts/accepted
+python ops/ml/train.py --majority-baseline --output ops/ml/artifacts/rejected
+```
+
+Lần thứ hai phải trả mã 2, ghi metrics và không sinh `model.joblib`. Điểm đo mô hình chỉ mô tả tập dữ liệu demo. Gợi ý trong UI hỗ trợ người xem phân loại, không tự thay đổi báo cáo.
+
+## AWS và GitHub khi được phép triển khai
+
+1. Xác nhận về quyền chia sẻ repo và các gói đi kèm, tạo repo và registry riêng cho đồ án. Cấp cho cluster quyền đọc image, cho Argo CD quyền đọc nhánh GitOps, và giới hạn đường truy cập demo qua đường hầm SSH. Mô hình xác thực demo và các dịch vụ dữ liệu dùng trong phạm vi riêng.
+2. Tạo `ops/terraform/demo.tfvars` từ file ví dụ, dùng đăng nhập AWS qua profile, chạy init, validate, plan. Sau khi đối chiếu tài nguyên và chi phí, áp dụng plan để lấy IP và ID instance.
+3. Dùng Ansible với inventory chỉ chứa IP của demo node. Cài Argo CD và tạo Secret demo trên cụm. Xác nhận EC2 xuất hiện trong AWS Systems Manager trước khi dùng workflow kiểm tra qua SSM.
+4. Đưa ba image tốt đầu tiên lên registry đã duyệt, chuẩn bị `gitops-demo` với `ops/k8s` và dùng `ops/scripts/set-release.mjs` để ghi digest vào kustomization. Tạo Application `eightd` bằng `ops/scripts/kube-demo.mjs application REPO_URL gitops-demo` rồi kiểm tra phiên bản đầu tiên.
+5. Trong GitHub Actions, tạo environment `nt548-demo` và cấu hình các biến `NT548_AWS_REGION`, `NT548_INSTANCE_ID`, `NT548_AWS_ROLE_ARN`, `NT548_SMOKE_DOCUMENT`. Role OIDC dùng đúng subject của repo và environment đã cấp quyền. Environment chỉ cho phép nhánh đồ án. Bật `ENABLE_NT548_RELEASE=true` sau khi bản GitOps đầu tiên đã qua smoke test. Chạy workflow `NT548 release` từ nhánh đồ án. Trường hợp lỗi demo có thể chạy qua input `simulate_fault`.
+
+Workflow kiểm tra bản đang chạy trước khi cập nhật GitOps. Sau thay đổi, workflow chờ revision mới, kiểm tra nghiệp vụ và hoàn tác commit nếu phép thử thất bại. Khi bên khác đã cập nhật GitOps trong lúc kiểm tra, workflow dừng để xem lại revision. Một lượt rollback đã khôi phục vẫn đánh dấu bản phát hành lỗi là thất bại.
+
+## Tài liệu tham khảo
+
+- [CAP PostgreSQL](https://cap.cloud.sap/docs/guides/databases/postgres)
+- [Argo CD automated sync](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/)
+- [K3s storage](https://docs.k3s.io/add-ons/storage)
+- [OIDC AWS cho GitHub Actions](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
+- [Phân loại văn bản và đánh giá với scikit-learn](https://scikit-learn.org/stable/auto_examples/model_selection/grid_search_text_feature_extraction.html)

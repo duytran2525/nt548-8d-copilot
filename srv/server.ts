@@ -78,10 +78,11 @@ cds.on('bootstrap', (app: express.Application) => {
 
     app.get('/health/ready', async (req, res) => {
         try {
-            await cds.connect.to('db');
+            const db = await cds.connect.to('db');
+            await db.run(cds.ql.SELECT.one.from('cnma.proresolve.Reports').columns('ID'));
             res.json({ status: 'ready', checks: { db: 'ok' } });
-        } catch (error: any) {
-            res.status(503).json({ status: 'not ready', error: error.message });
+        } catch {
+            res.status(503).json({ status: 'not ready', checks: { db: 'unavailable' } });
         }
     });
 

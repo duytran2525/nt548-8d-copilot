@@ -243,6 +243,47 @@ function runDownstreamInBackground(
 }
 
 export function registerEightDHandlers(srv: any): void {
+    srv.on('suggestDefectGroup', async (req: any) => {
+        const input = req.data?.description;
+        const description = typeof input === 'string' ? input.trim() : '';
+        if (!description || description.length > 1000) {
+            return req.reject(400, 'Provide a description of 1 to 1000 characters.');
+        }
+
+        const modelUrl = process.env.EIGHTD_MODEL_URL;
+        if (!modelUrl) return req.reject(503, 'Defect group suggestion is unavailable.');
+
+        let payload: unknown;
+        try {
+            const response = await fetch(new URL('/predict', modelUrl), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ description }),
+                signal: AbortSignal.timeout(3500),
+            });
+            if (!response.ok) return req.reject(503, 'Defect group suggestion is unavailable.');
+            payload = await response.json();
+        } catch {
+            return req.reject(503, 'Defect group suggestion is unavailable.');
+        }
+
+        if (!payload || typeof payload !== 'object') {
+            return req.reject(502, 'The suggestion service returned an invalid response.');
+        }
+        const result = payload as { group?: unknown; confidence?: unknown; modelVersion?: unknown };
+        if (typeof result.group !== 'string' || !['surface', 'dimensional', 'assembly'].includes(result.group)
+            || typeof result.confidence !== 'number' || !Number.isFinite(result.confidence)
+            || result.confidence < 0 || result.confidence > 1 || typeof result.modelVersion !== 'string'
+            || !/^[a-f0-9]{16}$/.test(result.modelVersion)) {
+            return req.reject(502, 'The suggestion service returned an invalid response.');
+        }
+        return {
+            defectGroup: result.group,
+            confidence: result.confidence,
+            modelVersion: result.modelVersion,
+        };
+    });
+
 
     // ── analyzeFromJson ──────────────────────────────────────────────────────
     srv.on('analyzeFromJson', async (req: any) => {

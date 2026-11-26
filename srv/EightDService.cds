@@ -11,6 +11,13 @@ using { cnma.proresolve as ns } from '../db/schema/schema';
 @path: '/api/cnma/EIGHTD_SRV'
 @(requires: 'authenticated-user')
 service EightDService {
+    type DefectGroupSuggestion : {
+        defectGroup  : String(32);
+        confidence   : Decimal(5, 4);
+        modelVersion : String(64);
+    };
+
+    action suggestDefectGroup(description : String(1000)) returns DefectGroupSuggestion;
 
     /**
      * Báo cáo 8D. Đọc kèm disciplines bằng `?$expand=disciplines`.

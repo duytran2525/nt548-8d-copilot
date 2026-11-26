@@ -1,0 +1,26 @@
+map $http_authorization $eightd_authorization {
+    "" "${EIGHTD_DEMO_AUTH_HEADER}";
+    default $http_authorization;
+}
+
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    index index.html;
+    client_max_body_size 10m;
+
+    location = /live {
+        default_type text/plain;
+        return 200 "frontend ready\n";
+    }
+
+    location ~ ^/(api|odata|identity(?:-admin)?|workflow(?:-admin)?|health)(/|$) {
+        proxy_pass ${EIGHTD_BACKEND_ORIGIN};
+        proxy_set_header Host $host;
+        proxy_set_header Authorization $eightd_authorization;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

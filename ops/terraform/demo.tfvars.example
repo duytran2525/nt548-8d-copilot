@@ -1,0 +1,7 @@
+region         = "ap-southeast-1"
+operator_cidr  = "203.0.113.1/32"
+ssh_public_key = "ssh-ed25519 REPLACE_WITH_PUBLIC_KEY"
+
+# Example subject only. Match the exact sub claim for the approved repo and environment.
+# github_oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+# github_oidc_subject      = "repo:OWNER/REPO:environment:nt548-demo"

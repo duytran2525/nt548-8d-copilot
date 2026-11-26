@@ -1,0 +1,77 @@
+name: eightd-nt548
+x-backend-runtime: &backend-runtime
+  image: eightd-backend:demo
+  environment: &backend-environment
+    POSTGRES_HOST: postgres
+    POSTGRES_DB: eightd_demo
+    POSTGRES_USER: eightd
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node ops/scripts/setup-demo.mjs}
+    EIGHTD_DEMO_PASSWORD: ${EIGHTD_DEMO_PASSWORD:?Run node ops/scripts/setup-demo.mjs}
+    EIGHTD_MODEL_URL: http://model:8000
+    MOCK_LLM: "true"
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.2-pg16
+    environment:
+      POSTGRES_DB: eightd_demo
+      POSTGRES_USER: eightd
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node ops/scripts/setup-demo.mjs}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "eightd", "-d", "eightd_demo"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  migrate:
+    <<: *backend-runtime
+    pull_policy: never
+    command: ["node", "/app/ops/runtime/backend.mjs", "migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  backend:
+    <<: *backend-runtime
+    build:
+      context: .
+      dockerfile: ops/docker/backend.Dockerfile
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4008/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      start_period: 25s
+      retries: 30
+  model:
+    image: eightd-model:demo
+    build:
+      context: .
+      dockerfile: ops/docker/model.Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  frontend:
+    image: eightd-frontend:demo
+    build:
+      context: .
+      dockerfile: ops/docker/frontend.Dockerfile
+    environment:
+      EIGHTD_BACKEND_ORIGIN: http://backend:4008
+      EIGHTD_DEMO_AUTH_HEADER: ${EIGHTD_DEMO_AUTH_HEADER:?Run node ops/scripts/setup-demo.mjs}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8088:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/live"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  pgdata:

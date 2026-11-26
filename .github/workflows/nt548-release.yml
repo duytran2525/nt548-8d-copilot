@@ -1,0 +1,75 @@
+name: NT548 release
+
+on:
+  push:
+    branches: [nt548/8d-devops]
+  workflow_dispatch:
+    inputs:
+      simulate_fault:
+        description: Trigger a controlled failure in the demo namespace
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eightd-nt548-demo-release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/nt548/8d-devops' && vars.ENABLE_NT548_RELEASE == 'true'
+    uses: ./.github/workflows/nt548-ci.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: nt548-demo
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    env:
+      GITOPS_BRANCH: gitops-demo
+      AWS_REGION: ${{ vars.NT548_AWS_REGION }}
+      NODE_ID: ${{ vars.NT548_INSTANCE_ID }}
+      SMOKE_DOCUMENT: ${{ vars.NT548_SMOKE_DOCUMENT }}
+      SIMULATE_FAULT: ${{ inputs.simulate_fault }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ vars.NT548_AWS_REGION }}
+          role-to-assume: ${{ vars.NT548_AWS_ROLE_ARN }}
+      - name: Build, scan and publish immutable runtime images
+        id: images
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          owner_repo=$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          for service in frontend backend model; do
+            component="ghcr.io/$owner_repo/eightd-$service"
+            image="$component:$GITHUB_SHA"
+            docker build --file "ops/docker/$service.Dockerfile" --tag "$image" .
+            docker save "$image" -o "$RUNNER_TEMP/image.tar"
+            docker run --rm \
+              -v "$RUNNER_TEMP/image.tar:/scan/image.tar:ro" \
+              -v eightd-trivy:/root/.cache/trivy \
+              aquasec/trivy:0.66.0 image --input /scan/image.tar --scanners vuln \
+              --ignore-unfixed --severity CRITICAL --exit-code 1
+            docker push "$image"
+            digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -F "$component@" | head -1)
+            test -n "$digest"
+            printf '%s=%s\n' "$service" "$digest" >> "$GITHUB_OUTPUT"
+          done
+      - name: Reconcile, verify and recover on failure
+        env:
+          IMAGE_FRONTEND: ${{ steps.images.outputs.frontend }}
+          IMAGE_BACKEND: ${{ steps.images.outputs.backend }}
+          IMAGE_MODEL: ${{ steps.images.outputs.model }}
+        run: bash ops/scripts/release.sh

@@ -1,0 +1,11 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/command",
+    "value": [
+      "node",
+      "-e",
+      "const http = require('node:http');\nhttp.createServer((request, response) => {\n    response.setHeader('Content-Type', 'application/json');\n    if (request.url === '/health' || request.url === '/health/ready') {\n        response.end(JSON.stringify({ status: request.url === '/health' ? 'ok' : 'ready' }));\n        return;\n    }\n    response.statusCode = 503;\n    response.end(JSON.stringify({ error: 'NT548 controlled demo failure' }));\n}).listen(4008, '0.0.0.0');"
+    ]
+  }
+]

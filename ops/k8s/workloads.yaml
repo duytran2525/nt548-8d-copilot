@@ -1,0 +1,187 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: {app: postgres}
+  ports:
+    - {name: postgres, port: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:0.8.2-pg16
+          ports: [{name: postgres, containerPort: 5432}]
+          env:
+            - {name: POSTGRES_DB, value: eightd_demo}
+            - {name: POSTGRES_USER, value: eightd}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: eightd-credentials, key: POSTGRES_PASSWORD}
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "eightd", "-d", "eightd_demo"]
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 200Mi}
+            limits: {memory: 768Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: {storage: 3Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector: {app: backend}
+  ports:
+    - {name: http, port: 4008}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: eightd-registry}]
+      initContainers:
+        - name: migrate
+          image: eightd-backend:demo
+          imagePullPolicy: IfNotPresent
+          command: ["node", "/app/ops/runtime/backend.mjs", "migrate"]
+          env: &backendEnv
+            - {name: POSTGRES_HOST, value: postgres}
+            - {name: POSTGRES_DB, value: eightd_demo}
+            - {name: POSTGRES_USER, value: eightd}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: eightd-credentials, key: POSTGRES_PASSWORD}
+            - name: EIGHTD_DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: eightd-credentials, key: EIGHTD_DEMO_PASSWORD}
+            - {name: EIGHTD_MODEL_URL, value: "http://model:8000"}
+            - {name: MOCK_LLM, value: "true"}
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: 768Mi}
+      containers:
+        - name: backend
+          image: eightd-backend:demo
+          imagePullPolicy: IfNotPresent
+          env: *backendEnv
+          ports: [{name: http, containerPort: 4008}]
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1024Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector: {app: frontend}
+  ports:
+    - {name: http, port: 8080}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: frontend}
+  template:
+    metadata:
+      labels: {app: frontend}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: eightd-registry}]
+      containers:
+        - name: frontend
+          image: eightd-frontend:demo
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: EIGHTD_BACKEND_ORIGIN, value: "http://backend:4008"}
+            - name: EIGHTD_DEMO_AUTH_HEADER
+              valueFrom:
+                secretKeyRef: {name: eightd-credentials, key: EIGHTD_DEMO_AUTH_HEADER}
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /live, port: http}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model
+spec:
+  selector: {app: model}
+  ports:
+    - {name: http, port: 8000}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: model}
+  template:
+    metadata:
+      labels: {app: model}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: eightd-registry}]
+      containers:
+        - name: model
+          image: eightd-model:demo
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 4
+          resources:
+            requests: {cpu: 80m, memory: 140Mi}
+            limits: {memory: 512Mi}

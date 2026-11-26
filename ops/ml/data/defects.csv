@@ -1,0 +1,64 @@
+case_id,split,label,description
+surface-01,train,surface,Shallow scratch across the painted door after polishing
+surface-02,train,surface,Black specks embedded in the clear coat of the hood
+surface-03,train,surface,Finish has small blisters after cure in paint booth
+surface-04,train,surface,Visible pitting on the anodized bracket face
+surface-05,train,surface,Coating peels off the panel near the leading edge
+surface-06,train,surface,Shiny streaks and irregular paint texture on handle
+surface-07,train,surface,Dent impression left on exterior skin after stamping
+surface-08,train,surface,Scuff marks on the visible plastic bezel after handling
+surface-09,train,surface,Orange peel in the decorative finish at final inspection
+surface-10,train,surface,Oil smudge and contamination on the clean coating
+surface-11,train,surface,Vết xước dài xuất hiện trên bề mặt của chi tiết sơn
+surface-12,train,surface,Bề mặt có đốm đen và lớp phủ sần sau sấy
+surface-13,train,surface,Lớp sơn bị bong và mặt ngoài có vết rỗ nhỏ
+surface-14,train,surface,Mặt ngoài chi tiết có vết lõm và bavia thấy rõ
+surface-15,train,surface,Phát hiện trầy và loang màu trên vỏ nhựa
+surface-16,train,surface,Chi tiết mạ có bọt khí và rỗ bề mặt
+dimensional-01,train,dimensional,Bore diameter measured above the upper tolerance limit
+dimensional-02,train,dimensional,Part thickness below specification at the center section
+dimensional-03,train,dimensional,Length exceeds the drawing tolerance on measured samples
+dimensional-04,train,dimensional,Caliper confirms the shaft outside diameter is undersized
+dimensional-05,train,dimensional,Slot width is outside tolerance on the coordinate measurement
+dimensional-06,train,dimensional,Measured roundness and flatness fail the inspection limits
+dimensional-07,train,dimensional,Hole positions deviate from the drawing reference dimensions
+dimensional-08,train,dimensional,Gauge rejects an oversize pin before assembly
+dimensional-09,train,dimensional,Width of the machined flange is shorter than specified
+dimensional-10,train,dimensional,Axis concentricity value exceeds dimensional tolerance
+dimensional-11,train,dimensional,Đo đường kính ngoài vượt giới hạn dung sai của bản vẽ
+dimensional-12,train,dimensional,Chiều dày không đạt kích thước quy định
+dimensional-13,train,dimensional,Chiều rộng đo bằng thước cặp nhỏ hơn giới hạn
+dimensional-14,train,dimensional,Kích thước lỗ sai dung sai và đường kính bị hụt
+dimensional-15,train,dimensional,Sai số chiều dài lớn hơn mức dung sai cho phép
+dimensional-16,train,dimensional,Độ phẳng đo được vượt yêu cầu kích thước kiểm tra
+assembly-01,train,assembly,Retaining clip missing from completed assembly
+assembly-02,train,assembly,Connector fitted in reverse orientation at the station
+assembly-03,train,assembly,Bolt left loose after the specified torque sequence
+assembly-04,train,assembly,Wrong fastener installed and latch will not engage
+assembly-05,train,assembly,Wire harness not fully seated in its connector
+assembly-06,train,assembly,Gasket omitted during installation of the cover
+assembly-07,train,assembly,Fastening screw missing on reassembled fixture
+assembly-08,train,assembly,Assembly operator installed the spacer upside down
+assembly-09,train,assembly,Mounting tabs not locked and bracket detaches in shake test
+assembly-10,train,assembly,Lock pin was never fitted into the installed hinge
+assembly-11,train,assembly,Thiếu chốt khóa sau khi lắp ráp cụm cửa
+assembly-12,train,assembly,Ốc không siết đủ lực tại trạm lắp ráp
+assembly-13,train,assembly,Đầu nối bị lắp ngược chiều trên cụm dây
+assembly-14,train,assembly,Quên lắp gioăng khi ghép nắp cụm máy
+assembly-15,train,assembly,Kẹp giữ bị thiếu làm giắc cắm không khóa
+assembly-16,train,assembly,Lắp nhầm vít và chốt không gài đúng vị trí
+surface-h01,test,surface,Customer returned the fender for patchy coating and scattered pinholes
+surface-h02,test,surface,At visual audit several knobs show rub marks on the finish
+surface-h03,test,surface,A hairline scratch can be seen from the polished side under light
+surface-h04,test,surface,Lớp phủ bên ngoài đổi màu và có nhiều vết xước li ti
+surface-h05,test,surface,Kiểm tra ngoại quan thấy sơn bị phồng rộp ở viền
+dimensional-h01,test,dimensional,The measured groove width misses the nominal drawing dimension
+dimensional-h02,test,dimensional,Micrometer identifies insufficient thickness near the hinge
+dimensional-h03,test,dimensional,Final gauge cannot accept the oversize diameter of the collar
+dimensional-h04,test,dimensional,Đường kính trong nằm ngoài khoảng dung sai kỹ thuật
+dimensional-h05,test,dimensional,Kết quả đo sai chiều dài tiêu chuẩn trên mặt bích
+assembly-h01,test,assembly,End of line audit finds the spring clip still loose in the bag
+assembly-h02,test,assembly,Operator mounted both connectors backwards and they do not lock
+assembly-h03,test,assembly,Upper cover separates because the two locking screws are missing
+assembly-h04,test,assembly,Kiểm tra cuối dây chuyền phát hiện thiếu bu lông để lắp giá đỡ
+assembly-h05,test,assembly,Giắc cắm lắp chưa hết hành trình nên chốt không khóa

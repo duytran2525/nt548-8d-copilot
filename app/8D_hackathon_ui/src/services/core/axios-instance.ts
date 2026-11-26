@@ -18,7 +18,8 @@ const axiosInstance: AxiosInstance = axios.create({
     baseURL: backendUrl,
     headers: {
         'Content-Type': 'application/json',
-        Authorization: 'Basic YWRtaW46MTIz',
+        ...(import.meta.env.VITE_NT548_DEMO === 'true'
+            ? {} : { Authorization: 'Basic YWRtaW46MTIz' }),
     },
     withCredentials: true,
     timeout: 0,

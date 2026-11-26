@@ -79,7 +79,7 @@ entity Reports : cuid, managed {
      * tạo hai báo cáo song song, mỗi cái có một nguyên nhân gốc riêng. Nhiều NULL
      * được phép — chỉ khi có giá trị thì mới bị ép duy nhất.
      */
-    sourceDefectId    : String(30)  @assert.unique;
+    sourceDefectId    : String(36)  @assert.unique;
 
     // ── Ba cột của worklist ──────────────────────────────────────────────────
     // Cả ba đã nằm trong `caseContext` từ lâu. Nhưng `caseContext` là một cột

@@ -1,0 +1,77 @@
+---
+- name: Prepare the isolated NT548 demo node
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    k3s_version: "v1.33.5+k3s1"
+  tasks:
+    - name: Install prerequisites for TLS and smoke checks
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, python3]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create K3s configuration directory
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        mode: "0755"
+
+    - name: Configure the private demo control plane
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/config.yaml
+        mode: "0644"
+        content: |
+          write-kubeconfig-mode: "0600"
+          disable:
+            - traefik
+            - servicelb
+      notify: Restart K3s
+
+    - name: Check the installed version
+      ansible.builtin.command: /usr/local/bin/k3s --version
+      register: installed_k3s
+      changed_when: false
+      failed_when: false
+
+    - name: Install the pinned K3s version
+      when: k3s_version not in installed_k3s.stdout
+      block:
+        - name: Fetch the K3s installer
+          ansible.builtin.get_url:
+            url: https://get.k3s.io
+            dest: /usr/local/src/eightd-k3s-install.sh
+            mode: "0755"
+
+        - name: Install K3s
+          ansible.builtin.command: /usr/local/src/eightd-k3s-install.sh
+          environment:
+            INSTALL_K3S_VERSION: "{{ k3s_version }}"
+
+    - name: Create directory for the SSM smoke command
+      ansible.builtin.file:
+        path: /usr/local/lib/eightd
+        state: directory
+        mode: "0755"
+
+    - name: Install the release verification script
+      ansible.builtin.copy:
+        src: ../scripts/cloud-smoke.py
+        dest: /usr/local/lib/eightd/cloud-smoke.py
+        mode: "0644"
+
+    - name: Apply K3s configuration changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait for the K3s node to be ready
+      ansible.builtin.command:
+        argv: [/usr/local/bin/k3s, kubectl, wait, --for=condition=Ready, node, --all, --timeout=120s]
+      changed_when: false
+
+  handlers:
+    - name: Restart K3s
+      ansible.builtin.systemd:
+        name: k3s
+        state: restarted

@@ -39,6 +39,7 @@ import { ActionChecklist, parseCaseActions } from './action-checklist';
 import { EvidenceTab } from './evidence-tab';
 import { CaseStepper } from './case-stepper';
 import { CaseCommitments } from './case-commitments';
+import { DefectGroupSuggestion } from './defect-group-suggestion';
 import { AuditTrailPanel } from './audit-trail-panel';
 import { StopsButton } from './stops-panel';
 import { export8DToExcel } from './export-8d-excel';
@@ -253,6 +254,9 @@ export function EightDDetailPage() {
                     </div>
 
                     <p className="text-sm text-muted-foreground mt-1">{report.symptomShortText}</p>
+                    {import.meta.env.VITE_NT548_DEMO === 'true' && report.symptomShortText && (
+                        <DefectGroupSuggestion key={report.ID} description={report.symptomShortText} />
+                    )}
 
                     {/*
                       * Nguồn của case: lỗi nào đã sinh ra báo cáo này.

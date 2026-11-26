@@ -6,6 +6,8 @@ An AI assistant for manufacturing quality teams that connects defect records, in
 
 ## Quick Links
 
+- [NT548 DevOps demo and verification guide](ops/README.md)
+
 - [Web demo](https://8-d-problem-solving.vercel.app) - Check availability and the active configuration before presenting.
 - [Source repository](https://github.com/DungTruong1610/8D_problem_solving) - Project source and commit history.
 - [Presentation and demo materials](https://drive.google.com/drive/folders/1ZnBpoWzBxXvv8eobXfoleg5ysYx4y-nm) - Shared Google Drive folder for AI4Biz slides, demo videos and supporting documents.
