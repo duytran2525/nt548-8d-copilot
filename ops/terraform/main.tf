@@ -71,6 +71,7 @@ resource "aws_key_pair" "operator" {
 }
 
 resource "aws_iam_role" "node" {
+  count       = var.academy_lab ? 0 : 1
   name_prefix = "eightd-nt548-node-"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -83,13 +84,20 @@ resource "aws_iam_role" "node" {
 }
 
 resource "aws_iam_role_policy_attachment" "ssm" {
-  role       = aws_iam_role.node.name
+  count      = var.academy_lab ? 0 : 1
+  role       = aws_iam_role.node[0].name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
 resource "aws_iam_instance_profile" "node" {
+  count       = var.academy_lab ? 0 : 1
   name_prefix = "eightd-nt548-"
-  role        = aws_iam_role.node.name
+  role        = aws_iam_role.node[0].name
+}
+
+data "aws_iam_instance_profile" "academy" {
+  count = var.academy_lab ? 1 : 0
+  name  = "LabInstanceProfile"
 }
 
 resource "aws_instance" "demo" {
@@ -99,7 +107,14 @@ resource "aws_instance" "demo" {
   associate_public_ip_address = true
   vpc_security_group_ids      = [aws_security_group.demo.id]
   key_name                    = aws_key_pair.operator.key_name
-  iam_instance_profile        = aws_iam_instance_profile.node.name
+  iam_instance_profile        = var.academy_lab ? data.aws_iam_instance_profile.academy[0].name : aws_iam_instance_profile.node[0].name
+
+  dynamic "credit_specification" {
+    for_each = var.academy_lab && startswith(var.instance_type, "t3") ? [1] : []
+    content {
+      cpu_credits = "standard"
+    }
+  }
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
@@ -111,14 +126,16 @@ resource "aws_instance" "demo" {
     volume_type = "gp3"
   }
 
-  tags = { Name = "eightd-nt548-k3s" }
+  depends_on = [aws_route_table_association.demo]
+  tags       = { Name = "eightd-nt548-k3s", Course = "NT548.R12" }
 }
 
 locals {
-  github_deploy_enabled = var.github_oidc_provider_arn != null && var.github_oidc_subject != null
+  github_deploy_enabled = !var.academy_lab && var.github_oidc_provider_arn != null && var.github_oidc_subject != null
 }
 
 resource "aws_ssm_document" "smoke" {
+  count         = var.academy_lab ? 0 : 1
   name          = "eightd-nt548-release-smoke"
   document_type = "Command"
   content = jsonencode({
@@ -170,7 +187,7 @@ resource "aws_iam_role_policy" "smoke" {
       {
         Effect   = "Allow"
         Action   = ["ssm:SendCommand"]
-        Resource = [aws_ssm_document.smoke.arn, aws_instance.demo.arn]
+        Resource = [aws_ssm_document.smoke[0].arn, aws_instance.demo.arn]
       },
       {
         Effect   = "Allow"
@@ -179,4 +196,24 @@ resource "aws_iam_role_policy" "smoke" {
       }
     ]
   })
+}
+
+moved {
+  from = aws_iam_role.node
+  to   = aws_iam_role.node[0]
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.ssm
+  to   = aws_iam_role_policy_attachment.ssm[0]
+}
+
+moved {
+  from = aws_iam_instance_profile.node
+  to   = aws_iam_instance_profile.node[0]
+}
+
+moved {
+  from = aws_ssm_document.smoke
+  to   = aws_ssm_document.smoke[0]
 }

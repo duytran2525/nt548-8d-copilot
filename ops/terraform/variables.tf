@@ -3,6 +3,12 @@ variable "region" {
   description = "AWS region authorized for the isolated demo."
 }
 
+variable "academy_lab" {
+  type        = bool
+  default     = false
+  description = "Reuse the AWS Academy instance profile and omit IAM and SSM resources the lab does not grant."
+}
+
 variable "instance_type" {
   type        = string
   default     = "t3.large"

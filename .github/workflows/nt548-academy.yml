@@ -1,0 +1,40 @@
+name: NT548 Academy deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      simulate_fault:
+        description: Verify automatic rollback using the isolated demo failure
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nt548-academy-deployment
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/nt548/8d-devops' && vars.ENABLE_NT548_ACADEMY == 'true'
+    uses: ./.github/workflows/nt548-ci.yml
+    with:
+      export_images: true
+
+  deploy:
+    needs: verify
+    runs-on: [self-hosted, linux, x64, nt548-academy]
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: nt548-verified-images
+          path: ${{ runner.temp }}/nt548-verified-images
+      - name: Reconcile and verify the Academy deployment
+        env:
+          SIMULATE_FAULT: ${{ inputs.simulate_fault }}
+        run: bash ops/scripts/release-academy.sh "$RUNNER_TEMP/nt548-verified-images"

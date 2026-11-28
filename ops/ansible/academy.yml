@@ -1,0 +1,140 @@
+---
+- name: Install tools used by the Academy release job
+  ansible.builtin.apt:
+    name: [git, nodejs, rsync, openssl, libicu74]
+    state: present
+
+- name: Create the dedicated release account
+  ansible.builtin.user:
+    name: eightd-ci
+    shell: /bin/bash
+    create_home: true
+
+- name: Create GitOps directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - {path: /srv/eightd, owner: root}
+    - {path: /srv/eightd/gitops, owner: eightd-ci}
+
+- name: Initialize the release repository
+  ansible.builtin.command:
+    argv: [runuser, -u, eightd-ci, --, git, -C, /srv/eightd/gitops, init, --initial-branch=gitops-demo]
+    creates: /srv/eightd/gitops/.git/HEAD
+
+- name: Export only the GitOps repository
+  ansible.builtin.copy:
+    content: ""
+    dest: /srv/eightd/gitops/.git/git-daemon-export-ok
+    mode: "0644"
+
+- name: Configure the internal read-only Git service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/eightd-gitops.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=8D GitOps repository
+      After=network-online.target
+      Wants=network-online.target
+      [Service]
+      User=eightd-ci
+      ExecStart=/usr/bin/git daemon --reuseaddr --listen={{ ansible_default_ipv4.address }} --base-path=/srv/eightd --strict-paths /srv/eightd/gitops/.git
+      NoNewPrivileges=true
+      PrivateTmp=true
+      Restart=on-failure
+      [Install]
+      WantedBy=multi-user.target
+  register: git_service
+
+- name: Start the private Git service
+  ansible.builtin.systemd:
+    name: eightd-gitops
+    daemon_reload: true
+    enabled: true
+    state: "{{ 'restarted' if git_service.changed else 'started' }}"
+
+- name: Install the restricted release command
+  ansible.builtin.copy:
+    src: ../scripts/academy-node.sh
+    dest: /usr/local/lib/eightd/academy-node
+    mode: "0755"
+
+- name: Grant access only to the release command
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/eightd-ci
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+    content: "eightd-ci ALL=(root) NOPASSWD: /usr/local/lib/eightd/academy-node\n"
+
+- name: Check namespaces
+  ansible.builtin.command:
+    argv: [/usr/local/bin/k3s, kubectl, get, namespace, "{{ item }}", --ignore-not-found, -o, name]
+  loop: [argocd, eightd-demo]
+  register: demo_namespaces
+  changed_when: false
+
+- name: Create missing namespaces
+  ansible.builtin.command:
+    argv: [/usr/local/bin/k3s, kubectl, create, namespace, "{{ item.item }}"]
+  when: item.stdout == ''
+  loop: "{{ demo_namespaces.results }}"
+
+- name: Generate namespace credentials on the node
+  ansible.builtin.shell: |
+    set -eu
+    k3s=/usr/local/bin/k3s
+    if [ -n "$($k3s kubectl -n eightd-demo get secret eightd-credentials --ignore-not-found -o name)" ]; then exit 0; fi
+    db=$(openssl rand -hex 24)
+    demo=$(openssl rand -hex 24)
+    header=$(printf 'admin:%s' "$demo" | base64 -w0)
+    $k3s kubectl -n eightd-demo create secret generic eightd-credentials \
+      --from-literal="POSTGRES_PASSWORD=$db" --from-literal="EIGHTD_DEMO_PASSWORD=$demo" \
+      --from-literal="EIGHTD_DEMO_AUTH_HEADER=Basic $header"
+  register: demo_credentials
+  changed_when: "'created' in demo_credentials.stdout"
+  no_log: true
+
+- name: Fetch the pinned Argo CD manifests
+  ansible.builtin.get_url:
+    url: https://raw.githubusercontent.com/argoproj/argo-cd/v3.1.9/manifests/install.yaml
+    dest: /usr/local/lib/eightd/argocd.yaml
+    mode: "0644"
+
+- name: Install Argo CD
+  ansible.builtin.command:
+    argv: [/usr/local/bin/k3s, kubectl, apply, --server-side, --force-conflicts, -n, argocd, -f, /usr/local/lib/eightd/argocd.yaml]
+  changed_when: true
+
+- name: Configure the application source on this node
+  ansible.builtin.copy:
+    dest: /usr/local/lib/eightd/academy-application.yaml
+    mode: "0644"
+    content: |
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata:
+        name: eightd
+        namespace: argocd
+      spec:
+        project: default
+        source:
+          repoURL: git://{{ ansible_default_ipv4.address }}/gitops/.git
+          targetRevision: gitops-demo
+          path: ops/k8s
+        destination:
+          server: https://kubernetes.default.svc
+          namespace: eightd-demo
+        syncPolicy:
+          automated:
+            prune: true
+            selfHeal: true
+
+- name: Create or update the GitOps application
+  ansible.builtin.command:
+    argv: [/usr/local/bin/k3s, kubectl, apply, -f, /usr/local/lib/eightd/academy-application.yaml]
+  register: academy_application
+  changed_when: "'created' in academy_application.stdout or 'configured' in academy_application.stdout"

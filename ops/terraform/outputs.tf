@@ -7,7 +7,7 @@ output "instance_id" {
 }
 
 output "smoke_document" {
-  value = aws_ssm_document.smoke.name
+  value = try(aws_ssm_document.smoke[0].name, null)
 }
 
 output "github_deploy_role_arn" {
