@@ -4,7 +4,7 @@
 
 Ứng dụng React/Vite, SAP CAP và dữ liệu mẫu có sẵn từ dự án 8D Copilot. Nhánh `nt548/8d-devops` bổ sung môi trường container, cấu hình hạ tầng, pipeline, giám sát, khôi phục phiên bản và mô hình gợi ý nhóm lỗi. Môi trường nghiệm thu dùng dữ liệu demo và chạy riêng trên máy phát triển.
 
-[Xem các kết quả đã ghi nhận khi nghiệm thu local](VERIFICATION.md).
+[Xem minh chứng nghiệm thu trên máy local và AWS Academy](VERIFICATION.md).
 
 ## Kiến trúc
 
@@ -124,6 +124,8 @@ Lần thứ hai phải trả mã 2, ghi metrics và không sinh `model.joblib`. 
 4. Đối chiếu ID báo cáo trong log sau khi thay Pod PostgreSQL và sau rollback. Dùng `gitops-evidence.json` để trình bày ba revision và thời gian khôi phục.
 
 ## AWS và GitHub khi được phép triển khai
+
+Môi trường của môn dùng [hướng dẫn AWS Academy](ACADEMY.md), với GitHub-hosted runner kiểm tra bản build và runner trên EC2 thực hiện GitOps. Các bước dưới đây áp dụng khi tài khoản AWS cho phép tạo IAM role và định danh OIDC.
 
 1. Xác nhận về quyền chia sẻ repo và các gói đi kèm, tạo repo và registry riêng cho đồ án. Cấp cho cluster quyền đọc image, cho Argo CD quyền đọc nhánh GitOps, và giới hạn đường truy cập demo qua đường hầm SSH. Mô hình xác thực demo và các dịch vụ dữ liệu dùng trong phạm vi riêng.
 2. Tạo `ops/terraform/demo.tfvars` từ file ví dụ, dùng đăng nhập AWS qua profile, chạy init, validate, plan. Sau khi đối chiếu tài nguyên và chi phí, áp dụng plan để lấy IP và ID instance.
