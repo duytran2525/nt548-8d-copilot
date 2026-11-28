@@ -1,6 +1,9 @@
 name: NT548 Academy deployment
 
 on:
+  push:
+    branches: [nt548/8d-devops]
+    paths: [.github/workflows/nt548-academy.yml]
   workflow_dispatch:
     inputs:
       simulate_fault:
@@ -17,7 +20,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.ref == 'refs/heads/nt548/8d-devops' && vars.ENABLE_NT548_ACADEMY == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/nt548/8d-devops' && vars.ENABLE_NT548_ACADEMY == 'true'
     uses: ./.github/workflows/nt548-ci.yml
     with:
       export_images: true
