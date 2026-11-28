@@ -25,8 +25,49 @@ jobs:
     with:
       export_images: true
 
-  deploy:
+  publish:
     needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nt548-verified-images
+          path: ${{ runner.temp }}/nt548-verified-images
+      - name: Publish the verified images to the private registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact_dir="$RUNNER_TEMP/nt548-verified-images"
+          mapfile -t refs < "$artifact_dir/images.txt"
+          [[ ${#refs[@]} -eq 3 ]]
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          services=(frontend backend model)
+          for index in "${!services[@]}"; do
+            service=${services[index]}
+            [[ ${refs[index]} =~ ^eightd-$service:verified-[a-f0-9]{12}$ ]]
+            docker load --input "$artifact_dir/$service.tar.gz"
+            package="$prefix/eightd-$service"
+            image="$package:$GITHUB_SHA"
+            docker tag "${refs[index]}" "$image"
+            docker push "$image"
+            digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -F "$package@sha256:")
+            printf '%s\n' "$digest" >> "$RUNNER_TEMP/nt548-registry-digests.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nt548-registry-evidence
+          path: ${{ runner.temp }}/nt548-registry-digests.txt
+
+  deploy:
+    needs: publish
     runs-on: [self-hosted, linux, x64, nt548-academy]
     timeout-minutes: 35
     steps:

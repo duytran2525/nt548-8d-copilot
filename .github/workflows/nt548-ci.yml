@@ -5,6 +5,7 @@ on:
     branches: [nt548/8d-devops]
   push:
     branches: [nt548/8d-devops]
+    paths-ignore: [ops/README.md, ops/ACADEMY.md, ops/VERIFICATION.md, 'ops/submission/**']
   workflow_call:
     inputs:
       export_images:
