@@ -74,6 +74,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check out the dedicated GitOps repository
+        if: vars.NT548_GITOPS_REPOSITORY != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.NT548_GITOPS_REPOSITORY }}
+          ref: gitops-demo
+          token: ${{ secrets.NT548_GITOPS_READ_TOKEN }}
+          path: .nt548-gitops
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: nt548-verified-images
@@ -81,4 +90,5 @@ jobs:
       - name: Reconcile and verify the Academy deployment
         env:
           SIMULATE_FAULT: ${{ inputs.simulate_fault }}
+          GITOPS_MANIFESTS: ${{ vars.NT548_GITOPS_REPOSITORY != '' && '.nt548-gitops/ops/k8s' || '' }}
         run: bash ops/scripts/release-academy.sh "$RUNNER_TEMP/nt548-verified-images"
