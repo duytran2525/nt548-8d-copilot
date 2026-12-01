@@ -80,7 +80,7 @@ jobs:
         with:
           repository: ${{ vars.NT548_GITOPS_REPOSITORY }}
           ref: gitops-demo
-          token: ${{ secrets.NT548_GITOPS_READ_TOKEN }}
+          ssh-key: ${{ secrets.NT548_GITOPS_DEPLOY_KEY }}
           path: .nt548-gitops
           persist-credentials: false
       - uses: actions/download-artifact@v4
