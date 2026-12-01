@@ -85,6 +85,14 @@ Vào CodePipeline để đối chiếu revision CodeCommit và trạng thái c�
 
 Đề cho phép dùng dịch vụ CI/CD tương đương Jenkins. Workflow **NT548 lab validation** dùng GitHub Actions. Bấm **Run workflow** trên nhánh đồ án. Quy trình dựng và test 8D Copilot trên Docker, chạy SonarQube Community Build cô lập trên runner và triển khai ba image đã kiểm vào cụm K3s tạm. Job triển khai chờ kết quả SonarQube và cổng CI. Ở cuối log, đối chiếu trạng thái deployment Argo CD, pod, PostgreSQL PVC và smoke test nghiệp vụ. Lấy artifact `nt548-lab-sonarqube` để xem quality gate và số liệu mã nguồn. SonarQube và cụm demo được dọn khi lượt CI kết thúc.
 
+## Kết quả đã ghi nhận
+
+Terraform validate và hai ca kiểm thử mô phỏng đạt. `cfn-lint` đạt cho bốn template Lab 1 và template pipeline. Checkov đạt 8 phép kiểm, 0 lỗi.
+
+Job Docker ghi 1.446 bài Jest đạt và 22 bài Microsoft Graph được bỏ qua. SonarQube báo quality gate `OK`. Job Kubernetes đồng bộ Argo CD đến revision `4be257d`, PostgreSQL PVC `Bound` và smoke test báo cáo cùng mô hình đạt. Cụm tạm được dọn sau khi kiểm tra. [Lượt kiểm tra GitHub Actions](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/46592394999)
+
+Profile `nt548` hết hạn khi kiểm tra AWS. Phần apply và kiểm tra NAT, SSH trên AWS của Lab 1, cùng hai pipeline hạ tầng của Lab 2, đang chờ phiên Learner Lab mới. [Báo cáo Lab 1](reports/NT548-Lab-01-Bao-cao.docx) · [Báo cáo Lab 2](reports/NT548-Lab-02-Bao-cao.docx)
+
 ## Tài liệu tra cứu
 
 - [CloudFormation nested stacks](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-nested-stacks.html)

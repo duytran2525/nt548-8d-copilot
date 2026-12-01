@@ -27,8 +27,10 @@ def main():
     def aws(*command):
         result = subprocess.run(
             ["aws", *command, "--region", args.region, "--output", "json", "--no-cli-pager"],
-            check=True, capture_output=True, text=True,
+            capture_output=True, text=True,
         )
+        if result.returncode:
+            raise SystemExit(result.stderr.strip() or f"AWS CLI failed during {command[0]} {command[1]}")
         return json.loads(result.stdout)
 
     if args.terraform_outputs:
@@ -51,7 +53,12 @@ def main():
     require(vpc["State"] == "available" and vpc["CidrBlock"] == "10.54.0.0/16", "VPC is incorrect")
     subnets = aws("ec2", "describe-subnets", "--subnet-ids", public_subnet, private_subnet)["Subnets"]
     require(all(s["VpcId"] == vpc_id and not s["MapPublicIpOnLaunch"] for s in subnets), "Incorrect subnet policy")
-    require({s["CidrBlock"] for s in subnets} == {"10.54.1.0/24", "10.54.2.0/24"}, "Incorrect subnet CIDRs")
+    require(
+        {s["SubnetId"]: s["CidrBlock"] for s in subnets} == {
+            public_subnet: "10.54.1.0/24", private_subnet: "10.54.2.0/24",
+        },
+        "Incorrect subnet CIDRs",
+    )
     print("PASS VPC and public/private subnets")
 
     igw = aws("ec2", "describe-internet-gateways", "--internet-gateway-ids", outputs["internet_gateway_id"])["InternetGateways"][0]
@@ -84,7 +91,7 @@ def main():
         require((rule["IpProtocol"], rule["FromPort"], rule["ToPort"]) == ("tcp", 22, 22), "Unexpected ingress protocol or port")
         require({item["CidrIp"] for item in rule["IpRanges"]} == cidrs, "Unexpected SSH CIDR")
         require({item["GroupId"] for item in rule["UserIdGroupPairs"]} == sources, "Unexpected SSH source group")
-        require(not (rule["Ipv6Ranges"] or rule["PrefixListIds"]), "Unexpected other SSH sources")
+        require(not (rule.get("Ipv6Ranges") or rule.get("PrefixListIds")), "Unexpected other SSH sources")
 
     check_ssh(public_group, {str(cidr)}, set())
     check_ssh(private_group, set(), {public_group})
@@ -115,7 +122,10 @@ def main():
     ssh_command = f"timeout 10 python3 -c 'import socket; s=socket.create_connection((\"{private_ip}\", 22), 8); print(s.recv(128).decode().strip())'"
     require(run_ssm(ids[0], ssh_command).startswith("SSH-2.0-"), "Private SSH is not reachable from public EC2")
     print("PASS public instance reached the private SSH service")
-    require(run_ssm(ids[1], "curl -fsS --max-time 10 https://checkip.amazonaws.com") == nat_ip, "Private instance did not egress via the NAT Elastic IP")
+    check_public_ip = "curl -fsS --max-time 10 https://checkip.amazonaws.com"
+    require(run_ssm(ids[0], check_public_ip) == public["PublicIpAddress"], "Public instance egress did not use its public IPv4")
+    print("PASS public HTTPS egress observed through its own IPv4")
+    require(run_ssm(ids[1], check_public_ip) == nat_ip, "Private instance did not egress via the NAT Elastic IP")
     print("PASS private HTTPS egress observed through NAT")
 
 
