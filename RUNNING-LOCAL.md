@@ -1,6 +1,6 @@
 # Running Locally
 
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Technical examples are not measured business outcomes.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 
 This guide follows the checked-in package scripts and local configuration. Provider access and available models depend on your environment. Translating this guide does not constitute a fresh runtime verification.
 

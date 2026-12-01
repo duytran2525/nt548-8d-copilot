@@ -1,10 +1,8 @@
-# AI4Biz demo script: recording of at most 2 minutes and detailed rehearsal
+# 8D Copilot demo walkthrough
 
-> **AI4Biz submission status:** This is preparation/reference material, not a confirmed final submission. Slides and presentation must be in English; PDF at most 15 slides, demo video at most 2 minutes, final pitch at most 15 minutes plus 5-minute Q&A, with at least 3 presenting members. Any longer English script is a rehearsal reference and must be adapted before submission.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Competition requirements and submission limits are maintained in that reference; technical examples below are not measured business outcomes unless explicitly documented.
-
-## AI4Biz recording - English, target 1:50
+## Short demo recording
 
 | Time | Screen / action | English narration |
 | - | - | - |
@@ -15,11 +13,11 @@
 | 1:20-1:40 | Approval and audit | "The engineer reviews the evidence and records a decision. The audit trail shows who approved or returned the step." |
 | 1:40-1:50 | Closing | "Our goal is to reduce preparation effort while keeping quality decisions accountable. Business savings still require a measured pilot." |
 
-Record only features that actually work in the demo session. If the recording removes or accelerates AI waiting time, disclose the edit; do not use the 1:50 video as a latency measurement. Check that the final exported file is at most 2 minutes and contains no sensitive data. The video counts toward the pitch limit of 15 minutes.
+Record only features that actually work in the demo session. If the recording removes or accelerates AI waiting time, disclose the edit; do not use the 1:50 video as a latency measurement. Check that the exported file contains no sensitive data.
 
 ## Earlier detailed rehearsal - approximately 3 minutes
 
-The English rehearsal below helps the presenter understand the steps; adapt it to the recording limit before submitting it to AI4Biz.
+Use the rehearsal below to walk through the full report workflow.
 
 **Preparation:** Open the intended demo case (DEF-0489 at WC-MILL-07, a burr on the flange edge after milling), then click **Present Tour** in the left sidebar.
 

@@ -1,8 +1,6 @@
 # 8D Copilot - Intro Video Storyboard
 
-> **AI4Biz submission status:** This is preparation material, not a confirmed final submission. Slides and the presentation must be in English. The submission PDF is limited to 15 slides, the demo video to 2 minutes, and the final pitch to 15 minutes plus 5 minutes of Q&A. At least 3 team members must present. Verify the exported assets separately.
-
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Demo values below describe the captured sample case, not measured production outcomes or current test results.
+> Demo values describe the captured sample case rather than production outcomes or current test results.
 
 > **Local production assets:** The `images/` paths below refer to screenshots and coordinates in the local workspace. Updating this Markdown does not publish those assets. Video production requires the original files and a separate duration check.
 
@@ -40,7 +38,7 @@ From scene 9 onward, every screenshot shows the same demo case, **8D-10048788**:
 | 17 | Learning from qualified precedents | Case -> Evidence -> Precedents | 6 s |
 | 18 | Case overview | Case -> Case Overview | 5 s, optional |
 
-The suggested durations total 107 seconds without scene 18 and 112 seconds with it. Leave room for transitions and verify the final export stays within 2 minutes. Accelerate or cut processing waits; this edited video does not measure end-to-end analysis latency.
+The suggested durations total 107 seconds without scene 18 and 112 seconds with it. Leave room for transitions and check the final export against the storyboard. Accelerate or cut processing waits; this edited video does not measure end-to-end analysis latency.
 
 ## Part 1. Open and create an 8D
 

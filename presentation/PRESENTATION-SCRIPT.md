@@ -1,26 +1,24 @@
-# AI4Biz preparation script: 8D Copilot
+# 8D Copilot presentation script
 
-> **AI4Biz submission status:** This is preparation/reference material, not a confirmed final submission. Slides and presentation must be in English; PDF at most 15 slides, demo video at most 2 minutes, final pitch at most 15 minutes plus 5-minute Q&A, with at least 3 presenting members. Any longer English script is a rehearsal reference and must be adapted before submission.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Competition requirements and submission limits are maintained in that reference; technical examples below are not measured business outcomes unless explicitly documented.
+## Speaking assignments
 
-## AI4Biz speaking assignments
-
-The English script below is for rehearsing the ideas; the presentation and submitted slides must also be in English. Slide numbers describe the script structure and do not confirm that the existing HTML matches it or has been exported to PDF. Update this assignment table to match the final deck whenever its structure changes.
+The slide numbers describe the rehearsal structure. Update the assignments to match the deck used in the demo.
 
 | Presenter | Scope | Estimated time |
 | - | - | - |
-| Member A | Slides 1-5: team, problem, users and workflow; video at most 2 minutes | 4:30 |
+| Member A | Slides 1-5: team, problem, users, workflow and video | 4:30 |
 | Member B | Slides 6-9: solution, AI's role, demo and value | 3:00 |
 | Member C | Slides 10-13: data, controls, feasibility and closing | 3:00 |
 | All three | Buffer for handoffs / video problems | 1:00 |
-| **Total pitch** | **At least 3 members present in person** | **11:30 planned, maximum 15:00** |
+| **Total rehearsal** | | **11:30 planned** |
 
-The team assigns A/B/C to the members listed in the opening below. Prepare a separate 5-minute English Q&A. The timings below are rehearsal estimates and must be timed in practice.
+The team assigns A/B/C to the members listed below. Check the estimates in rehearsal.
 
 ## English opening and handoffs
 
-**Opening - Speaker A:** "Good morning to the AI4Biz judges and the LIKELION Vietnam organizers. We are UIT_4Lovpe from the University of Information Technology, VNU-HCM. Our team members are Trần Hoàng Đức, Việt Dũng, Đình Duy and Trung Dũng. 8D Copilot helps quality engineers retrieve previous cases and prepare evidence-linked 8D drafts. Engineers remain responsible for verification, approval and incident closure."
+**Opening - Speaker A:** "Good morning. We are UIT_4Lovpe from the University of Information Technology, VNU-HCM. Our team members are Trần Hoàng Đức, Việt Dũng, Đình Duy and Trung Dũng. 8D Copilot helps quality engineers retrieve previous cases and prepare evidence-linked 8D drafts. Engineers remain responsible for verification, approval and incident closure."
 
 **A to B:** "We have shown the quality engineer's workflow and the information they need. My teammate will now show how our prototype supports that work."
 
@@ -30,7 +28,7 @@ The team assigns A/B/C to the members listed in the opening below. Prepare a sep
 
 ## English rehearsal script
 
-The 3-minute figure, recurrence intervals and on-screen figures must carry the correct labels: a specific demo measurement, sample data, or sourced research. Do not present them as results of a business pilot without evidence. Before exporting the submission, check all spoken lines against the actual deck.
+The 3-minute figure, recurrence intervals and on-screen figures must carry the correct labels: a specific demo measurement, sample data, or sourced research. Do not present them as results of a business pilot without evidence. Before exporting the deck, check all spoken lines against the actual deck.
 
 ## How to use this script
 
@@ -41,7 +39,7 @@ The 3-minute figure, recurrence intervals and on-screen figures must carry the c
 
 ## Timing reference for the earlier rehearsal
 
-This table describes the previous script. Use the AI4Biz assignment table above to rehearse with at least 3 presenters.
+This table records timings from the earlier rehearsal script.
 
 | Slide | Content | Time |
 | - | - | - |
@@ -58,7 +56,7 @@ This table describes the previous script. Use the AI4Biz assignment table above 
 
 ## Slide 1 - Opening - 0:20
 
-> Good morning to the LIKELION Vietnam organizers and the AI4Biz judges. We present **8D Copilot**, an AI assistant that helps automotive component suppliers draft 8D reports. AI drafts all eight steps in **about 3 minutes in the demo scenario; this must be measured again in the presentation session**, while engineers remain responsible for decisions.
+> Good morning. We present **8D Copilot**, an AI assistant that helps automotive component suppliers draft 8D reports. AI drafts all eight steps in **about 3 minutes in the demo scenario; this must be measured again in the presentation session**, while engineers remain responsible for decisions.
 
 ## Slide 2 - Team - 0:15
 

@@ -1,8 +1,6 @@
 # Summary of actual 8D resolution times
 
-> **AI4Biz submission status:** This is preparation/reference material, not a confirmed final submission. Slides and presentation must be in English; PDF at most 15 slides, demo video at most 2 minutes, final pitch at most 15 minutes plus 5-minute Q&A, with at least 3 presenting members. Any longer English script is a rehearsal reference and must be adapted before submission.
-
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Competition requirements and submission limits are maintained in that reference; technical examples below are not measured business outcomes unless explicitly documented.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 
 *Compilation date: 15 October 2026.*
 

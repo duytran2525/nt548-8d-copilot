@@ -1,6 +1,6 @@
 # 📘 Complete Business, AI Architecture, and End-to-End (E2E) Testing Guide - 8D Copilot
 
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Competition requirements and submission limits are maintained in that reference; technical examples below are not measured business outcomes unless explicitly documented.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 
 This document describes the business domain, AI processing architecture, configuration screens (`Similarity`, `Step Prompts`, and `Model Registry`), and step-by-step **end-to-end (E2E) test scenarios** for **8D Copilot (CNMA Proresolve)**.
 

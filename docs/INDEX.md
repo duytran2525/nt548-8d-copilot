@@ -1,13 +1,13 @@
 # Documentation - 8D Copilot
 
-**Team:** UIT_4Lovpe - **Competition:** AI4Biz 2026 - **Organizer:** LIKELION Vietnam
+**Project:** NT548.R12 · 8D Copilot DevOps
 
 ## Start here
 
-- [Project README](../README.md) - Product overview, team, submission requirements and quick start.
+- [Project README](../README.md) - Project scope, architecture and quick start.
 - [Local setup](../RUNNING-LOCAL.md) - Installation, database initialization, provider configuration and troubleshooting.
 - [User and judge guide](USER-AND-JUDGE-GUIDE.md) - Product navigation, guided tours and the review workflow.
-- [Official AI4Biz challenge](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21) - The organizer's competition rules.
+- [NT548 DevOps guide](../ops/README.md) - CI/CD, GitOps, infrastructure and demo instructions.
 
 ## Product and workflow
 
@@ -27,12 +27,13 @@
 
 ## Verification
 
+- [NT548 verification evidence](../ops/VERIFICATION.md) - Recorded results for the local cluster and AWS Academy.
 - [Testing and validation matrix](8D-TESTING-AND-VALIDATION-MATRIX.md) - Functional scenarios, expected behavior and validation coverage.
 - [Internal verification runbook](SPRINT1-VERIFY-RUNBOOK.md) - Commands, harness coverage and the limits of internal checks.
 
 ## Presentation references
 
-Presentation research, scripts and feature briefings are maintained in English. HTML decks, PDFs, DOCX files and videos are separate artifacts and must be reviewed before submission. Available references:
+Presentation research, scripts and feature briefings are maintained in English.
 
 - [Presentation source guide](../presentation/src/README.md) - HTML source and export conventions.
 - [Presentation script](../presentation/PRESENTATION-SCRIPT.md) - English speaking notes and handoffs.

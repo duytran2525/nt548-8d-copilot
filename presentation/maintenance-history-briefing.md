@@ -1,8 +1,6 @@
 # Feature Briefing: Maintenance History & Preventive Maintenance Proposals
 
-> **AI4Biz submission status:** This is preparation/reference material, not a confirmed final submission. Slides and presentation must be in English; PDF ≤15 slides, demo video ≤2 minutes, final pitch ≤15 minutes plus 5-minute Q&A, with at least 3 presenting members. Rehearsal material must be adapted to these limits before submission.
-
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Competition requirements and submission limits are maintained in that reference; technical examples below are not measured business outcomes unless explicitly documented.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 
 > **Audience:** Final-round presenters.
 > **Purpose:** Explain the feature from first principles: the problem it addresses, data processing, decisions at each stage, capabilities, and limitations. This is background material rather than a speaking script, so presenters can answer questions in their own words.
@@ -30,7 +28,7 @@
 
 ## 1. The Requested Problem and the Team's Interpretation
 
-**Requested capability, paraphrased:** Maintain history for each defect type so the plant can perform maintenance proactively instead of waiting for a defect to occur. This is the project interpretation recorded for the reference implementation; current competition requirements remain in the official challenge reference above.
+**Requested capability, paraphrased:** Maintain history for each defect type so the plant can perform maintenance proactively instead of waiting for a defect to occur. This is the project interpretation recorded for the reference implementation.
 
 **Available project context:**
 
@@ -53,7 +51,7 @@ Three points to remember:
 **Why does this feature not predict when a machine will fail?**
 
 - There is no supporting data for such a prediction. Predicting without it would invent information.
-- The product follows the principle of withholding unsupported conclusions. For example, internal test case 4 refuses a poorly related precedent and hands the question to a person; it is not an official AI4Biz score.
+- The product follows the principle of withholding unsupported conclusions. For example, internal test case 4 refuses a poorly related precedent and hands the question to a person.
 - The system already contains its most reliable input: an engineer-approved root cause.
 
 📎 **Code:** Design rationale appears at the start of [rules.ts](../srv/src/domain/eightd/maintenance/rules.ts), lines 1-27 in the reference revision.

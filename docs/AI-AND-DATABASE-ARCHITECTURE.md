@@ -1,6 +1,6 @@
 # Understanding 8D Copilot: AI Logic and Database Architecture
 
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Competition requirements and submission limits are maintained in that reference; technical examples below are not measured business outcomes unless explicitly documented.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 > **For UIT_4Lovpe team members.** This guide uses conversational technical language to explain why the system is designed this way and to help the team present it clearly to the judges.
 > **Evidence boundary:** Example measurements, similarity percentages, latency estimates, and workload ratios below illustrate the explanation. They are not verified performance results or guarantees of correctness, legal compliance, or production readiness.
 
@@ -255,4 +255,4 @@ The original example of 90% text similarity is hypothetical. Actual ranking qual
 
 > "Approving a corrective action or closing an 8D case is an accountable quality decision. Our design gives AI the drafting, calculation, and review support roles while authorized people retain approval. This makes the evidence and responsible reviewer explicit. The 80/20 split sometimes used to explain that division is an analogy, not a measured automation rate."
 
-*Internal technical reference - UIT_4Lovpe - AI4Biz 2026 - LIKELION Vietnam.*
+*Internal technical reference for 8D Copilot.*

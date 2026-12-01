@@ -1,8 +1,5 @@
 # 📖 User & Judge Guide - 8D Problem Solving Copilot
 
-> **AI4Biz 2026 - AI FOR BUSINESS INNOVATION**<br>
-> **Organizer:** LIKELION Vietnam · **Team:** UIT_4Lovpe<br>
-> **Competition requirements:** [Official AI4Biz challenge](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21)<br>
 > **Database:** SQLite for the default local profile; PostgreSQL with pgvector is available through the `postgres` profile.
 
 
@@ -15,7 +12,7 @@
    - [Reference JSON Template](#reference-json-template)
    - [4-Quadrant Test Strategy](#4-quadrant-test-strategy)
 5. [Sprint 1 Evaluation Suite & Defense Sandbox](#5-sprint-1-evaluation-suite--defense-sandbox)
-   - [AI4Biz Criteria & Internal Checks](#ai4biz-criteria--internal-checks)
+   - [Internal Checks](#internal-checks)
    - [90-Second Verify Harness Execution (1-Click Run)](#90-second-verify-harness-execution-1-click-run)
    - [Testing Arbitrary Judge Benchmark Test Cases](#testing-arbitrary-judge-benchmark-test-cases)
 6. [Quick Command-Line Reference (CLI)](#6-quick-command-line-reference-cli)
@@ -162,13 +159,11 @@ The D4 retrieval profile (`diagnosis`) requires **8 points** (Configuration → 
 
 ## 5. Sprint 1 Evaluation Suite & Defense Sandbox
 
-### AI4Biz Criteria & Internal Checks:
+### Internal Checks
 
-The official summary table lists Problem 25%, Idea & Creativity 30%, Feasibility 20% and Presentation 25%. The detailed headings swap the last two weights; see the unresolved discrepancy in [Official AI4Biz challenge](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21).
+The four-case suite and JSON sandbox exercise validation, precedent lookup and stop rules. Run LLM drafting separately to verify the full workflow.
 
-The four-case suite and arbitrary JSON sandbox are internal technical evidence. Their legacy 90-second target, Sprint 1 labels and old point scores are not AI4Biz requirements. They test validation, precedent lookup and stop rules, not LLM drafting or business impact.
-
-Prepare an English PDF of at most 15 slides and a demo video of at most 2 minutes. The final pitch is at most 15 minutes with 5 minutes of Q&A; at least 3 members must attend and present. Use a clearly labeled sample case to show sources, a stop when evidence is insufficient, human approval and the audit trail.
+Use a labeled sample case to show sources, a stop when evidence is insufficient, human approval and the audit trail.
 
 If the backend cannot be reached, the Evaluation tab shows an error and **no results**. It never falls back to pre-written PASS rows. The **Summary** button opens a summary of the run that just happened: expected vs actual, every stop, and what was measured.
 
@@ -201,4 +196,4 @@ If the backend cannot be reached, the Evaluation tab shows an error and **no res
 | **Perform Full TypeScript Verification** | `npm run typecheck && npx tsc -b app/8D_hackathon_ui` |
 
 
-*Maintained by UIT_4Lovpe for AI4Biz 2026. Run the checks to verify the version being demonstrated.*
+*Run the checks to verify the version being demonstrated.*

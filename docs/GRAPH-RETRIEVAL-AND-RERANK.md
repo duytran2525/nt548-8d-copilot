@@ -1,6 +1,6 @@
 # Graph Retrieval, Re-ranking, and Chain-of-Thought - Architecture and Validation
 
-> **Competition context:** [AI4Biz 2026 - LIKELION Vietnam](https://app.notion.com/p/likelion/AI-FOR-BUSINESS-INNOVATION-3f744860a4f480ab920ddb3911a25c21), team UIT_4Lovpe. Competition requirements and submission limits are maintained in that reference; technical examples below are not measured business outcomes unless explicitly documented.
+> Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
 
 **Configuration:** Implemented and **disabled by default**. Graph retrieval does not change behavior until the global configuration selects it.
 **Related:** `docs/RERANK-PRECEDENT-RETRIEVAL.md` (Thanh's stage-2 scoring-engine design). The retrieval findings referred to as R2, R3, and R4 are explained directly below.
