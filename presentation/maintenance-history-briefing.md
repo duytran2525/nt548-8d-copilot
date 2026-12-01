@@ -23,7 +23,7 @@
 9. Four safeguards against invented information
 10. Three data examples
 11. Known limitations
-12. Questions judges may ask
+12. Technical Q&A
 13. Glossary and code map
 
 ## 1. The Requested Problem and the Team's Interpretation
@@ -457,7 +457,7 @@ The following limitations belong to the reference revision. Check whether they s
    - 📎 `carryDecisions`, [rules.ts](../srv/src/domain/eightd/maintenance/rules.ts), line 500.
 5. **The referenced live demo resets newly created data on server restart.** Reviewers may appear as "anonymous" because login is not required in that demo. Demonstrating history therefore requires an approved proposal in the current session; verify the deployment's present persistence and authentication behavior.
 
-## 12. Questions Judges May Ask
+## 12. Technical Q&A
 
 **Concept questions**
 

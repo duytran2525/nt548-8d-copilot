@@ -1,12 +1,12 @@
 # Understanding 8D Copilot: AI Logic and Database Architecture
 
 > Technical examples illustrate the workflow. Measured outcomes are identified with their evidence.
-> **For UIT_4Lovpe team members.** This guide uses conversational technical language to explain why the system is designed this way and to help the team present it clearly to the judges.
+> **For UIT_4Lovpe team members.** This guide uses conversational technical language to explain why the system is designed this way and to help the team present it clearly.
 > **Evidence boundary:** Example measurements, similarity percentages, latency estimates, and workload ratios below illustrate the explanation. They are not verified performance results or guarantees of correctness, legal compliance, or production readiness.
 
 ## 0. Explaining the project in one answer
 
-If the judges ask, *"What is your system, exactly? Is it just ChatGPT attached to a report form?"*, a useful spoken answer is:
+A useful question to prepare for is *"What is your system, exactly? Is it just ChatGPT attached to a report form?"* The presenter can answer:
 
 > "8D Copilot is an **engineering assistant and quality reviewer**. It uses physical measurements and specification limits as evidence, retrieves relevant cases through **entity relationships**, and leaves approval to an accountable human. Its purpose is to help engineers investigate and document a quality issue without treating the AI's draft as an authorized decision."
 
@@ -52,13 +52,13 @@ In plain terms:
 
 - **In-process execution:** SQLite avoids a separate database network round trip. This supports a lightweight local development and acceptance-test setup. The original examples of four test cases completing in seconds and retrieval taking under 180 ms were illustrative timing claims, not measurements established here.
 - **Lower infrastructure overhead:** Local data processing can run on an industrial computer without a cloud database. Fully offline AI also requires a compatible local model and provider configuration; SQLite alone does not make remote model calls work offline.
-- **Simpler evaluation setup:** A local setup avoids requiring judges to provision Docker or a separate database password. Use the repository's documented installation and startup prerequisites; `npm start` is the example launch command, not a promise that a fresh clone needs no setup.
+- **Simpler evaluation setup:** A local setup avoids the need to provision Docker or a separate database password. Use the repository's documented installation and startup prerequisites; `npm start` is the example launch command, not a promise that a fresh clone needs no setup.
 
 ## 2. AI analysis - turning input data into a result
 
 ### 2.1. How the system constrains unsupported output
 
-A judge may ask, *"How do you prevent the AI from guessing or inventing facts?"* The explanation has two main parts.
+A common question is *"How do you prevent the AI from guessing or inventing facts?"* The explanation has two main parts.
 
 #### Constraint 1: Bounded JSON Schema
 
@@ -215,7 +215,7 @@ Use the following outline to explain the design in your own words. Presentation 
 
 ### Part 1: Opening, approximately 30 seconds
 
-> "Members of the judging panel, AI in a factory is often presented as a chatbot that writes reports. But polished writing does not remove scrap. UIT_4Lovpe presents **8D Copilot**, a quality investigation assistant built around SAP QM concepts, physical measurements, and precedent retrieval through connected entities. It helps engineers assemble evidence, review a proposed cause, and document the eight disciplines."
+> "AI in a factory is often presented as a chatbot that writes reports. But polished writing does not remove scrap. UIT_4Lovpe presents **8D Copilot**, a quality investigation assistant built around SAP QM concepts, physical measurements, and precedent retrieval through connected entities. It helps engineers assemble evidence, review a proposed cause, and document the eight disciplines."
 
 ### Part 2: Three technical points, approximately two minutes
 
@@ -231,7 +231,7 @@ Use the following outline to explain the design in your own words. Presentation 
 
 The original 90% paperwork-saving claim and immediate large-scale production-readiness claim are not established by this document and should not be presented as measured outcomes.
 
-## 8. Five judge questions and suggested answers
+## 8. Five technical questions and suggested answers
 
 ### Q1. Why add a graph instead of using vector retrieval alone?
 
