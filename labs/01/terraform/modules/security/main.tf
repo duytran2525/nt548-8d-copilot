@@ -25,41 +25,45 @@ resource "aws_security_group" "ec2" {
   tags        = { Name = "${var.name}-${each.key}" }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "operator" {
+resource "aws_security_group_rule" "operator" {
   security_group_id = aws_security_group.ec2["public"].id
   description       = "SSH from the single operator address"
-  cidr_ipv4         = var.operator_cidr
-  ip_protocol       = "tcp"
+  type              = "ingress"
+  cidr_blocks       = [var.operator_cidr]
+  protocol          = "tcp"
   from_port         = 22
   to_port           = 22
 }
 
-resource "aws_vpc_security_group_ingress_rule" "bastion" {
-  security_group_id            = aws_security_group.ec2["private"].id
-  referenced_security_group_id = aws_security_group.ec2["public"].id
-  description                  = "SSH from the public instance only"
-  ip_protocol                  = "tcp"
-  from_port                    = 22
-  to_port                      = 22
+resource "aws_security_group_rule" "bastion" {
+  security_group_id        = aws_security_group.ec2["private"].id
+  source_security_group_id = aws_security_group.ec2["public"].id
+  description              = "SSH from the public instance only"
+  type                     = "ingress"
+  protocol                 = "tcp"
+  from_port                = 22
+  to_port                  = 22
 }
 
-resource "aws_vpc_security_group_egress_rule" "https" {
+resource "aws_security_group_rule" "https" {
   for_each          = aws_security_group.ec2
   security_group_id = each.value.id
   description       = "HTTPS for updates and Systems Manager"
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "tcp"
+  type              = "egress"
+  cidr_blocks       = ["0.0.0.0/0"]
+  protocol          = "tcp"
   from_port         = 443
   to_port           = 443
 }
 
-resource "aws_vpc_security_group_egress_rule" "bastion_ssh" {
-  security_group_id            = aws_security_group.ec2["public"].id
-  referenced_security_group_id = aws_security_group.ec2["private"].id
-  description                  = "SSH from bastion to the private EC2 instance"
-  ip_protocol                  = "tcp"
-  from_port                    = 22
-  to_port                      = 22
+resource "aws_security_group_rule" "bastion_ssh" {
+  security_group_id        = aws_security_group.ec2["public"].id
+  source_security_group_id = aws_security_group.ec2["private"].id
+  description              = "SSH from bastion to the private EC2 instance"
+  type                     = "egress"
+  protocol                 = "tcp"
+  from_port                = 22
+  to_port                  = 22
 }
 
 output "default_security_group_id" {
