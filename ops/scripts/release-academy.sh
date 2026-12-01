@@ -6,7 +6,14 @@ gitops=/srv/eightd/gitops
 node=/usr/local/lib/eightd/academy-node
 source_commit=${GITHUB_SHA:?Expected the source revision}
 simulate_fault=${SIMULATE_FAULT:-false}
+manifests=${GITOPS_MANIFESTS:-ops/k8s}
 [[ $source_commit =~ ^[a-f0-9]{40}$ ]] || exit 2
+[[ -f $manifests/kustomization.yaml ]] || { echo 'Missing GitOps kustomization.' >&2; exit 2; }
+manifest_source=()
+if [[ -n ${GITOPS_MANIFESTS:-} ]]; then
+    manifest_revision=$(git -C "$manifests" rev-parse HEAD)
+    manifest_source=(-m "GitOps-Source: $manifest_revision")
+fi
 
 exec 9>"$gitops/.git/eightd-release.lock"
 flock -n 9
@@ -28,7 +35,7 @@ for component in frontend backend model; do
 done
 
 mkdir -p "$gitops/ops/k8s"
-rsync -a --delete ops/k8s/ "$gitops/ops/k8s/"
+rsync -a --delete "$manifests/" "$gitops/ops/k8s/"
 fault=()
 if [[ $simulate_fault == true ]]; then fault=(fault); fi
 node ops/scripts/set-release.mjs "$gitops/ops/k8s/kustomization.yaml" "${images[@]}" "${fault[@]}"
@@ -37,7 +44,8 @@ if git -C "$gitops" diff --cached --quiet; then
     printf 'Verified revision already deployed: %s\n' "$old_revision"
     exit 0
 fi
-git -C "$gitops" -c user.name='NT548 release' -c user.email='nt548-release@eightd.local' commit -m "Deploy $source_commit"
+git -C "$gitops" -c user.name='NT548 release' -c user.email='nt548-release@eightd.local' \
+    commit -m "Deploy $source_commit" "${manifest_source[@]}"
 candidate=$(git -C "$gitops" rev-parse HEAD)
 
 smoke_log=$(mktemp)
