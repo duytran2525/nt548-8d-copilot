@@ -1,5 +1,10 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: NT548 public and private VPC lab using three nested stacks
+Metadata:
+  cfn-lint:
+    config:
+      ignore_checks:
+        - W3002 # Both deployment paths run aws cloudformation package before creating the stack.
 Parameters:
   OperatorCidr:
     Type: String
