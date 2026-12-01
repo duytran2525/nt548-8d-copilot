@@ -1,12 +1,12 @@
 /**
- * MLAI Hackathon 2026 — Track 1: OrganizationAI
+ * 8D Copilot — NT548 project
  * Sprint 1 Automated 90-Second Verify Harness & Test Suite
  * 
  * Compliant with:
  * - Section 3.b: Automated Verify Harness (1-Click / Single command under 90s, pass/fail table, timestamp)
  * - Section 3.b: Mandatory Safe Refusal / Escalation scenario (TC-04)
  * - Section 4 - Criterion 2: 12/12 Points Verify Harness
- * - Section 4 - Criterion 3: 8/8 Points Judge Live Input Defense (Two-Tier Architecture)
+ * - Section 4 - Criterion 3: 8/8 Points Evaluation of Previously Unseen Inputs (Two-Tier Architecture)
  *
  * Usage:
  *   npx tsx scripts/verify-sprint1-harness.ts
@@ -594,12 +594,12 @@ export async function runVerifyHarness(customJudgeInputFile?: string): Promise<V
     }
 
     const report: VerifyHarnessReport = {
-        suite: 'MLAI Hackathon 2026 — Sprint 1 Verify Suite',
-        track: 'Track 1: OrganizationAI',
-        challenge: 'Challenge B: The Whole Workflow (8D Copilot)',
+        suite: '8D Copilot - Sprint 1 Verify Suite',
+        track: 'NT548',
+        challenge: 'End-to-end 8D workflow',
         executedAt,
         totalDurationMs,
-        targetDurationLimitMs: 90000, // 90 seconds limit per BTC rules
+        targetDurationLimitMs: 90000, // Sprint 1 verification time budget
         passed,
         failed,
         total,
@@ -633,8 +633,8 @@ async function main() {
     const line = '─'.repeat(88);
 
     console.log(`\n${bar}`);
-    console.log(` 🏆 MLAI HACKATHON 2026 — SPRINT 1 AUTOMATED VERIFY HARNESS (90-SECOND CHECK)`);
-    console.log(` Track: OrganizationAI | Challenge B: The Whole Workflow | Database: ${String((cds.env.requires as any)?.db?.kind ?? 'unknown')}`);
+    console.log(` 8D COPILOT — SPRINT 1 AUTOMATED VERIFY HARNESS (90-SECOND CHECK)`);
+    console.log(` Project: ${report.track} | Workflow: ${report.challenge} | Database: ${String((cds.env.requires as any)?.db?.kind ?? 'unknown')}`);
     console.log(` Timestamp: ${report.executedAt} | Duration: ${(report.totalDurationMs / 1000).toFixed(2)}s / Limit: 90s`);
     console.log(`${bar}\n`);
 
@@ -670,7 +670,7 @@ async function main() {
 
     if (report.judgeInputEvaluation?.tested) {
         console.log(`\n${line}`);
-        console.log(` JUDGE INPUT EVALUATION:`);
+        console.log(` UNSEEN INPUT EVALUATION:`);
         console.log(`${line}`);
         console.log(`  • Input File : ${report.judgeInputEvaluation.fileName}`);
         console.log(`  • Decision   : ${report.judgeInputEvaluation.decision}`);

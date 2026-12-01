@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "suite": "MLAI Hackathon 2026 - Sprint 1 Verify Suite",
-  "track": "Track 1: OrganizationAI",
-  "challenge": "Challenge B: The Whole Workflow (8D Copilot)",
+  "suite": "8D Copilot - Sprint 1 Verify Suite",
+  "track": "NT548",
+  "challenge": "End-to-end 8D workflow",
   "criteriaCompliance": {
     "section3b_verifyHarness": "Single command/button execution under 90s with pass/fail table and timestamp",
     "section3b_refusalMandate": "At least one case where the correct behavior is refusal or escalation (TC-04)",
     "section4_criterion2": "Automated verify harness execution (12 points)",
-    "section4_criterion3": "Handling of 2 new unseen Judge inputs (8 points)"
+    "section4_criterion3": "Handling of 2 previously unseen inputs (8 points)"
   },
   "testCases": [
     {

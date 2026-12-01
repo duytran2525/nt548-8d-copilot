@@ -515,7 +515,7 @@ export const JUDGE_PRESETS = [
 export const CLI_COMMANDS = [
     { id: 'dev', title: 'Start backend + frontend', cmd: 'npm run dev', note: 'Backend on 4008, UI on 5544' },
     { id: 'verify', title: 'Run the 4 test cases', cmd: 'npm run verify:sprint1', note: 'Same harness as the Evaluation tab' },
-    { id: 'judge', title: 'Evaluate a judge file', cmd: 'npm run verify:sprint1 -- --judge-input mock-data/incoming/issue-B-customer-leak.json', note: 'Handle or refuse an unseen payload' },
+    { id: 'judge', title: 'Evaluate an unseen input', cmd: 'npm run verify:sprint1 -- --judge-input mock-data/incoming/issue-B-customer-leak.json', note: 'Handle or refuse an unseen payload' },
     { id: 'json', title: 'Machine-readable report', cmd: 'npm run verify:sprint1 -- --json', note: 'JSON output for CI or grading' },
     // `;` rather than `&&`: Windows PowerShell 5.1 rejects `&&`.
     { id: 'seed', title: 'Reset the SQLite database', cmd: 'npm run deploy:sqlite; npm run seed:sqlite', note: 'Overwrites db.sqlite with sample data' },
@@ -567,7 +567,7 @@ export const TOUR_STEPS = [
         description: 'Run the 4 test cases and try unseen payloads.',
         actions: [
             'Click "Run verification".',
-            'Paste a payload into the judge sandbox.',
+            'Paste an unseen payload into the sandbox.',
         ],
     },
 ] as const;

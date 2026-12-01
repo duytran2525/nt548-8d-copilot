@@ -4,7 +4,7 @@
 
 **Project:** 8D Copilot (CNMA Proresolve)
 **Environment:** Enterprise Cloud Platform
-**Audience:** Hackathon team members, software engineers, and business analysts
+**Audience:** Project team members, software engineers, and business analysts
 **Core principle:** The implementation is the source of truth.
 
 ## Contents
