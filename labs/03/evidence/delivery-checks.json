@@ -1,0 +1,176 @@
+[
+  {
+    "time": "2026-12-14T06:19:52.012641+00:00",
+    "step": "mode",
+    "result": "test"
+  },
+  {
+    "time": "2026-12-14T06:19:52.026340+00:00",
+    "step": "TLS",
+    "result": "prometheus.nt548.test:8443/-/ready OK"
+  },
+  {
+    "time": "2026-12-14T06:19:52.036761+00:00",
+    "step": "TLS",
+    "result": "alertmanager.nt548.test:8443/-/ready OK"
+  },
+  {
+    "time": "2026-12-14T06:19:52.047401+00:00",
+    "step": "TLS",
+    "result": "grafana.nt548.test:8443/api/health OK"
+  },
+  {
+    "time": "2026-12-14T06:21:16.358798+00:00",
+    "step": "ServiceMonitor",
+    "result": {
+      "reports": "up",
+      "classifier": "up",
+      "gateway": "up"
+    }
+  },
+  {
+    "time": "2026-12-14T06:21:16.371119+00:00",
+    "step": "PrometheusRule",
+    "result": [
+      "NT548GatewayUnavailable",
+      "NT548HighErrorRate",
+      "NT548GatewaySlow"
+    ]
+  },
+  {
+    "time": "2026-12-14T06:21:16.381674+00:00",
+    "step": "node exporter",
+    "result": 1
+  },
+  {
+    "time": "2026-12-14T06:21:16.547149+00:00",
+    "step": "initial",
+    "result": "200 {\"id\": 8, \"defect\": \"seal leak\", \"category\": \"sealing\"}"
+  },
+  {
+    "time": "2026-12-14T06:21:16.672074+00:00",
+    "step": "nt548-cluster",
+    "result": {
+      "CPU tiêu thụ": [
+        "0.013115706233690199"
+      ],
+      "RAM đang sử dụng": [
+        "54837248"
+      ],
+      "Số Pod": [
+        "4"
+      ],
+      "Trạng thái Pod": [
+        "4"
+      ]
+    }
+  },
+  {
+    "time": "2026-12-14T06:21:20.809886+00:00",
+    "step": "nt548-eightd",
+    "result": {
+      "Lưu lượng HTTP theo mã phản hồi": [
+        "0.676",
+        "0"
+      ],
+      "Tỷ lệ lỗi 5xx": [
+        "0"
+      ],
+      "Độ trễ p95": [
+        "0.006749999999999996",
+        "0.00475"
+      ],
+      "Replica sẵn sàng": [
+        "1",
+        "1",
+        "1"
+      ]
+    }
+  },
+  {
+    "time": "2026-12-14T06:21:54.403065+00:00",
+    "step": "fault",
+    "result": "503 {\"error\": \"upstream unavailable\"}"
+  },
+  {
+    "time": "2026-12-14T06:22:14.504303+00:00",
+    "step": "NT548HighErrorRate",
+    "result": "firing / Alertmanager active"
+  },
+  {
+    "time": "2026-12-14T06:22:14.526327+00:00",
+    "step": "Alertmanager successful requests at firing",
+    "result": {
+      "email": 1.0,
+      "slack": 1.0
+    }
+  },
+  {
+    "time": "2026-12-14T06:22:14.604837+00:00",
+    "step": "received firing",
+    "result": [
+      {
+        "time": "2026-12-14T06:22:14.484919+00:00",
+        "channel": "slack-test",
+        "status": "firing",
+        "alert": "NT548HighErrorRate"
+      },
+      {
+        "time": "2026-12-14T06:22:14.493647+00:00",
+        "channel": "smtp",
+        "status": "firing",
+        "alert": "NT548HighErrorRate"
+      }
+    ]
+  },
+  {
+    "time": "2026-12-14T06:22:19.131919+00:00",
+    "step": "recovery",
+    "result": "200 {\"id\": 8, \"defect\": \"seal leak\", \"category\": \"sealing\"}"
+  },
+  {
+    "time": "2026-12-14T06:22:23.159115+00:00",
+    "step": "ServiceMonitor after recovery",
+    "result": {
+      "reports": "up",
+      "classifier": "up",
+      "gateway": "up"
+    }
+  },
+  {
+    "time": "2026-12-14T06:22:43.297544+00:00",
+    "step": "NT548HighErrorRate",
+    "result": "inactive"
+  },
+  {
+    "time": "2026-12-14T06:22:47.323421+00:00",
+    "step": "Alertmanager successful requests at resolve",
+    "result": {
+      "email": 2.0,
+      "slack": 2.0
+    }
+  },
+  {
+    "time": "2026-12-14T06:22:47.386747+00:00",
+    "step": "received resolved",
+    "result": [
+      {
+        "time": "2026-12-14T06:22:44.489989+00:00",
+        "channel": "slack-test",
+        "status": "resolved",
+        "alert": "NT548HighErrorRate"
+      },
+      {
+        "time": "2026-12-14T06:22:44.495935+00:00",
+        "channel": "smtp",
+        "status": "resolved",
+        "alert": "NT548HighErrorRate"
+      }
+    ]
+  },
+  {
+    "time": "2026-12-14T06:22:47.387402+00:00",
+    "step": "checks",
+    "result": "passed"
+  }
+]

@@ -1,0 +1,161 @@
+[
+  {
+    "time": "2026-12-14T06:11:47.064519+00:00",
+    "step": "mode",
+    "result": "test"
+  },
+  {
+    "time": "2026-12-14T06:11:51.089696+00:00",
+    "step": "TLS",
+    "result": "prometheus.nt548.test:8443/-/ready OK"
+  },
+  {
+    "time": "2026-12-14T06:11:51.101434+00:00",
+    "step": "TLS",
+    "result": "alertmanager.nt548.test:8443/-/ready OK"
+  },
+  {
+    "time": "2026-12-14T06:11:51.111499+00:00",
+    "step": "TLS",
+    "result": "grafana.nt548.test:8443/api/health OK"
+  },
+  {
+    "time": "2026-12-14T06:11:55.135018+00:00",
+    "step": "ServiceMonitor",
+    "result": {
+      "classifier": "up",
+      "gateway": "up",
+      "reports": "up"
+    }
+  },
+  {
+    "time": "2026-12-14T06:11:55.145647+00:00",
+    "step": "PrometheusRule",
+    "result": [
+      "NT548GatewayUnavailable",
+      "NT548HighErrorRate",
+      "NT548GatewaySlow"
+    ]
+  },
+  {
+    "time": "2026-12-14T06:11:55.154494+00:00",
+    "step": "node exporter",
+    "result": 1
+  },
+  {
+    "time": "2026-12-14T06:11:55.299069+00:00",
+    "step": "initial",
+    "result": "200 {\"id\": 8, \"defect\": \"seal leak\", \"category\": \"sealing\"}"
+  },
+  {
+    "time": "2026-12-14T06:11:59.413391+00:00",
+    "step": "nt548-cluster",
+    "result": {
+      "CPU tiêu thụ": [
+        "0.006043042594668648"
+      ],
+      "RAM đang sử dụng": [
+        "55853056"
+      ],
+      "Số Pod": [
+        "4"
+      ],
+      "Trạng thái Pod": [
+        "4"
+      ]
+    }
+  },
+  {
+    "time": "2026-12-14T06:11:59.509742+00:00",
+    "step": "nt548-eightd",
+    "result": {
+      "Lưu lượng HTTP theo mã phản hồi": [
+        "0.7953866666666668",
+        "0"
+      ],
+      "Tỷ lệ lỗi 5xx": [
+        "0"
+      ],
+      "Độ trễ p95": [
+        "0.004750000000000001",
+        "0.00475",
+        "0.00475"
+      ],
+      "Replica sẵn sàng": [
+        "1",
+        "1",
+        "1"
+      ]
+    }
+  },
+  {
+    "time": "2026-12-14T06:12:33.067052+00:00",
+    "step": "fault",
+    "result": "503 {\"error\": \"upstream unavailable\"}"
+  },
+  {
+    "time": "2026-12-14T06:12:53.154535+00:00",
+    "step": "NT548HighErrorRate",
+    "result": "firing / Alertmanager active"
+  },
+  {
+    "time": "2026-12-14T06:12:53.215660+00:00",
+    "step": "received firing",
+    "result": [
+      {
+        "time": "2026-12-14T06:12:52.878826+00:00",
+        "channel": "slack-test",
+        "status": "firing",
+        "alert": "NT548HighErrorRate"
+      },
+      {
+        "time": "2026-12-14T06:12:52.883609+00:00",
+        "channel": "smtp",
+        "status": "firing",
+        "alert": "NT548HighErrorRate"
+      }
+    ]
+  },
+  {
+    "time": "2026-12-14T06:12:57.618491+00:00",
+    "step": "recovery",
+    "result": "200 {\"id\": 8, \"defect\": \"seal leak\", \"category\": \"sealing\"}"
+  },
+  {
+    "time": "2026-12-14T06:12:57.633109+00:00",
+    "step": "ServiceMonitor after recovery",
+    "result": {
+      "classifier": "up",
+      "gateway": "up",
+      "reports": "up"
+    }
+  },
+  {
+    "time": "2026-12-14T06:13:21.724943+00:00",
+    "step": "NT548HighErrorRate",
+    "result": "inactive"
+  },
+  {
+    "time": "2026-12-14T06:13:25.827995+00:00",
+    "step": "received resolved",
+    "result": [
+      {
+        "time": "2026-12-14T06:13:22.886188+00:00",
+        "channel": "slack-test",
+        "status": "resolved",
+        "alert": "NT548HighErrorRate"
+      },
+      {
+        "time": "2026-12-14T06:13:22.895153+00:00",
+        "channel": "smtp",
+        "status": "resolved",
+        "alert": "NT548HighErrorRate"
+      }
+    ]
+  },
+  {
+    "time": "2026-12-14T06:13:25.829044+00:00",
+    "step": "checks",
+    "result": "passed"
+  }
+]

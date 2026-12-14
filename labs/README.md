@@ -1,6 +1,6 @@
 # Thực hành NT548.R12
 
-Hai bài thực hành dùng mã hạ tầng riêng. Lab 2 sử dụng ứng dụng microservices 8D Copilot đã có trong repo để build, test và triển khai. Phần Terraform của lab có state riêng trong `labs/.local`. Mỗi lần kiểm thử AWS chỉ cần một kiến trúc VPC của lab hoạt động.
+Lab 1 và Lab 2 dùng mã hạ tầng riêng. Lab 2 sử dụng ứng dụng microservices 8D Copilot đã có trong repo để build, test và triển khai. Phần Terraform của lab có state riêng trong `labs/.local`. Mỗi lần kiểm thử AWS chỉ cần một kiến trúc VPC của lab hoạt động.
 
 ## Lab 1 · Terraform và CloudFormation
 
@@ -85,7 +85,13 @@ Vào CodePipeline để đối chiếu revision CodeCommit và trạng thái c�
 
 Đề cho phép dùng dịch vụ CI/CD tương đương Jenkins. Workflow **NT548 lab validation** dùng GitHub Actions. Bấm **Run workflow** trên nhánh đồ án. Quy trình dựng và test 8D Copilot trên Docker, chạy SonarQube Community Build cô lập trên runner và triển khai ba image đã kiểm vào cụm K3s tạm. Job triển khai chờ kết quả SonarQube và cổng CI. Ở cuối log, đối chiếu trạng thái deployment Argo CD, pod, PostgreSQL PVC và smoke test nghiệp vụ. Lấy artifact `nt548-lab-sonarqube` để xem quality gate và số liệu mã nguồn. SonarQube và cụm demo được dọn khi lượt CI kết thúc.
 
-## Kết quả đã ghi nhận
+## Lab 3 · Giám sát microservices trên Kubernetes
+
+[Hướng dẫn Lab 3](03/README.md) trình bày cách chạy ứng dụng mẫu 8D trên kind, cài Cilium, cert-manager và kube-prometheus-stack, kiểm tra HTTPS, ServiceMonitor, ba luật cảnh báo và hai dashboard Grafana. Workflow chạy độc lập với AWS. Chế độ thử nhận thông báo qua SMTP nội bộ và endpoint mô phỏng Slack.
+
+[Báo cáo Lab 3](reports/NT548-Lab-03-Bao-cao.docx) · [Mã nguồn](03) · [Minh chứng](03/evidence)
+
+## Kết quả Lab 1 và Lab 2
 
 Terraform validate và hai ca kiểm thử mô phỏng đạt. `cfn-lint` đạt cho bốn template Lab 1 và template pipeline. Checkov đạt 8 phép kiểm, 0 lỗi.
 
