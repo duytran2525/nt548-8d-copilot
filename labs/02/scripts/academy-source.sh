@@ -10,7 +10,7 @@ source "$temp/venv/bin/activate"
     cd "$temp"
     curl -fsSL --retry 2 https://files.pythonhosted.org/packages/b7/3f/945ef7ab14dc4f9d7f40288d2df998d1837ee0888ec3659c813487572faa/pip-25.2-py3-none-any.whl -o pip.whl
     echo '6d67a2b4e7f14d8b31b8b52648866fa717f45a1eb70e83002f4331d07e953717  pip.whl' | sha256sum -c -
-    PYTHONPATH="$temp/pip.whl" python -m pip install -q --disable-pip-version-check --no-cache-dir \
+    PYTHONPATH="$temp/pip.whl" python -m pip install -q --ignore-installed --disable-pip-version-check --no-cache-dir \
       'pip==25.2' 'cfn-lint>=1.30,<2' 'taskcat==0.9.58' 'setuptools<81'
     python -m pip check
     python -c 'from importlib.metadata import version; print("Taskcat", version("taskcat"), "cfn-lint", version("cfn-lint"))'
