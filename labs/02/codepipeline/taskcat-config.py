@@ -18,6 +18,8 @@ config = {
         "name": "nt548-lab-cfn",
         "regions": [os.environ["AWS_DEFAULT_REGION"]],
         "s3_bucket": os.environ["LAB_ARTIFACT_BUCKET"],
+        # The only Lambda uses inline ZipFile. No Docker build context exists.
+        "package_lambda": False,
         "s3_regional_buckets": False,
         "s3_object_acl": "bucket-owner-full-control",
     },
