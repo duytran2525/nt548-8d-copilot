@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           source labs/02/scripts/academy-tools.sh
-          bash labs/02/scripts/academy-cloudformation.sh
+          bash labs/02/scripts/academy-operator.sh labs/02/scripts/academy-cloudformation.sh
       - uses: actions/upload-artifact@v4
         if: always() && inputs.operation == 'cloudformation-test'
         with:

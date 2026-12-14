@@ -117,39 +117,69 @@ def main():
             "--parameters", json.dumps({"commands": [command], "executionTimeout": ["20"]}),
         )
         invocation = ["--instance-id", instance, "--command-id", result["Command"]["CommandId"]]
-        subprocess.run(["aws", "ssm", "wait", "command-executed", *invocation, "--region", args.region, "--no-cli-pager"], check=True)
-        return aws("ssm", "get-command-invocation", *invocation)["StandardOutputContent"].strip()
+        subprocess.run(["aws", "ssm", "wait", "command-executed", *invocation, "--region", args.region, "--no-cli-pager"], check=False)
+        reply = aws("ssm", "get-command-invocation", *invocation)
+        if reply["Status"] != "Success":
+            raise SystemExit(f"SSM {reply['Status']}: {reply['StandardErrorContent'][:380]}")
+        return reply["StandardOutputContent"].strip()
 
     ssh_command = f"timeout 10 python3 -c 'import socket; s=socket.create_connection((\"{private_ip}\", 22), 8); print(s.recv(128).decode().strip())'"
     require(run_ssm(ids[0], ssh_command).startswith("SSH-2.0-"), "Private SSH is not reachable from public EC2")
     print("PASS public instance reached the private SSH service")
-    if os.getenv("LAB_OPERATOR_KEY"):
-        key = Path(os.environ["LAB_OPERATOR_KEY"]).resolve()
-        hosts = key.with_name("known_hosts")
-        config = key.with_name("ssh_config")
-        with hosts.open("w", encoding="ascii") as trust, config.open("w", encoding="utf8") as cfg:
-            for label, instance, addr in [
-                ("public", ids[0], str(ipaddress.IPv4Address(public["PublicIpAddress"]))),
-                ("private", ids[1], private_ip),
-            ]:
-                host_key = run_ssm(instance, "cat /etc/ssh/ssh_host_ed25519_key.pub").split()
-                require(host_key[0] == "ssh-ed25519", "Unexpected SSH host key type")
-                trust.write(f"{addr} {host_key[0]} {host_key[1]}\n")
-                cfg.write(f"Host {label}\n    HostName {addr}\n")
-            cfg.write("    ProxyJump public\nHost *\n    User ec2-user\n")
-            cfg.write(f'    UserKnownHostsFile "{hosts}"\n    IdentityFile "{key}"\n')
-            cfg.write("    BatchMode yes\n    IdentitiesOnly yes\n    StrictHostKeyChecking yes\n    ConnectTimeout 12\n")
-        for host in ["public", "private"]:
-            cmd = ["ssh", "-F", str(config), host, "whoami"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=40)
-            require(result.returncode == 0 and result.stdout.strip() == "ec2-user",
-                    f"SSH login to {host} failed: {result.stderr[:250]}")
-            print(f"PASS authenticated SSH login to {host}" + (" through public" if host == "private" else " from operator"))
     check_public_ip = "curl -fsS --max-time 10 https://checkip.amazonaws.com"
     require(run_ssm(ids[0], check_public_ip) == public["PublicIpAddress"], "Public instance egress did not use its public IPv4")
     print("PASS public HTTPS egress observed through its own IPv4")
     require(run_ssm(ids[1], check_public_ip) == nat_ip, "Private instance did not egress via the NAT Elastic IP")
     print("PASS private HTTPS egress observed through NAT")
+
+    if os.getenv("LAB_OPERATOR_INSTANCE"):
+        client = os.environ["LAB_OPERATOR_INSTANCE"]
+        group = os.environ["LAB_OPERATOR_GROUP"]
+        probe = aws("ec2", "describe-instances", "--instance-ids", client)["Reservations"][0]["Instances"][0]
+        require(probe["VpcId"] != vpc_id and probe["PublicIpAddress"] == str(cidr.network_address),
+                "Expected an external client matching the single allowed source IP")
+        require([g["GroupId"] for g in probe["SecurityGroups"]] == [group], "Incorrect client security group")
+        public_ip = str(ipaddress.IPv4Address(public["PublicIpAddress"]))
+        trust = []
+        for instance, addr in zip(ids, [public_ip, private_ip]):
+            key = run_ssm(instance, "cat /etc/ssh/ssh_host_ed25519_key.pub").split()
+            require(key[0] == "ssh-ed25519" and re.fullmatch(r"[A-Za-z0-9+/]+=*", key[1]), "Bad host key")
+            trust.append(f"{addr} {key[0]} {key[1]}")
+        # Permit this one destination on the disposable client's group only.
+        rules = aws("ec2", "authorize-security-group-egress", "--group-id", group,
+                    "--ip-permissions", json.dumps([{"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22,
+                                                     "IpRanges": [{"CidrIp": public_ip + "/32"}]}]))
+        try:
+            setup = f"""set -eu
+umask 077
+cat > /run/nt548_hosts <<'KEYS'
+{trust[0]}
+{trust[1]}
+KEYS
+cat > /run/nt548_config <<'CONF'
+Host public
+    HostName {public_ip}
+Host private
+    HostName {private_ip}
+    ProxyJump public
+Host *
+    User ec2-user
+    UserKnownHostsFile /run/nt548_hosts
+    IdentityFile /run/nt548_key
+    BatchMode yes
+    IdentitiesOnly yes
+    StrictHostKeyChecking yes
+    ConnectTimeout 8
+CONF
+"""
+            for host in ("public", "private"):
+                user = run_ssm(client, setup + f"ssh -F /run/nt548_config {host} whoami")
+                require(user == "ec2-user", f"SSH login to {host} failed")
+                print(f"PASS authenticated SSH login to {host}" + (" through public" if host == "private" else " from operator"))
+        finally:
+            subprocess.run(["aws", "ec2", "revoke-security-group-egress", "--group-id", group,
+                            "--security-group-rule-ids", rules["SecurityGroupRules"][0]["SecurityGroupRuleId"],
+                            "--region", args.region], stdout=subprocess.DEVNULL, check=True)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-source labs/02/scripts/academy-operator.sh
+: "${LAB_OPERATOR_INSTANCE:?}"
 source "$LAB_CFN_WORK/venv/bin/activate"
 export LAB_INSTANCE_PROFILE=LabInstanceProfile LAB_LAMBDA_ROLE_NAME=LabRole
 nonce=$(python -c 'import secrets; print(secrets.token_hex(8))')

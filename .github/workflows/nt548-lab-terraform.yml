@@ -50,7 +50,7 @@ jobs:
         run: |
           if [[ "$LAB_OPERATION" == academy-test ]]; then
             source labs/02/scripts/academy-tools.sh
-            bash labs/02/scripts/academy-terraform.sh
+            bash labs/02/scripts/academy-operator.sh labs/02/scripts/academy-terraform.sh
           else
             bash labs/02/scripts/terraform-aws.sh
           fi

@@ -14,7 +14,7 @@ export PATH="$tf_bin:$PATH"
 export NT548_TF_DIR="$HOME/.local/state/nt548-labs/test-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 mkdir -p "$(dirname "$NT548_TF_DIR")"
 mkdir "$NT548_TF_DIR"
-source labs/02/scripts/academy-operator.sh
+: "${LAB_OPERATOR_INSTANCE:?}"
 jq -n --arg ip "$LAB_OPERATOR_CIDR" --arg public "$LAB_OPERATOR_PUBLIC_KEY" \
   --arg name "nt548-lab-tf-$GITHUB_RUN_ID" \
   '{name:$name, operator_cidr:$ip, operator_public_key:$public, region:"us-east-1"}' \
