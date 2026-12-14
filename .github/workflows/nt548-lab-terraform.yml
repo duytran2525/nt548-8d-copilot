@@ -39,6 +39,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@v3
+        if: inputs.operation != 'academy-test'
         with:
           terraform_version: 1.12.2
           terraform_wrapper: false

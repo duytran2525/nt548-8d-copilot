@@ -2,6 +2,15 @@
 set -euo pipefail
 umask 077
 bash labs/02/scripts/academy-check.sh
+tf_bin=$(mktemp -d "$RUNNER_TEMP/terraform.XXXXXX")
+(
+    cd "$tf_bin"
+    curl -fsSL --retry 2 https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip -o terraform.zip
+    echo '1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437  terraform.zip' | sha256sum -c -
+    python3 -m zipfile -e terraform.zip .
+    chmod 700 terraform
+)
+export PATH="$tf_bin:$PATH"
 export NT548_TF_DIR="$HOME/.local/state/nt548-labs/test-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 mkdir -p "$(dirname "$NT548_TF_DIR")"
 mkdir "$NT548_TF_DIR"
