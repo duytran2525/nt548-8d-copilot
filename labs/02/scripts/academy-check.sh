@@ -48,3 +48,16 @@ aws ec2 describe-vpcs --query 'length(Vpcs)' --output text | sed 's/^/VPCs alloc
 aws ec2 describe-instances --filters Name=instance-state-name,Values=running,pending --query 'length(Reservations[].Instances[])' --output text | sed 's/^/Running or pending EC2 /'
 aws ec2 describe-nat-gateways --filter Name=state,Values=available,pending,deleting --query 'length(NatGateways)' --output text | sed 's/^/Active or deleting NAT gateways /'
 if [[ -e "$HOME/.local/state/nt548-labs/terraform.tfstate" ]]; then echo "Lab state exists"; fi
+
+# Scope to resources created by these two workflows; exclude deleted CFN history.
+aws cloudformation list-stacks --output json | jq '
+  [.StackSummaries[] | select(.StackStatus != "DELETE_COMPLETE") |
+   select(.StackName | test("^(nt548-client-|nt548-cfn-|tCaT-nt548-cfn-)"))] | length' | sed 's/^/Active test stacks /'
+aws s3api list-buckets --output json | jq '
+  [.Buckets[] | select(.Name | startswith("nt548-lab-cfn-"))] | length' | sed 's/^/Temporary template buckets /'
+aws codecommit list-repositories --output json | jq '
+  [.repositories[] | select(.repositoryName | startswith("nt548-lab-cfn-"))] | length' | sed 's/^/Temporary source repositories /'
+aws ec2 describe-instances --filters Name=tag:Project,Values=nt548-labs Name=instance-state-name,Values=pending,running,stopping,stopped \
+    --query 'length(Reservations[].Instances[])' --output text | sed 's/^/Remaining lab instances /'
+aws ec2 describe-vpcs --filters Name=tag:Project,Values=nt548-labs \
+    --query 'length(Vpcs)' --output text | sed 's/^/Remaining lab VPCs /'

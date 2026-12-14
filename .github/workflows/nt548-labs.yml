@@ -32,7 +32,7 @@ jobs:
       - name: Validate CloudFormation network and pipeline templates
         run: |
           python -m pip install 'cfn-lint>=1.30,<2'
-          cfn-lint -t labs/01/cloudformation/template.yml labs/01/cloudformation/modules/*.yml labs/02/codepipeline/pipeline.yml
+          cfn-lint -t labs/01/cloudformation/template.yml labs/01/cloudformation/modules/*.yml labs/02/codepipeline/pipeline.yml labs/02/scripts/operator.yml
       - name: Check Terraform access policies
         run: python labs/01/scripts/checkov.py
 
