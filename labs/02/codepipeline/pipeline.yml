@@ -6,7 +6,7 @@ Parameters:
     Default: nt548-lab-cloudformation
   RepositoryBranch:
     Type: String
-    Default: main
+    Default: nt548/8d-devops
   ArtifactBucket:
     Type: String
     Description: Existing private S3 bucket for the CodePipeline and Taskcat artifacts

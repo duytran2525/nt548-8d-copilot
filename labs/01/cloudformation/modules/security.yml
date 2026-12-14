@@ -61,11 +61,18 @@ Resources:
       FromPort: 22
       ToPort: 22
       Description: Allow the public instance to SSH to the private instance
+  PolicyLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/nt548/labs/${AWS::StackName}'
+      RetentionInDays: 1
   RestrictDefaultGroup:
     Type: AWS::Lambda::Function
     Properties:
       Runtime: python3.12
       Handler: index.handler
+      LoggingConfig:
+        LogGroup: !Ref PolicyLogGroup
       Role: !Ref LambdaRoleArn
       Timeout: 30
       Code:

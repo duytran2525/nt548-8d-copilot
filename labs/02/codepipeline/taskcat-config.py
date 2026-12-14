@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 
+
 directory = Path(sys.argv[1])
 parameters = {
     "OperatorCidr": os.environ["LAB_OPERATOR_CIDR"],
@@ -20,5 +21,8 @@ config = {
     },
     "tests": {"network": {"template": "packaged.yml", "parameters": parameters}},
 }
+if os.getenv("LAB_TASKCAT_STACK"):
+    config["tests"]["network"]["stack_name"] = os.environ["LAB_TASKCAT_STACK"]
+    config["project"]["name"] = os.environ["LAB_TASKCAT_STACK"]
 (directory / "parameters.json").write_text(json.dumps({"Parameters": parameters}), encoding="utf-8")
 (directory / ".taskcat.yml").write_text(json.dumps(config), encoding="utf-8")

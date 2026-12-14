@@ -11,6 +11,9 @@ probe() {
         echo "OK $op (dry run)"
     else
         msg=$(sed -nE 's/.*[Ee]rror (\([a-zA-Z0-9._-]+\)).*/\1/p' "$err" | head -1)
+        if [[ -z "$msg" ]]; then
+            msg=$(grep -Eio 'AccessDenied(Exception)?|UnauthorizedOperation|explicit deny|not authorized|not permitted|unknown options|invalid choice|[a-zA-Z]+Exception|timed out|Could not connect' "$err" | head -1 || true)
+        fi
         echo "UNAVAILABLE $op ${msg:-CLI or network error}"
     fi
 }

@@ -4,7 +4,7 @@ phases:
     runtime-versions:
       python: '3.12'
     commands:
-      - python -m pip install 'cfn-lint>=1.30,<2' 'taskcat>=0.9,<1'
+      - python -m pip install 'cfn-lint>=1.30,<2' 'taskcat==0.9.58' 'setuptools<81'
   pre_build:
     commands:
       - cfn-lint -t labs/01/cloudformation/template.yml labs/01/cloudformation/modules/*.yml

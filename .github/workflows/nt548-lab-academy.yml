@@ -6,7 +6,7 @@ on:
         description: Check the lab account before provisioning
         required: true
         type: choice
-        options: [preflight]
+        options: [preflight, cloudformation-test]
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
   academy:
     if: github.ref == 'refs/heads/nt548/8d-devops' && vars.ENABLE_NT548_LAB_AWS == 'true'
     runs-on: [self-hosted, linux, nt548-academy]
-    timeout-minutes: 12
+    timeout-minutes: 45
     env:
       AWS_REGION: us-east-1
       AWS_DEFAULT_REGION: us-east-1
@@ -30,7 +30,26 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify Academy permissions and capacity
+        if: inputs.operation == 'preflight'
         shell: bash
         run: |
           source labs/02/scripts/academy-tools.sh
           bash labs/02/scripts/academy-check.sh
+      - name: Retrieve CodeCommit templates and run cfn-lint
+        if: inputs.operation == 'cloudformation-test'
+        shell: bash
+        run: |
+          source labs/02/scripts/academy-tools.sh
+          bash labs/02/scripts/academy-source.sh
+      - name: Run Taskcat, verify the network and remove the stack
+        if: inputs.operation == 'cloudformation-test'
+        shell: bash
+        run: |
+          source labs/02/scripts/academy-tools.sh
+          bash labs/02/scripts/academy-cloudformation.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.operation == 'cloudformation-test'
+        with:
+          name: nt548-cloudformation-evidence
+          path: ${{ runner.temp }}/nt548-cfn-evidence.txt
+          if-no-files-found: ignore

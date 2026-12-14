@@ -11,14 +11,14 @@ from tempfile import TemporaryDirectory
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", required=True)
-    parser.add_argument("--branch", default="main")
+    parser.add_argument("--branch", default="nt548/8d-devops")
     parser.add_argument("--region", default="us-east-1")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
 
     def call(*command, check=True):
         return subprocess.run(
-            ["aws", "codecommit", *command, "--region", args.region, "--no-cli-pager", "--output", "json"],
+            ["aws", "codecommit", *command, "--region", args.region, "--no-cli-pager", "--cli-binary-format", "base64", "--output", "json"],
             check=check, capture_output=True, text=True,
         )
 
