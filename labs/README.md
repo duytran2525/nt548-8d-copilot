@@ -15,7 +15,7 @@ gh workflow run nt548-lab-academy.yml -R $repo --ref $branch -f operation=prefli
 
 1. Đọc kết quả từng lệnh trong bước **Verify Academy permissions and capacity**. Kiểm tra `LabInstanceProfile`, EC2, NAT, EIP, Systems Manager, S3, Lambda và CloudFormation. Kiểm tra riêng CodeCommit, CodeBuild, CodePipeline cùng các role tương ứng. Quyền liệt kê dịch vụ chưa chứng minh được quyền triển khai.
 2. Chạy `gh workflow run nt548-lab-terraform.yml -R $repo --ref $branch -f operation=academy-test`. Sau Checkov, Terraform lập kế hoạch, tạo mạng, kiểm tra và hủy tài nguyên theo đúng state của lượt chạy. Tải `nt548-lab-terraform-evidence` để xem kết quả. Nếu việc dọn gặp lỗi, giữ state ở `~/.local/state/nt548-labs/test-<run-id>-<attempt>` để khôi phục.
-3. Sau khi Terraform dọn xong, chạy `gh workflow run nt548-lab-academy.yml -R $repo --ref $branch -f operation=cloudformation-test`. Workflow tạo repo CodeCommit tạm trên nhánh đồ án, đối chiếu sáu tệp theo SHA, chạy cfn-lint và Taskcat trên runner rồi kiểm tra stack thực tế. Xem artifact `nt548-cloudformation-evidence`. Đây là cách kiểm tra khi thiếu role dịch vụ của Lab 2.2. Quy trình dùng CodeBuild và CodePipeline được mô tả ở mục 2.2.
+3. Sau khi Terraform dọn xong, chọn cách chạy CloudFormation. Dùng `cloudformation-test` nếu chỉ cần kiểm thử Lab 1. Dùng `cloudformation-pipeline` cho phương án GitHub Actions của Lab 2, câu 2. Cách thứ hai kiểm tra mẫu trên stack Taskcat rồi triển khai lại gói đã đạt lên một stack mới. Chỉ cần chạy một trong hai chế độ cho mỗi lần demo.
 4. Đối chiếu các dòng `PASS`, trạng thái xóa stack, NAT, EIP, EC2 và bucket tạm. Chạy lại `preflight` để so số tài nguyên với ban đầu. Tắt quyền chạy bằng `gh variable delete ENABLE_NT548_LAB_AWS -R $repo` nếu biến này được tạo cho buổi thực hành, rồi chọn End Lab khi các tác vụ đã kết thúc.
 
 Mỗi lượt tạo một máy khách t3.micro tạm trong subnet public của runner, ngoài VPC cần kiểm thử. Máy khách không nhận lưu lượng vào. Đích SSH duy nhất được phép là IPv4 /32 của EC2 public trong bài. Chiều ngược lại, EC2 public chỉ cho phép địa chỉ /32 của máy khách. Systems Manager cung cấp khóa công khai để xác minh máy chủ. Khóa bí mật nằm trong bộ nhớ tạm của máy khách. Kết nối SSH đến máy private đi qua máy public bằng ProxyJump. Cuối lượt, stack máy khách và nhóm bảo mật riêng được xóa. Mỗi lượt chỉ tạo một mạng để hạn chế thời gian tính phí NAT. Tránh hủy workflow khi đang tạo hoặc dọn tài nguyên.
@@ -82,7 +82,54 @@ Xem trạng thái các stack con trong CloudFormation. Sau khi ghi nhận kết 
 
 Ngoài chế độ `academy-test` tự dọn, workflow **NT548 Lab 2 Terraform on AWS** hỗ trợ chạy riêng hai thao tác `apply` và `destroy` trên runner cố định. Đặt biến repo `ENABLE_NT548_LAB_AWS=true` khi tài khoản đã phê duyệt lab, và đăng ký runner Linux x64 có nhãn `nt548-labs`, AWS CLI, jq và Python 3. Runner vận hành với một IAM role AWS được cấp quyền tương ứng. Lưu file biến JSON từ Lab 1 vào `$HOME/.local/state/nt548-labs/terraform.tfvars.json` của tài khoản runner. File cấu hình và state cần giữ trên cùng máy runner cho vòng apply/destroy. Checkov chạy trên GitHub-hosted runner trước job AWS. Sau khi triển khai, job chạy lại bộ kiểm thử Lab 1 và lưu artifact kết quả.
 
-### Lab 2.2 · CodeCommit → CodeBuild → CodePipeline → CloudFormation
+### Lab 2.2 · Triển khai CloudFormation từ CodeCommit
+
+#### Phương án đang dùng trên AWS Academy
+
+GitHub Actions điều phối các bước thay cho CodePipeline. Runner `eightd-academy` thực hiện phần build và test thay cho CodeBuild. Mã nguồn vẫn được đọc từ CodeCommit theo một SHA cố định. CloudFormation tạo hạ tầng thật ở `us-east-1`. Repo nguồn tạm chỉ nhận sáu tệp liên quan đến CloudFormation. Quy trình bắt đầu khi chọn **Run workflow** trên nhánh đồ án. Việc đẩy mã lên GitHub không tự tạo tài nguyên trong Learner Lab.
+
+```mermaid
+flowchart TD
+    A[GitHub Actions / Run workflow] --> B[CodeCommit / đọc 6 tệp theo SHA]
+    B --> C[cfn-lint và đóng gói CloudFormation lên S3]
+    C --> D[Taskcat / tạo stack thử]
+    D -->|CREATE_COMPLETE| E[Xóa stack thử và đối chiếu SHA-256]
+    E -->|Gói khớp| F[CloudFormation / tạo stack triển khai]
+    F --> G[10 kiểm tra về mạng, EC2 và SSH]
+    G --> H[Thu hồi tài nguyên và lưu kết quả]
+    D -->|Lỗi| I[Dừng triển khai và dọn tài nguyên]
+    E -->|Gói thay đổi| I
+```
+
+Sau bước kiểm tra quyền đầu buổi, dùng **Actions → NT548 Lab AWS Academy → Run workflow → cloudformation-pipeline** hoặc chạy lệnh sau.
+
+```powershell
+$repo = 'duytran2525/nt548-8d-copilot'
+$branch = 'nt548/8d-devops'
+gh workflow run nt548-lab-academy.yml -R $repo --ref $branch -f operation=cloudformation-pipeline
+```
+
+| Giai đoạn | Điều kiện để đi tiếp |
+| --- | --- |
+| Source | Runner đối chiếu từng byte của sáu tệp lấy từ cùng một commit CodeCommit với mã trên nhánh đồ án. |
+| Build | `cfn-lint` kiểm tra mẫu chính và ba mẫu con. AWS CLI đóng gói một lần. Runner tính SHA-256 từ danh sách mã băm của mẫu đã đóng gói, tệp tham số và ba đối tượng mẫu con trên S3. |
+| Test | Taskcat tạo stack thử. Runner chờ `CREATE_COMPLETE`, xóa stack này và đợi xóa xong trước khi tiếp tục. |
+| Deploy | Runner đọc lại ba đối tượng trên S3 và tính lại mã băm của gói. Nếu khớp, CloudFormation tạo stack đích riêng từ đúng gói đã kiểm tra. |
+| Verify | Kiểm tra VPC, subnet, IGW, NAT, route, luật bảo mật, EC2, hai đường ra HTTPS và SSH hai chặng. |
+| Cleanup | Chờ xóa stack đích và ba stack con, dọn S3 cùng máy khách kiểm thử, lưu kết quả trong `nt548-cloudformation-evidence`. |
+
+**Kiểm tra không cần bật AWS.** Mở phần Summary của lượt chạy, tải artifact `nt548-cloudformation-evidence` và giải nén. Có thể dùng bản đã lưu trong repo như lệnh dưới đây hoặc thay đối số cuối bằng đường dẫn tới bản vừa tải. Dùng Python 3 để kiểm tra thứ tự các bước, SHA-256, tên hai stack, mười phép kiểm và các dòng xác nhận dọn tài nguyên. Lệnh thứ hai chạy bốn ca lỗi độc lập bằng Bash với AWS và Taskcat giả lập.
+
+```bash
+python labs/02/scripts/verify-pipeline.py labs/02/evidence/nt548-cfn-evidence.txt
+bash labs/02/tests/pipeline-gates.sh
+```
+
+Nếu Taskcat lỗi hoặc một trong ba thành phần của gói thay đổi (mẫu chính, tham số, mẫu con), bài kiểm thử phải xác nhận không có lệnh tạo stack đích và quy trình đã gọi bước dọn. File kết quả giúp đối chiếu các bước. Dùng liên kết GitHub Actions để xác nhận nguồn gốc của lượt chạy.
+
+#### Mẫu CodeBuild và CodePipeline theo đề bài
+
+Mẫu này vẫn được giữ để chạy khi có môi trường cấp đủ quyền. Nó chưa được chạy trọn quy trình trên tài khoản Academy hiện tại.
 
 CodeBuild chạy `cfn-lint`, đóng gói nested templates và chạy Taskcat với một stack tạm theo một region. Sau khi stack kiểm thử được dọn, CodePipeline dùng artifact đã kiểm để triển khai stack `nt548-lab-cfn-pipeline`.
 
@@ -120,14 +167,15 @@ Job Docker ghi 1.446 bài Jest đạt và 22 bài Microsoft Graph được bỏ 
 | Bài | Bằng chứng | Kết quả |
 | --- | --- | --- |
 | 1 và 2.1 | [Terraform trên GitHub Actions](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49240801353) · [Trích log](02/evidence/terraform.json) | Checkov đạt 8/8. Terraform tạo 23 tài nguyên, đạt 10/10 phép kiểm mạng và hủy đủ 23. |
-| 1 và một phần 2.2 | [CodeCommit và Taskcat](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49241362669) · [Trích log](02/evidence/cloudformation.json) | Đối chiếu sáu tệp tại revision `263bb021e6a89ad1001f8567c5b38014a7ee827d` của repo CodeCommit tạm. cfn-lint kiểm tra bốn mẫu. Taskcat tạo stack thành công và cả 10 phép kiểm đều đạt. |
+| 1, bản CloudFormation | [CodeCommit và Taskcat](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49241362669) · [Trích log](02/evidence/cloudformation.json) | Đối chiếu sáu tệp tại revision `263bb021e6a89ad1001f8567c5b38014a7ee827d` của repo CodeCommit tạm. cfn-lint kiểm tra bốn mẫu. Taskcat tạo stack thành công và cả 10 phép kiểm đều đạt. |
+| 2.2, phương án thay thế | [GitHub Actions trên AWS Academy](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49256605586) · [Tệp kết quả](02/evidence/nt548-cfn-evidence.txt) · [Nhật ký có mốc thời gian](02/evidence/pipeline.json) | CodeCommit `e848b7e0f4`. Taskcat và stack triển khai riêng đều đạt `CREATE_COMPLETE`. Gói có cùng SHA-256 trước và sau kiểm thử. Mạng đích đạt 10/10. |
 | 2.3 | [Docker, SonarQube và K3s](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/46592394999) | GitHub Actions thực hiện CI/CD thay cho Jenkins theo lựa chọn của đề. |
 
-Hai lượt kiểm thử xác nhận cùng kết quả về VPC, subnet, IGW và NAT, hai tuyến mặc định, nhóm bảo mật, IP, IMDSv2, cổng SSH nội bộ, hai đường HTTPS và hai lần đăng nhập SSH. Địa chỉ Internet của máy private trùng với Elastic IP của NAT. Máy khách nằm ở VPC khác. Đăng nhập vào máy private đi qua máy public. Các trường `createdAt` và `updatedAt` trong trích log dùng giờ UTC và bao gồm thời gian chờ runner.
+Các lượt kiểm thử trên AWS xác nhận cùng kết quả về VPC, subnet, IGW và NAT, hai tuyến mặc định, nhóm bảo mật, IP, IMDSv2, cổng SSH nội bộ, hai đường HTTPS và hai lần đăng nhập SSH. Địa chỉ Internet của máy private trùng với Elastic IP của NAT. Máy khách nằm ở VPC khác. Đăng nhập vào máy private đi qua máy public. Các trường `createdAt` và `updatedAt` trong trích log dùng giờ UTC và bao gồm thời gian chờ runner.
 
-**Mục 2.2 chưa nghiệm thu trọn vẹn.** CodeBuild trả `AccessDeniedException` cho `ListProjects`. CodePipeline cho phép `ListPipelines` nhưng chưa có IAM role cho hai dịch vụ. Lượt trên do GitHub Actions điều phối. Cần môi trường được cấp quyền CodeBuild, CodePipeline và có role tin cậy cho từng dịch vụ để chạy [mẫu pipeline](02/codepipeline/pipeline.yml) qua đủ Source, BuildAndTest và Deploy. Sau đó đối chiếu SHA nguồn, artifact kiểm thử, stack đích và chạy lại `verify.py`.
+**Phạm vi của câu 2.** Phương án thay thế đã chạy đầy đủ từ CodeCommit đến stack đích. Do đề bài yêu cầu đích danh CodeBuild và CodePipeline, việc dùng GitHub Actions thay hai dịch vụ này cần giảng viên chấp thuận. Trong [lần kiểm tra quyền](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49256327036), CodeBuild trả `AccessDeniedException` cho `ListProjects`. CodePipeline cho phép `ListPipelines` nhưng chưa có IAM role cho hai dịch vụ. Nếu cần chạy đúng hai dịch vụ này, dùng môi trường đã cấp đủ quyền và các role phù hợp để chạy [mẫu pipeline](02/codepipeline/pipeline.yml) qua đủ Source, BuildAndTest và Deploy. Sau đó đối chiếu SHA nguồn, artifact kiểm thử, stack đích và chạy lại `verify.py`.
 
-[Kiểm tra sau khi dọn](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49243316978) · [Trích log](02/evidence/preflight.json). Không còn EC2 hay VPC của hai bài, NAT Gateway, Elastic IP, stack thử, bucket và repo nguồn tạm. Tại thời điểm kiểm tra, tài khoản còn một EC2 của đồ án 8D và hai VPC như trước khi chạy bài.
+[Kiểm kê sau khi chạy phương án thay thế](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49256854488) · [Kiểm kê sau Lab 1](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49243316978) · [Trích log](02/evidence/preflight.json). Không còn EC2 hay VPC của hai bài, NAT Gateway, Elastic IP, stack thử, bucket và repo nguồn tạm. Tại thời điểm kiểm tra, tài khoản còn một EC2 của đồ án 8D và hai VPC như trước khi chạy bài.
 
 [Báo cáo Lab 1](reports/NT548-Lab-01-Bao-cao.docx) · [Báo cáo Lab 2](reports/NT548-Lab-02-Bao-cao.docx)
 
