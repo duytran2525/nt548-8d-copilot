@@ -4,6 +4,7 @@ umask 077
 temp=$(mktemp -d "$RUNNER_TEMP/lab-cfn.XXXXXX")
 echo "LAB_CFN_WORK=$temp" >> "$GITHUB_ENV"
 evidence="$RUNNER_TEMP/nt548-cfn-evidence.txt"
+echo "GitHub $GITHUB_SHA" | tee "$evidence"
 python3 -m venv --without-pip "$temp/venv"
 source "$temp/venv/bin/activate"
 (

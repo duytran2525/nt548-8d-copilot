@@ -16,7 +16,11 @@ cleanup_client() {
     trap - EXIT
     aws cloudformation delete-stack --stack-name "$client_id"
     aws cloudformation wait stack-delete-complete --stack-name "$client_id"
-    echo 'PASS removed temporary SSH client and its security group'
+    if [[ -n "${LAB_CFN_MODE:-}" ]]; then
+        echo 'PASS removed temporary SSH client and its security group' | tee -a "$RUNNER_TEMP/nt548-cfn-evidence.txt"
+    else
+        echo 'PASS removed temporary SSH client and its security group'
+    fi
     exit "$rc"
 }
 trap cleanup_client EXIT
