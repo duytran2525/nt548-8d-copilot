@@ -5,7 +5,8 @@ Bài thực hành dùng ứng dụng mẫu xử lý báo cáo 8D. Mỗi lần đ
 ## Kết quả và bài nộp
 
 - [Báo cáo Word theo mẫu](../reports/NT548-Lab-03-Bao-cao.docx) và [minh chứng](evidence/).
-- [Lượt thử ngày 14/12/2026](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49224714720) dựng cụm, xác thực HTTPS trên ba hostname, kiểm tra 3/3 target UP và đọc dữ liệu của 8/8 panel. Lỗi HTTP 503 làm `NT548HighErrorRate` chuyển sang Firing. Sau khi khôi phục, API trả HTTP 200 với cùng báo cáo số 8. Hai đầu nhận nội bộ nhận đủ cả firing và resolved.
+- [Lượt gửi thật ngày 14/12/2026](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49233870129) đã đạt. Prometheus báo `Firing` sau 20 giây kể từ lần đầu bộ thử ghi nhận HTTP 503. [Kênh Slack](evidence/live-slack.jpg) và [Hộp thư đến Gmail](evidence/live-gmail.jpg) đều có hai thông báo `firing` và `resolved`. [Log gửi thật](evidence/live-checks.json) lưu mốc thời gian, phản hồi API và bộ đếm của Alertmanager.
+- [Lượt thử nội bộ ngày 14/12/2026](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49224714720) dựng cụm, xác thực HTTPS trên ba hostname, kiểm tra 3/3 target UP và đọc dữ liệu của 8/8 panel. Lỗi HTTP 503 làm `NT548HighErrorRate` chuyển sang Firing. Sau khi khôi phục, API trả HTTP 200 với cùng báo cáo số 8. Hai đầu nhận nội bộ nhận đủ cả firing và resolved.
 
 ## Chạy bằng GitHub Actions
 
@@ -135,6 +136,8 @@ Dùng Slack Incoming Webhooks và máy chủ SMTP hỗ trợ STARTTLS. Chỉ dù
 | `SMTP_PASSWORD` | Mật khẩu ứng dụng do nhà cung cấp cấp cho tài khoản |
 | `SMTP_FROM` | Địa chỉ người gửi mà tài khoản được phép dùng |
 | `SMTP_TO` | Hộp thư nhận cảnh báo thử nghiệm |
+
+Lượt đã nghiệm thu sử dụng [SMTP của Resend](https://resend.com/docs/send-with-smtp) với STARTTLS trên cổng 587 và khóa có quyền `Sending access`. Khi dùng [tên miền thử của Resend](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain), đặt `SMTP_TO` là địa chỉ đăng ký Resend. Không cần dùng mật khẩu Gmail. Chế độ gửi thật chỉ chạy khi người thực hiện bật `send_external` trong lần chạy thủ công.
 
 **Trên GitHub Actions**, lưu sáu giá trị trên dưới dạng repository secrets trong Settings → Secrets and variables → Actions. Chạy workflow thủ công, bật `send_external` khi muốn gửi thật. Nếu thiếu giá trị, bước cài đặt dừng trước khi tạo cụm. Hai bộ đếm yêu cầu gửi thành công của Alertmanager phải tăng khi phát cảnh báo và khi hết lỗi. Bằng chứng cuối cùng là thông báo đã đến kênh Slack và hộp thư nhận.
 

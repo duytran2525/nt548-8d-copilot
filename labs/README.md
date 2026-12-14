@@ -87,7 +87,7 @@ Vào CodePipeline để đối chiếu revision CodeCommit và trạng thái c�
 
 ## Lab 3 · Giám sát microservices trên Kubernetes
 
-[Hướng dẫn Lab 3](03/README.md) trình bày cách chạy ứng dụng mẫu 8D trên kind, cài Cilium, cert-manager và kube-prometheus-stack, kiểm tra HTTPS, ServiceMonitor, ba luật cảnh báo và hai dashboard Grafana. Workflow chạy độc lập với AWS. Chế độ thử nhận thông báo qua SMTP nội bộ và endpoint mô phỏng Slack.
+[Hướng dẫn Lab 3](03/README.md) trình bày cách chạy ứng dụng mẫu 8D trên kind, cài Cilium, cert-manager và kube-prometheus-stack, kiểm tra HTTPS, ServiceMonitor, ba luật cảnh báo và hai dashboard Grafana. Workflow chạy độc lập với AWS. Đã kiểm tra cả chế độ nội bộ và [lượt gửi thật](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49233870129). Slack và Gmail đều nhận được hai thông báo khi xảy ra lỗi và khi dịch vụ phục hồi.
 
 [Báo cáo Lab 3](reports/NT548-Lab-03-Bao-cao.docx) · [Mã nguồn](03) · [Minh chứng](03/evidence)
 

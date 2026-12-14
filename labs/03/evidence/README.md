@@ -1,6 +1,36 @@
 ## Minh chứng Lab 3
 
-Báo cáo Word dùng artifact `nt548-lab3-evidence` của [job 151434253376](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49224714720/job/151434253376), commit [972c97f](https://github.com/duytran2525/nt548-8d-copilot/commit/972c97fb12d5e49c2cabf388db537ff0b6e4502d). [checks.json](checks.json) lưu mốc UTC. Thời gian trong bảng dưới là giờ Việt Nam ngày 14/12/2026.
+## Gửi thật đến Slack và Gmail
+
+[Job 151463955763](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49233870129/job/151463955763) chạy trên [commit 936d7d0](https://github.com/duytran2525/nt548-8d-copilot/commit/936d7d08739ace4f76fe5587f293ec45364a9567) với `send_external=true`. Toàn bộ job hoàn tất trong 5 phút 13 giây, bao gồm cả bước xóa cụm. [Nhật ký của bộ thử](live-checks.json) dùng UTC. Các bảng dưới đây dùng giờ Việt Nam ngày 14/12/2026.
+
+| Giờ | Quan sát |
+| --- | --- |
+| 14:20:00 | Ba target UP. Gateway trả HTTP 200 cho báo cáo số 8. |
+| 14:20:42 | Sau khi dừng classifier, gateway trả HTTP 503. |
+| 14:21:02 | Prometheus báo `NT548HighErrorRate` ở trạng thái Firing, Alertmanager ghi nhận active. |
+| 14:21:03 | Kênh riêng `#nt548-alerts` nhận tin firing. |
+| 14:21:06 | Mỗi kênh có một yêu cầu gửi thành công. |
+| 14:21:10 | Gateway trả HTTP 200 và đúng nội dung của báo cáo ban đầu. |
+| 14:21:14 | Ba target đều UP trở lại. |
+| 14:21:38 | Prometheus báo inactive. Slack nhận tin resolved. |
+| 14:21:42 | Mỗi kênh có tổng cộng hai yêu cầu gửi thành công. |
+
+Ảnh dưới đây được chụp tại nơi nhận. Dòng cuối trong log yêu cầu đối chiếu thêm với nơi nhận vì bộ đếm của Alertmanager chỉ đo kết quả yêu cầu gửi. Resend hiển thị `Delivered` cho cả hai thư và cả hai tiêu đề đều xuất hiện trong Hộp thư đến của Gmail lúc 14:21. Gmail hiển thị giờ đến phút.
+
+### Kênh Slack
+
+![NT548 Alertmanager thông báo firing và resolved trên kênh nt548-alerts](live-slack.jpg)
+
+Nội dung tin resolved giữ lại tỷ lệ 14,06% trong mô tả của cảnh báo. Trạng thái phục hồi được xác nhận bằng HTTP 200, ba target UP và kết quả truy vấn inactive.
+
+### Hộp thư đến
+
+![Hai thư có tiêu đề firing NT548HighErrorRate và resolved NT548HighErrorRate](live-gmail.jpg)
+
+## Thử nghiệm nội bộ
+
+Phần 4.1 và hai dashboard trong báo cáo Word dùng artifact `nt548-lab3-evidence` của [job 151434253376](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/49224714720/job/151434253376), commit [972c97f](https://github.com/duytran2525/nt548-8d-copilot/commit/972c97fb12d5e49c2cabf388db537ff0b6e4502d). [checks.json](checks.json) lưu mốc UTC. Thời gian trong bảng dưới là giờ Việt Nam ngày 14/12/2026.
 
 | Giờ | Kiểm tra | Kết quả |
 | --- | --- | --- |
