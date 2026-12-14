@@ -1,6 +1,11 @@
 name: NT548 Lab 3 monitoring
 on:
   workflow_dispatch:
+    inputs:
+      send_external:
+        description: Send firing and resolved alerts to the configured Slack channel and mailbox
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -16,10 +21,10 @@ jobs:
     env:
       KUBECONFIG: ${{ github.workspace }}/labs/.local/lab3/kubeconfig
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
         with:
           version: v3.18.6
       - name: Prepare kind and Chromium client
@@ -32,13 +37,26 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install -q playwright==1.55.0
       - name: Install Cilium, cert-manager and kube-prometheus-stack
+        if: ${{ !inputs.send_external }}
         run: bash up.sh test
+      - name: Install stack with explicitly selected live receivers
+        if: inputs.send_external
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SMTP_HOSTPORT: ${{ secrets.SMTP_HOSTPORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_TO: ${{ secrets.SMTP_TO }}
+        run: bash up.sh live
       - name: Verify HTTPS, targets, rules, dashboards and notifications
-        run: python3 verify.py test
+        env:
+          MODE: ${{ inputs.send_external && 'live' || 'test' }}
+        run: python3 verify.py "$MODE"
       - name: Capture dashboard evidence
         run: '"$RUNNER_TEMP/browser/bin/python" capture.py'
       - name: Diagnose cluster
-        if: failure()
+        if: failure() && !inputs.send_external
         run: |
           kubectl get pods -A -o wide || true
           kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -40 || true
@@ -50,7 +68,7 @@ jobs:
           kubectl get ciliumenvoyconfigs -A || true
           kubectl -n monitoring logs deploy/receiver --tail=12 || true
           kubectl -n eightd logs deploy/traffic --tail=8 || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: nt548-lab3-evidence

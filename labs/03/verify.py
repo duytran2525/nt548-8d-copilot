@@ -100,6 +100,24 @@ def am_active():
     return any(a["labels"]["alertname"] == ALERT and a["status"]["state"] == "active" for a in alerts)
 
 
+def deliveries():
+    # Count successful integration requests, independent of the in-cluster receipt logs.
+    lines = https("alertmanager", "/metrics").splitlines()
+    result = {}
+    for channel in ("email", "slack"):
+        def counter(metric):
+            return sum(float(s.split()[1]) for s in lines
+                       if s.startswith("alertmanager_notification_requests_" + metric + "{")
+                       and f'integration="{channel}"' in s)
+        result[channel] = counter("total") - counter("failed_total")
+    return result
+
+
+def sent_since(before):
+    now = deliveries()
+    return now if all(now[ch] > before[ch] for ch in before) else None
+
+
 def receipts(status):
     lines = k("-n", "monitoring", "logs", "deploy/receiver", "--since=10m").splitlines()
     events = [json.loads(line) for line in lines if line.startswith("{")]
@@ -144,11 +162,14 @@ def verify(mode):
     dashboards()
     wait("clean baseline", lambda: health() == "inactive" and not am_active())
     assert k("-n", "eightd", "get", "deployment/classifier", "-o", "jsonpath={.spec.replicas}") == "1"
+    before = deliveries()
     try:
         k("-n", "eightd", "scale", "deployment/classifier", "--replicas=0")
         note("fault", wait("HTTP 503", lambda: check_report(503)))
         wait("Firing", lambda: health() == "firing" and am_active())
         note(ALERT, "firing / Alertmanager active")
+        firing = wait("successful notification requests", lambda: sent_since(before))
+        note("Alertmanager successful requests at firing", firing)
         if mode == "test":
             note("received firing", wait("both receivers firing", lambda: receipts("firing")))
     finally:
@@ -157,6 +178,8 @@ def verify(mode):
     note("ServiceMonitor after recovery", wait("three targets after recovery", targets))
     wait("recovery", lambda: health() == "inactive" and not am_active())
     note(ALERT, "inactive")
+    note("Alertmanager successful requests at resolve",
+         wait("successful resolve requests", lambda: sent_since(firing)))
     if mode == "test":
         note("received resolved", wait("both receivers resolved", lambda: receipts("resolved")))
     else:

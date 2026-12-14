@@ -1,0 +1,59 @@
+rule_files: [rules.yaml]
+evaluation_interval: 5s
+tests:
+  - name: missing target must persist for 30 seconds
+    interval: 5s
+    input_series: []
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="NT548GatewayUnavailable",alertstate="firing"})
+        eval_time: 25s
+        exp_samples: []
+      - expr: count(ALERTS{alertname="NT548GatewayUnavailable",alertstate="firing"})
+        eval_time: 30s
+        exp_samples: [{labels: '{}', value: 1}]
+  - name: HTTP 503 at high volume triggers only the error rule
+    interval: 5s
+    input_series:
+      - series: up{namespace="eightd",service="gateway"}
+        values: '1+0x20'
+      - series: eightd_http_requests_total{namespace="eightd",service="gateway",code="503"}
+        values: '0+10x20'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="NT548HighErrorRate",alertstate="firing"})
+        eval_time: 15s
+        exp_samples: []
+      - expr: count(ALERTS{alertname="NT548HighErrorRate",alertstate="firing"})
+        eval_time: 40s
+        exp_samples: [{labels: '{}', value: 1}]
+      - expr: count(ALERTS{alertstate="firing"})
+        eval_time: 40s
+        exp_samples: [{labels: '{}', value: 1}]
+  - name: low request volume must not page
+    interval: 5s
+    input_series:
+      - series: up{namespace="eightd",service="gateway"}
+        values: '1+0x20'
+      - series: eightd_http_requests_total{namespace="eightd",service="gateway",code="503"}
+        values: '0+1x20'
+    promql_expr_test:
+      - expr: count(ALERTS{alertstate="firing"})
+        eval_time: 1m
+        exp_samples: []
+  - name: sustained high p95 triggers after one minute
+    interval: 5s
+    input_series:
+      - series: up{namespace="eightd",service="gateway"}
+        values: '1+0x20'
+      - series: eightd_http_request_duration_seconds_bucket{namespace="eightd",service="gateway",le="0.5"}
+        values: '0+0x20'
+      - series: eightd_http_request_duration_seconds_bucket{namespace="eightd",service="gateway",le="1"}
+        values: '0+10x20'
+      - series: eightd_http_request_duration_seconds_bucket{namespace="eightd",service="gateway",le="+Inf"}
+        values: '0+10x20'
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="NT548GatewaySlow",alertstate="firing"})
+        eval_time: 55s
+        exp_samples: []
+      - expr: count(ALERTS{alertname="NT548GatewaySlow",alertstate="firing"})
+        eval_time: 75s
+        exp_samples: [{labels: '{}', value: 1}]

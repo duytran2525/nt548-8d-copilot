@@ -3,6 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mode=${1:-test}
 [[ "$mode" == test || "$mode" == live ]] || exit 2
+if [[ "$mode" == live ]]; then
+  # Keep credentials out of the environment of all tools except Secret creation.
+  for key in SLACK_WEBHOOK_URL SMTP_HOSTPORT SMTP_USER SMTP_PASSWORD SMTP_FROM SMTP_TO; do
+    [[ -n "${!key:-}" ]] || { echo "Missing $key" >&2; exit 2; }
+    export -n "$key"
+  done
+fi
 for tool in docker kind kubectl helm python3 curl; do command -v "$tool" >/dev/null; done
 # Keep the entire lab separate from the user's current context and cloud clusters.
 mkdir -p ../.local/lab3
@@ -26,7 +33,13 @@ kubectl apply -f app.yaml
 if [[ "$mode" == test ]]; then
   kubectl apply -f receiver.yaml
 fi
-python3 notify.py "$mode"
+(
+  if [[ "$mode" == live ]]; then
+    export SLACK_WEBHOOK_URL SMTP_HOSTPORT SMTP_USER SMTP_PASSWORD SMTP_FROM SMTP_TO
+  fi
+  python3 notify.py "$mode"
+)
+unset SLACK_WEBHOOK_URL SMTP_HOSTPORT SMTP_USER SMTP_PASSWORD SMTP_FROM SMTP_TO
 for dashboard in dashboards/*.json; do
   name=$(basename "$dashboard" .json)
   kubectl -n monitoring create configmap "$name" --from-file="$dashboard"
