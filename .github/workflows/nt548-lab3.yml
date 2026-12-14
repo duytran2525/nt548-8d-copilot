@@ -1,0 +1,58 @@
+name: NT548 Lab 3 monitoring
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitoring:
+    if: github.ref == 'refs/heads/nt548/8d-devops'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: labs/03
+    env:
+      KUBECONFIG: ${{ github.workspace }}/labs/.local/lab3/kubeconfig
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.18.6
+      - name: Prepare kind and Chromium client
+        run: |
+          url=https://github.com/kubernetes-sigs/kind/releases/download/v0.30.0/kind-linux-amd64
+          curl -fsSL --retry 3 "$url" -o kind-linux-amd64
+          curl -fsSL --retry 3 "$url.sha256sum" | sha256sum -c -
+          sudo install -m 755 kind-linux-amd64 /usr/local/bin/kind
+          kind version
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install -q playwright==1.55.0
+      - name: Install Cilium, cert-manager and kube-prometheus-stack
+        run: bash up.sh test
+      - name: Verify HTTPS, targets, rules, dashboards and notifications
+        run: python3 verify.py test
+      - name: Capture dashboard evidence
+        run: '"$RUNNER_TEMP/browser/bin/python" capture.py'
+      - name: Diagnose cluster
+        if: failure()
+        run: |
+          kubectl get pods -A -o wide || true
+          kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -40 || true
+          kubectl -n kube-system logs ds/cilium --tail=20 || true
+          kubectl -n kube-system logs deploy/cilium-operator --tail=12 || true
+          kubectl -n monitoring logs deploy/lab3-operator --tail=15 || true
+          kubectl -n monitoring logs deploy/receiver --tail=12 || true
+          kubectl -n eightd logs deploy/traffic --tail=8 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nt548-lab3-evidence
+          path: labs/.local/lab3/evidence/
+          if-no-files-found: ignore
+      - name: Release lab resources
+        if: always()
+        run: kind delete cluster --name nt548-lab3

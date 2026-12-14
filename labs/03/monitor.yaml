@@ -1,0 +1,57 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: eightd
+  namespace: monitoring
+  labels:
+    release: lab3
+spec:
+  namespaceSelector:
+    matchNames: [eightd]
+  selector:
+    matchLabels:
+      observe: eightd
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 5s
+      scrapeTimeout: 3s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: eightd
+  namespace: monitoring
+  labels:
+    release: lab3
+spec:
+  groups:
+    - name: nt548.eightd
+      rules:
+        - alert: NT548GatewayUnavailable
+          expr: (max(up{namespace="eightd",service="gateway"}) == 0) or absent(up{namespace="eightd",service="gateway"})
+          for: 30s
+          labels: {severity: critical, lab: nt548}
+          annotations:
+            summary: Gateway does not expose metrics
+            description: Check the gateway pod, Service and endpoints in eightd.
+        - alert: NT548HighErrorRate
+          expr: |
+            (sum(rate(eightd_http_requests_total{namespace="eightd",service="gateway",code=~"5.."}[30s]))
+              / sum(rate(eightd_http_requests_total{namespace="eightd",service="gateway"}[30s])) > 0.10)
+            and sum(increase(eightd_http_requests_total{namespace="eightd",service="gateway"}[30s])) >= 10
+          for: 15s
+          labels: {severity: critical, lab: nt548}
+          annotations:
+            summary: More than 10% of gateway requests returned 5xx
+            description: 'Error ratio {{ $value | humanizePercentage }}. Check reports and classifier replicas.'
+        - alert: NT548GatewaySlow
+          expr: |
+            histogram_quantile(0.95, sum by (le) (
+              rate(eightd_http_request_duration_seconds_bucket{namespace="eightd",service="gateway"}[1m])
+            )) > 0.75
+          for: 1m
+          labels: {severity: warning, lab: nt548}
+          annotations:
+            summary: Slow report retrieval
+            description: 'Gateway p95 is {{ $value | humanizeDuration }}. Inspect upstream response times.'

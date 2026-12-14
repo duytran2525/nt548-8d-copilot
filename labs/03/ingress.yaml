@@ -1,0 +1,64 @@
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: lab3-selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab3-uis
+  namespace: monitoring
+spec:
+  secretName: lab3-tls
+  subject:
+    organizations: [NT548]
+  dnsNames: [prometheus.nt548.test, alertmanager.nt548.test, grafana.nt548.test]
+  issuerRef:
+    name: lab3-selfsigned
+    kind: ClusterIssuer
+  privateKey:
+    rotationPolicy: Always
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab3-uis
+  namespace: monitoring
+spec:
+  ingressClassName: cilium
+  tls:
+    - hosts: [prometheus.nt548.test, alertmanager.nt548.test, grafana.nt548.test]
+      secretName: lab3-tls
+  rules:
+    - host: prometheus.nt548.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lab3-prometheus
+                port:
+                  number: 9090
+    - host: alertmanager.nt548.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lab3-alertmanager
+                port:
+                  number: 9093
+    - host: grafana.nt548.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: lab3-grafana
+                port:
+                  number: 80

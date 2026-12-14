@@ -1,0 +1,54 @@
+# kube-prometheus-stack 77.12.0, release lab3 in namespace monitoring.
+fullnameOverride: lab3
+defaultRules:
+  create: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+prometheusOperator:
+  enabled: true
+nodeExporter:
+  enabled: true
+kubeStateMetrics:
+  enabled: true
+prometheus:
+  enabled: true
+  prometheusSpec:
+    retention: 6h
+    scrapeInterval: 10s
+    scrapeTimeout: 5s
+    evaluationInterval: 5s
+    serviceMonitorSelector:
+      matchLabels:
+        release: lab3
+    ruleSelector:
+      matchLabels:
+        release: lab3
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    useExistingSecret: true
+    configSecret: lab3-alertmanager-config
+    secrets:
+      - lab3-notify
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: false
+  adminPassword: null
+  admin:
+    existingSecret: lab3-grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: monitoring
+      label: grafana_dashboard
+      labelValue: "1"
+    datasources:
+      uid: prometheus

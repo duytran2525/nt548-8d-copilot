@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: receiver
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: receiver
+  template:
+    metadata:
+      labels:
+        app: receiver
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: receiver
+        image: nt548/lab3:1
+        imagePullPolicy: Never
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+        resources:
+          requests:
+            cpu: 10m
+            memory: 24Mi
+          limits:
+            memory: 96Mi
+        command:
+        - python
+        - receiver.py
+        ports:
+        - name: http
+          containerPort: 8080
+        - name: smtp
+          containerPort: 1025
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: receiver
+  namespace: monitoring
+  labels:
+    app: receiver
+spec:
+  selector:
+    app: receiver
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+  - name: smtp
+    port: 1025
+    targetPort: smtp
