@@ -18,6 +18,8 @@ config = {
         "name": "nt548-lab-cfn",
         "regions": [os.environ["AWS_DEFAULT_REGION"]],
         "s3_bucket": os.environ["LAB_ARTIFACT_BUCKET"],
+        "s3_regional_buckets": False,
+        "s3_object_acl": "bucket-owner-full-control",
     },
     "tests": {"network": {"template": "packaged.yml", "parameters": parameters}},
 }
