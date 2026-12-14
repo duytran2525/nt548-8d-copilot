@@ -45,6 +45,9 @@ jobs:
           kubectl -n kube-system logs ds/cilium --tail=20 || true
           kubectl -n kube-system logs deploy/cilium-operator --tail=12 || true
           kubectl -n monitoring logs deploy/lab3-operator --tail=15 || true
+          kubectl -n monitoring logs sts/alertmanager-lab3-alertmanager -c alertmanager --tail=15 || true
+          kubectl -n monitoring get ingress,certificate,svc || true
+          kubectl get ciliumenvoyconfigs -A || true
           kubectl -n monitoring logs deploy/receiver --tail=12 || true
           kubectl -n eightd logs deploy/traffic --tail=8 || true
       - uses: actions/upload-artifact@v4

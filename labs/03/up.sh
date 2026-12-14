@@ -40,6 +40,6 @@ kubectl -n monitoring wait --for=condition=Ready certificate/lab3-uis --timeout=
 kubectl -n monitoring get secret lab3-tls -o jsonpath='{.data.tls\.crt}' | base64 -d > ../.local/lab3/tls.crt
 kubectl -n eightd rollout status deployment --timeout=120s
 kubectl -n monitoring rollout status statefulset --timeout=180s
-kubectl -n monitoring get ingress,svc,servicemonitor/eightd,prometheusrule/eightd
+kubectl -n monitoring get ingress,svc,servicemonitor,prometheusrule
 helm list -A
 kubectl get pods -A
