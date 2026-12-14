@@ -30,9 +30,16 @@ probe cloudformation list-stacks --max-items 1
 probe s3api list-buckets
 probe lambda list-functions --max-items 1
 probe codecommit list-repositories --max-items 1
-probe codebuild list-projects --max-items 1
+probe codebuild list-projects --no-paginate
 probe codepipeline list-pipelines --max-items 1
-aws iam get-role --role-name LabRole --query 'Role.AssumeRolePolicyDocument.Statement[].Principal.Service' --output json 2>/dev/null || true
+aws iam list-roles --output json | jq -r '
+  [.Roles[] | . as $role | .AssumeRolePolicyDocument.Statement[]
+    | select(.Effect == "Allow") | .Principal.Service? | arrays // [.] | .[]?
+    | select(. == "codebuild.amazonaws.com" or . == "codepipeline.amazonaws.com")
+    | [$role.RoleName, .]] | if length==0 then "No CodeBuild or CodePipeline service trusts found" else .[] | @tsv end' || echo "Unable to list IAM roles"
+aws iam get-role --role-name LabRole --output json | jq -r '
+  .Role.AssumeRolePolicyDocument.Statement[].Principal.Service | arrays // [.] | .[]?
+  | select(. == "codebuild.amazonaws.com" or . == "codepipeline.amazonaws.com" or . == "lambda.amazonaws.com" or . == "cloudformation.amazonaws.com") | "LabRole trust " + .' || true
 aws ec2 describe-addresses --query 'length(Addresses)' --output text | sed 's/^/EIPs allocated /'
 aws ec2 describe-vpcs --query 'length(Vpcs)' --output text | sed 's/^/VPCs allocated /'
 aws ec2 describe-instances --filters Name=instance-state-name,Values=running,pending --query 'length(Reservations[].Instances[])' --output text | sed 's/^/Running or pending EC2 /'

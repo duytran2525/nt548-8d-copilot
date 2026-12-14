@@ -7,7 +7,7 @@ on:
         description: Create and test the lab network, or remove its lab-specific resources
         required: true
         type: choice
-        options: [apply, destroy]
+        options: [apply, destroy, academy-test]
 
 permissions:
   contents: read
@@ -22,18 +22,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check Terraform access policies
         run: python3 labs/01/scripts/checkov.py
 
   terraform:
     needs: checks
-    runs-on: [self-hosted, linux, nt548-labs]
+    runs-on: [self-hosted, linux, "${{ inputs.operation == 'academy-test' && 'nt548-academy' || 'nt548-labs' }}"]
     timeout-minutes: 35
     env:
       TF_IN_AUTOMATION: 'true'
       AWS_PAGER: ''
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.12.2
@@ -42,7 +46,13 @@ jobs:
         shell: bash
         env:
           LAB_OPERATION: ${{ inputs.operation }}
-        run: bash labs/02/scripts/terraform-aws.sh
+        run: |
+          if [[ "$LAB_OPERATION" == academy-test ]]; then
+            source labs/02/scripts/academy-tools.sh
+            bash labs/02/scripts/academy-terraform.sh
+          else
+            bash labs/02/scripts/terraform-aws.sh
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

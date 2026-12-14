@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 
-lab_dir="$HOME/.local/state/nt548-labs"
+lab_dir="${NT548_TF_DIR:-$HOME/.local/state/nt548-labs}"
 variables="$lab_dir/terraform.tfvars.json"
 state="$lab_dir/terraform.tfstate"
 plan="$RUNNER_TEMP/nt548-lab-terraform.tfplan"
@@ -47,7 +47,8 @@ case "$LAB_OPERATION" in
     destroy)
         [[ -s "$state" ]]
         "${tf[@]}" plan -destroy -input=false -var-file="$variables" -state="$state" -out="$plan"
-        "${tf[@]}" apply -input=false -state="$state" "$plan" | tee "$evidence"
+        "${tf[@]}" apply -input=false -state="$state" "$plan" | tee "$RUNNER_TEMP/nt548-destroy.log"
+        grep 'Apply complete!' "$RUNNER_TEMP/nt548-destroy.log" | tee -a "$evidence"
         ;;
     *)
         printf 'Unsupported operation: %s\n' "$LAB_OPERATION" >&2

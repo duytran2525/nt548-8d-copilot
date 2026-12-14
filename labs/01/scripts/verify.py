@@ -3,6 +3,7 @@
 import argparse
 import ipaddress
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -122,6 +123,28 @@ def main():
     ssh_command = f"timeout 10 python3 -c 'import socket; s=socket.create_connection((\"{private_ip}\", 22), 8); print(s.recv(128).decode().strip())'"
     require(run_ssm(ids[0], ssh_command).startswith("SSH-2.0-"), "Private SSH is not reachable from public EC2")
     print("PASS public instance reached the private SSH service")
+    if os.getenv("LAB_OPERATOR_KEY"):
+        key = Path(os.environ["LAB_OPERATOR_KEY"]).resolve()
+        hosts = key.with_name("known_hosts")
+        config = key.with_name("ssh_config")
+        with hosts.open("w", encoding="ascii") as trust, config.open("w", encoding="utf8") as cfg:
+            for label, instance, addr in [
+                ("public", ids[0], str(ipaddress.IPv4Address(public["PublicIpAddress"]))),
+                ("private", ids[1], private_ip),
+            ]:
+                host_key = run_ssm(instance, "cat /etc/ssh/ssh_host_ed25519_key.pub").split()
+                require(host_key[0] == "ssh-ed25519", "Unexpected SSH host key type")
+                trust.write(f"{addr} {host_key[0]} {host_key[1]}\n")
+                cfg.write(f"Host {label}\n    HostName {addr}\n")
+            cfg.write("    ProxyJump public\nHost *\n    User ec2-user\n")
+            cfg.write(f'    UserKnownHostsFile "{hosts}"\n    IdentityFile "{key}"\n')
+            cfg.write("    BatchMode yes\n    IdentitiesOnly yes\n    StrictHostKeyChecking yes\n    ConnectTimeout 12\n")
+        for host in ["public", "private"]:
+            cmd = ["ssh", "-F", str(config), host, "whoami"]
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=40)
+            require(result.returncode == 0 and result.stdout.strip() == "ec2-user",
+                    f"SSH login to {host} failed: {result.stderr[:250]}")
+            print(f"PASS authenticated SSH login to {host}" + (" through public" if host == "private" else " from operator"))
     check_public_ip = "curl -fsS --max-time 10 https://checkip.amazonaws.com"
     require(run_ssm(ids[0], check_public_ip) == public["PublicIpAddress"], "Public instance egress did not use its public IPv4")
     print("PASS public HTTPS egress observed through its own IPv4")

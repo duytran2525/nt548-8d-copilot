@@ -1,2 +1,3 @@
 ops/**/*.sh text eol=lf
+labs/**/*.sh text eol=lf
 ops/ml/data/*.csv text eol=lf
