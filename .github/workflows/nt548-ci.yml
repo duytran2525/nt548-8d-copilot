@@ -25,8 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Test report, model version and release checks
-        run: node --test ops/tests/*.test.mjs
+      - name: Test report, model version, release and k6 scripts
+        run: node --test ops/tests/*.test.mjs ops/perf/eightd.test.mjs
       - name: Test backend in the Linux build environment
         run: docker build --target verify -f ops/docker/backend.Dockerfile .
       - name: Build and start the Compose demo
@@ -83,6 +83,20 @@ jobs:
               --retry-all-errors --retry-max-time 150 http://127.0.0.1:8088/health/ready > /dev/null
             node ops/scripts/smoke.mjs | tee "smoke-after-$attempt.json"
           done
+          wrong_hash="0${EIGHTD_EXPECTED_REPORT_SHA256:1}"
+          if [[ "$wrong_hash" == "$EIGHTD_EXPECTED_REPORT_SHA256" ]]; then
+            wrong_hash="1${EIGHTD_EXPECTED_REPORT_SHA256:1}"
+          fi
+          status=0
+          EIGHTD_EXPECTED_REPORT_SHA256="$wrong_hash" node ops/scripts/smoke.mjs > smoke-mismatch.json 2>&1 || status=$?
+          cat smoke-mismatch.json
+          test "$status" = 1
+          node -e '
+            const assert = require("node:assert/strict");
+            const failure = require("./smoke-mismatch.json");
+            assert.equal(failure.status, "failed");
+            assert.equal(failure.reason, "Report SHA256 mismatch");
+          '
       - name: Scan the three runtime images
         shell: bash
         run: |
@@ -132,6 +146,7 @@ jobs:
           path: |
             smoke.json
             smoke-after-*.json
+            smoke-mismatch.json
             evidence/image-ids.json
             evidence/model-metrics.json
             evidence/trivy-*.json
