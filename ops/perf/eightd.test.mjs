@@ -59,7 +59,10 @@ test('steady sends one request per iteration and enforces route and sample thres
             executor: 'constant-arrival-rate', exec: route, rate, timeUnit: '1s', duration: '120s',
             preAllocatedVUs: 10, maxVUs: 30, gracefulStop: '6s',
         });
-        assert.deepEqual(options.thresholds['http_reqs{route:' + route + '}'], ['count==' + rate * 120]);
+        assert.deepEqual(options.thresholds['http_reqs{route:' + route + '}'], [
+            'count>=' + rate * 120,
+            'count<=' + (rate * 120 + 1),
+        ]);
     }
     assert.deepEqual(options.thresholds['http_req_duration{route:reports}'], ['p(95)<500']);
     assert.deepEqual(options.thresholds['http_req_duration{route:suggest}'], ['p(95)<1000']);
@@ -136,7 +139,7 @@ test('continuity records UTC and timeout, HTTP and content failures without stea
     const { options, reports } = await load({ MODE: 'continuity' });
     assert.deepEqual(Object.keys(options.scenarios), ['reports']);
     assert.equal(options.scenarios.reports.rate, 1);
-    assert.deepEqual(options.thresholds, { http_reqs: ['count==600'], dropped_iterations: ['count==0'] });
+    assert.deepEqual(options.thresholds, { http_reqs: ['count>=600', 'count<=601'], dropped_iterations: ['count==0'] });
     const lines = [];
     t.mock.method(console, 'log', line => lines.push(JSON.parse(line)));
     for (response of [{ status: 0, error_code: 1050 }, { status: 503 },

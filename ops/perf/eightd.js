@@ -47,14 +47,15 @@ export const options = {
     systemTags: ['status', 'method', 'name', 'scenario', 'expected_response', 'error_code'],
     summaryTrendStats: ['count', 'p(95)'],
     // An intentional outage is a measurement. Only enforce sampling in this mode.
+    // k6 constant-arrival-rate may emit one extra tick at t=duration (dropped==0).
     thresholds: continuity ? {
-        http_reqs: ['count==' + seconds],
+        http_reqs: ['count>=' + seconds, 'count<=' + (seconds + 1)],
         dropped_iterations: ['count==0'],
     } : {
         'http_req_duration{route:reports}': [negative ? 'p(95)<0' : 'p(95)<500'],
         'http_req_duration{route:suggest}': ['p(95)<1000'],
-        'http_reqs{route:reports}': ['count==' + 8 * seconds],
-        'http_reqs{route:suggest}': ['count==' + 2 * seconds],
+        'http_reqs{route:reports}': ['count>=' + 8 * seconds, 'count<=' + (8 * seconds + 1)],
+        'http_reqs{route:suggest}': ['count>=' + 2 * seconds, 'count<=' + (2 * seconds + 1)],
         http_req_failed: ['rate<0.01'],
         invalid_payload: ['rate==0'],
         dropped_iterations: ['count==0'],

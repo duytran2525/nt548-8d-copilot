@@ -56,7 +56,13 @@ def read_summary(path, mode):
     total = run["requests"]
     dropped = run["dropped"]
     require(type(dropped) is int and dropped == 0, f"dropped iterations: {dropped}")
-    require(type(total) is int and total == (1200 if mode == "steady" else seconds), f"wrong request count: {total}")
+    # k6 constant-arrival-rate may emit one extra boundary tick per scenario at t=duration.
+    if mode == "steady":
+        min_total = sum(count for count, _ in ROUTES.values())
+        max_total = min_total + len(ROUTES)
+        require(type(total) is int and min_total <= total <= max_total, f"wrong request count: {total}")
+    else:
+        require(type(total) is int and seconds <= total <= seconds + 1, f"wrong request count: {total}")
     for key in ("httpFailed", "invalidPayload"):
         check_rate(run[key], total, key)
     return run
@@ -66,14 +72,19 @@ def steady_result(run):
     require(run["invalidPayload"]["passes"] == 0, "invalid HTTP 200 payloads")
     latencies = {}
     violations = []
+    route_total = 0
     for route, (count, limit) in ROUTES.items():
         row = run[route]
-        require(row["requests"] == row["samples"] == count, f"wrong {route} request or sample count")
+        require(type(row["requests"]) is int and type(row["samples"]) is int
+                and count <= row["requests"] == row["samples"] <= count + 1,
+                f"wrong {route} request or sample count")
+        route_total += row["requests"]
         value = row["p95Ms"]
         require(number(value), f"invalid {route} p95")
         latencies[route] = value
         if value >= limit:
             violations.append(route)
+    require(route_total == run["requests"], "route request counts do not match total requests")
     error_rate = run["httpFailed"]["passes"] / run["requests"]
     if error_rate >= 0.01:
         violations.append("httpFailed")

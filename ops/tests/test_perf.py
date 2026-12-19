@@ -93,13 +93,32 @@ class PerfTest(unittest.TestCase):
                 self.runs[4][field] = old
 
     def test_incomplete_route_or_nonfinite_latency(self):
-        for field, value in [("requests", 959), ("samples", 959), ("p95Ms", -1),
+        for field, value in [("requests", 959), ("samples", 959), ("requests", 962), ("p95Ms", -1),
                              ("p95Ms", float("nan")), ("p95Ms", "100"), ("p95Ms", None)]:
             with self.subTest(field=field, value=value):
                 self.runs[0] = summary(0, 90)
                 self.runs[0]["reports"][field] = value
                 self.compare(code=2)
         del self.runs[0]["reports"]["samples"]
+        self.compare(code=2)
+
+    def test_accepts_single_k6_boundary_tick_per_scenario(self):
+        self.runs[0]["requests"] = 1201
+        self.runs[0]["httpFailed"] = rate(1, 1201)
+        self.runs[0]["invalidPayload"] = rate(0, 1201)
+        self.runs[0]["reports"] = {"requests": 961, "samples": 961, "p95Ms": 90}
+        self.runs[1]["requests"] = 1202
+        self.runs[1]["httpFailed"] = rate(1, 1202)
+        self.runs[1]["invalidPayload"] = rate(0, 1202)
+        self.runs[1]["reports"] = {"requests": 961, "samples": 961, "p95Ms": 300}
+        self.runs[1]["suggest"] = {"requests": 241, "samples": 241, "p95Ms": 600}
+        data = self.compare()
+        self.assertEqual(data["before"]["runs"][0]["requests"], 1201)
+        self.assertEqual(data["before"]["runs"][1]["requests"], 1202)
+        # Mismatched total vs sum of routes must still fail.
+        self.runs[0]["requests"] = 1200
+        self.runs[0]["httpFailed"] = rate(1, 1200)
+        self.runs[0]["invalidPayload"] = rate(0, 1200)
         self.compare(code=2)
 
     def test_threshold_equality_fails_but_retains_measurements(self):
