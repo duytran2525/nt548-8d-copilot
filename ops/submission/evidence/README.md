@@ -18,6 +18,21 @@ TV2 lưu bản gốc trong `ops/.local/evidence/<run-id>/` trên máy thử. TV1
 
 Đính kèm JSON đã lọc, URL lượt chạy, câu lệnh và phiên bản công cụ để người thứ hai chạy lại. Kiểm tra nội dung trước khi stage từng tệp. Không đưa dump, nội dung báo cáo khách hàng, khóa, địa chỉ máy, tệp môi trường, Terraform state hoặc log chưa lọc vào Git.
 
+## Chạy lại phần kiểm tra của ngày 19/12/2026
+
+Dùng bản mã `2e5729f` với cùng phụ thuộc như [lần chạy Windows](tv1-local-2e5729f/run.json). Kiểm tra từ thư mục gốc bằng PowerShell 7. Các bài dưới đây chạy ngoại tuyến với dữ liệu mô phỏng.
+
+```powershell
+npm.cmd run typecheck
+node node_modules/typescript/bin/tsc --project tsconfig.build.json --noEmit
+npm.cmd test -- --runInBand
+node --test ops/tests/report-check.test.mjs ops/tests/model-version.test.mjs ops/tests/set-release.test.mjs ops/perf/eightd.test.mjs
+python -m unittest discover -s ops/ml/tests
+python -m unittest discover -s ops/tests -p test_perf.py
+```
+
+Để kiểm tra mô hình huấn luyện tại chỗ, dùng khối lệnh bên dưới trên bản mới rồi chạy `python ops/ml/verify_artifacts.py "$run/accepted"`. Để kiểm tra image và API, xem [hướng dẫn Compose](../../README.md) cùng [workflow CI](../../../.github/workflows/nt548-ci.yml). Lần [CI 50508472566](ci-50508472566/run.json) còn kiểm tra trường hợp đóng tiếp nhận bằng một bảng thử trong PostgreSQL tạm.
+
 ## Chạy lại mốc gốc trên máy TV1
 
 Tại một bản mã nguồn riêng của `865ea90` với bộ phụ thuộc sẵn có, chạy từ thư mục gốc. Dùng thư mục đầu ra mới cho mỗi lần để tránh đọc nhầm model cũ.

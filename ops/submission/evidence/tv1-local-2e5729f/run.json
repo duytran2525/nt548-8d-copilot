@@ -1,0 +1,45 @@
+{
+  "runId": "tv1-local-2e5729f",
+  "env": "windows-local",
+  "appSha": "2e5729f9c57c9a0524a4cb9ee7dde38965d4cfac",
+  "manifestSourceSha": null,
+  "gitopsSha": null,
+  "imageDigests": null,
+  "modelVersion": "9e3aa929eb73e8a4",
+  "reportId": null,
+  "startedAt": "2026-12-19T16:02:46.2131003Z",
+  "endedAt": "2026-12-19T16:03:19.0405130Z",
+  "result": "passed",
+  "scope": "Local type checks, Jest, mock HTTP, k6 script harness, synthetic performance summaries, offline ML. No deployment or actual load. Model version from offline training.",
+  "tools": {
+    "node": "22.20.0",
+    "python": "3.13.7",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2"
+  },
+  "checks": {
+    "typecheck": 0,
+    "jest": {
+      "exit": 0,
+      "passed": 1484,
+      "skipped": 22,
+      "failed": 0,
+      "suitesPassed": 54,
+      "suitesSkipped": 1
+    },
+    "accepted": {
+      "exit": 0,
+      "file": "accepted.json"
+    },
+    "rejected": {
+      "exit": 2,
+      "file": "rejected.json",
+      "modelWritten": false
+    },
+    "typescriptBuildCheck": 0,
+    "nodeTestsPassed": 28,
+    "modelTestsPassed": 8,
+    "performanceTestsPassed": 11,
+    "artifactVerification": 0
+  }
+}
