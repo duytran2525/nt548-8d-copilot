@@ -1,0 +1,10 @@
+{
+  "scope": "local-docker-postgres16-only (AWS S3 upload/readback pending user AWS Academy login)",
+  "backupSha256": "aa7e7187e84d5cf7433bbc3668582b36e9b2477470b64693272ba83f0033c3eb",
+  "s3Verified": false,
+  "restoreDurationSeconds": 12,
+  "restoreTargetSeconds": 600,
+  "fingerprintMatched": true,
+  "corruptDumpRejectedBeforeDbConnect": true,
+  "result": "passed-local-s3-pending"
+}

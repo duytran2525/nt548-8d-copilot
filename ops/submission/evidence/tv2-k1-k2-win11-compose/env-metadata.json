@@ -1,0 +1,14 @@
+{
+  "setupId": "win11-docker-compose-loopback",
+  "recordedAt": "2026-12-19T17:13:06.8930840Z",
+  "os": "Microsoft Windows 11 Home Single Language 10.0.26200",
+  "cpus": 16,
+  "totalRamGb": 31.63,
+  "dockerVersion": "29.9.2",
+  "k6Version": "k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)",
+  "networkPath": "Windows host loopback -> Docker port publish 127.0.0.1:8088 -> nginx frontend -> CAP backend -> PostgreSQL 16 / scikit-learn model",
+  "baselineAppSha": "865ea90b3f1b76dbd47eab52b97e9041dadedef0",
+  "baselineModelVersion": "7a2e069ac51d9c5b",
+  "scriptSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "reportId": "112f0299-6554-433e-bdf6-832a1597822d"
+}

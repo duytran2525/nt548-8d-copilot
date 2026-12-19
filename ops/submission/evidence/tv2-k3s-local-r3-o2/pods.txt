@@ -1,0 +1,11 @@
+NAME                              READY   STATUS        RESTARTS   AGE     IP           NODE                        NOMINATED NODE   READINESS GATES
+alert-receiver-64cc65659d-kf59v   1/1     Running       0          5m2s    10.42.0.17   k3d-eightd-nt548-server-0   <none>           <none>
+alertmanager-7b475fdc8b-q6z2f     1/1     Running       0          5m2s    10.42.0.16   k3d-eightd-nt548-server-0   <none>           <none>
+backend-584dc8c75c-nsns5          1/1     Terminating   0          105s    10.42.0.28   k3d-eightd-nt548-server-0   <none>           <none>
+backend-756f9d5c48-fg6jt          1/1     Running       0          41s     10.42.0.29   k3d-eightd-nt548-server-0   <none>           <none>
+blackbox-578fd6bdb-znwc7          1/1     Running       0          5m2s    10.42.0.15   k3d-eightd-nt548-server-0   <none>           <none>
+frontend-7b6c85b994-t72j8         1/1     Running       0          5m2s    10.42.0.12   k3d-eightd-nt548-server-0   <none>           <none>
+grafana-77df9fcc49-whrvk          1/1     Running       0          5m2s    10.42.0.18   k3d-eightd-nt548-server-0   <none>           <none>
+model-c9fcd9c4-l7vpv              1/1     Running       0          5m2s    10.42.0.14   k3d-eightd-nt548-server-0   <none>           <none>
+postgres-0                        1/1     Running       0          3m59s   10.42.0.22   k3d-eightd-nt548-server-0   <none>           <none>
+prometheus-79458569c6-qcf5h       1/1     Running       0          5m2s    10.42.0.19   k3d-eightd-nt548-server-0   <none>           <none>
