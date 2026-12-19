@@ -1,0 +1,46 @@
+{
+  "commit": "865ea90b3f1b76dbd47eab52b97e9041dadedef0",
+  "runtime": "v22.20.0",
+  "environment": "Local mock HTTP responses, no external connections",
+  "node_input_type_module": "\nconst id='00000000-0000-4000-8000-000000000548';\nprocess.env.EIGHTD_SMOKE_REPORT_ID=id;\nconst state=process.env.TEST_CASE;\nglobalThis.fetch=async (url) => {\n const {pathname,searchParams}=new URL(url);\n if (pathname==='/health/ready') return Response.json({status:'ready'});\n if (pathname.endsWith('/suggestDefectGroup')) return Response.json({defectGroup:'assembly',modelVersion:'0123456789abcdef'});\n if (pathname.includes('/Reports')) {\n  if (state==='HTTP503') return Response.json({error:'test'},{status:503});\n  const row={ID:id,status:state,disciplines:[]};\n  const selected=searchParams.get('$select');\n  return Response.json(selected?Object.fromEntries(selected.split(',').map(k=>[k,row[k]])):row);\n }\n throw new Error('Unexpected URL '+url.pathname)\n};\nawait import('./ops/scripts/smoke.mjs');\n",
+  "results": [
+    {
+      "state": "Analyzed",
+      "exit": 0,
+      "observed": {
+        "status": "passed",
+        "reportId": "00000000-0000-4000-8000-000000000548",
+        "modelVersion": "0123456789abcdef",
+        "durationMs": 110
+      }
+    },
+    {
+      "state": "Failed",
+      "exit": 0,
+      "observed": {
+        "status": "passed",
+        "reportId": "00000000-0000-4000-8000-000000000548",
+        "modelVersion": "0123456789abcdef",
+        "durationMs": 106
+      }
+    },
+    {
+      "state": "Analyzing",
+      "exit": 0,
+      "observed": {
+        "status": "passed",
+        "reportId": "00000000-0000-4000-8000-000000000548",
+        "modelVersion": "0123456789abcdef",
+        "durationMs": 108
+      }
+    },
+    {
+      "state": "HTTP503",
+      "exit": 1,
+      "observed": {
+        "status": "failed",
+        "reason": "/api/cnma/EIGHTD_SRV/Reports(00000000-0000-4000-8000-000000000548)?$select=ID returned HTTP 503"
+      }
+    }
+  ]
+}

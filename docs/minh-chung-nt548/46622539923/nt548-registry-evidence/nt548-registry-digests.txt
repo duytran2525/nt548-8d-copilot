@@ -1,0 +1,3 @@
+ghcr.io/duytran2525/nt548-8d-copilot/eightd-frontend@sha256:e7aa21869ec354d9c58585790854b28e4494b73426c01ff6622354fa5fc41f83
+ghcr.io/duytran2525/nt548-8d-copilot/eightd-backend@sha256:2aa57d83c6e499d5bcc3e7c1e592533c2262e480fc419351ba3e39b4002b2754
+ghcr.io/duytran2525/nt548-8d-copilot/eightd-model@sha256:f5743210335659a6a90a8966455e7b5d11b6effaa7cee6eb3ab589abbb6cfa11
