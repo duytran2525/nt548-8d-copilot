@@ -1,15 +1,13 @@
-import json
 import os
 from pathlib import Path
 
 from flask import Flask, jsonify, request
 import joblib
+from verify_artifacts import verify_artifacts
 
 
 artifacts = Path(os.environ.get('MODEL_ARTIFACTS', '/app/artifacts'))
-metrics = json.loads((artifacts / 'metrics.json').read_text(encoding='utf-8'))
-if not metrics.get('passed'):
-    raise RuntimeError('Model failed the release threshold')
+metrics = verify_artifacts(artifacts)
 model = joblib.load(artifacts / 'model.joblib')
 
 app = Flask(__name__)
