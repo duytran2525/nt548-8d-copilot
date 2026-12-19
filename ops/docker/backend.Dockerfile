@@ -15,6 +15,7 @@ COPY ops/scripts/smoke.mjs ./ops/scripts/smoke.mjs
 
 FROM source AS verify
 COPY app/8D_hackathon_ui/src ./app/8D_hackathon_ui/src
+COPY test-case-valid-sample.json ./
 RUN npm test -- --runInBand
 
 FROM source AS build
