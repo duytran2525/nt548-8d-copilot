@@ -1,0 +1,136 @@
+rule_files:
+  - ../../k8s/observability/rules.yml
+evaluation_interval: 5s
+tests:
+  - name: a single failed scrape of the Reports API recovers before 10s
+    interval: 5s
+    input_series:
+      - series: &reportsUp 'up{job="eightd-http",check="reports-api",instance="http://frontend:8080/api/cnma/EIGHTD_SRV/Reports?$top=1&$select=ID"}'
+        values: '1+0x5'
+      - series: &reports 'probe_success{job="eightd-http",check="reports-api",instance="http://frontend:8080/api/cnma/EIGHTD_SRV/Reports?$top=1&$select=ID"}'
+        values: '1 0 1 1 1 1'
+    promql_expr_test:
+      - expr: &firing count(ALERTS{alertstate="firing"})
+        eval_time: 5s
+        exp_samples: []
+      - expr: *firing
+        eval_time: 15s
+        exp_samples: []
+
+  - name: Reports fails for 45s while backend health stays green
+    interval: 5s
+    input_series:
+      - series: *reportsUp
+        values: '1+0x11'
+      - series: *reports
+        # First failure at 5s, nine failed samples, first success at 50s.
+        values: '1 0+0x8 1 1'
+      - series: 'probe_success{job="eightd-http",check="backend-health",instance="http://frontend:8080/health"}'
+        values: '1+0x11'
+      - series: &modelUp 'up{job="eightd-http",check="model-health",instance="http://model:8000/health"}'
+        values: '1+0x11'
+      - series: &model 'probe_success{job="eightd-http",check="model-health",instance="http://model:8000/health"}'
+        values: '1+0x11'
+    alert_rule_test:
+      - alertname: NT548ReportsDown
+        eval_time: 15s
+        exp_alerts:
+          - exp_labels:
+              job: eightd-http
+              check: reports-api
+              instance: 'http://frontend:8080/api/cnma/EIGHTD_SRV/Reports?$top=1&$select=ID'
+              severity: critical
+            exp_annotations:
+              summary: Reports API probe failed through the demo frontend
+    promql_expr_test:
+      - expr: *firing
+        eval_time: 10s
+        exp_samples: []
+      - expr: count(ALERTS{alertname="NT548ReportsDown",alertstate="firing"})
+        eval_time: 45s
+        exp_samples: &one [{labels: '{}', value: 1}]
+      - expr: *firing
+        eval_time: 45s
+        exp_samples: *one
+      - expr: *firing
+        eval_time: 50s
+        exp_samples: []
+
+  - name: blackbox exporter outage suppresses application alerts until sampling resumes
+    interval: 5s
+    input_series:
+      - series: *reportsUp
+        values: '1 0 0 0 0 1'
+      - series: *reports
+        values: '1 stale _ _ _ 1'
+      - series: *modelUp
+        values: '1 0 0 0 0 1'
+      - series: *model
+        values: '1 stale _ _ _ 1'
+    promql_expr_test:
+      - expr: *firing
+        eval_time: 10s
+        exp_samples: []
+      - expr: &missing count(ALERTS{alertname="NT548ProbeMissing",alertstate="firing"})
+        eval_time: 15s
+        exp_samples: *one
+      - expr: *firing
+        eval_time: 15s
+        exp_samples: *one
+      - expr: *firing
+        eval_time: 25s
+        exp_samples: []
+
+  - name: absent target is a missing measurement
+    interval: 5s
+    input_series: []
+    promql_expr_test:
+      - expr: *firing
+        eval_time: 5s
+        exp_samples: []
+      - expr: *missing
+        eval_time: 10s
+        exp_samples: *one
+      - expr: *firing
+        eval_time: 10s
+        exp_samples: *one
+
+  - name: successful scrape without probe_success is not a healthy measurement
+    interval: 5s
+    input_series:
+      - series: *reportsUp
+        values: '1+0x3'
+      - series: *reports
+        values: '_ _ _ 1'
+    promql_expr_test:
+      - expr: *missing
+        eval_time: 10s
+        exp_samples: *one
+      - expr: *firing
+        eval_time: 15s
+        exp_samples: []
+
+  - name: model-health outage is independent of Reports
+    interval: 5s
+    input_series:
+      - series: *reportsUp
+        values: '1+0x4'
+      - series: *reports
+        values: '1+0x4'
+      - series: *modelUp
+        values: '1+0x4'
+      - series: *model
+        values: '1 0 0 0 1'
+    promql_expr_test:
+      - expr: *firing
+        eval_time: 10s
+        exp_samples: []
+      - expr: count(ALERTS{alertname="NT548ModelDown",alertstate="firing"})
+        eval_time: 15s
+        exp_samples: *one
+      - expr: *firing
+        eval_time: 15s
+        exp_samples: *one
+      - expr: *firing
+        eval_time: 20s
+        exp_samples: []

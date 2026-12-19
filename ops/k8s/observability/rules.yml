@@ -1,0 +1,40 @@
+groups:
+  - name: nt548-demo
+    interval: 5s
+    rules:
+      - alert: NT548ReportsDown
+        expr: |
+          (probe_success{job="eightd-http",check="reports-api"} == 0)
+          and on (job, check, instance)
+          (up{job="eightd-http",check="reports-api"} == 1)
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: Reports API probe failed through the demo frontend
+
+      - alert: NT548ProbeMissing
+        expr: |
+          (up{job="eightd-http",check="reports-api"} == 0)
+          or absent(up{job="eightd-http",check="reports-api"})
+          or (
+            (up{job="eightd-http",check="reports-api"} == 1)
+            unless on (job, check, instance)
+            probe_success{job="eightd-http",check="reports-api"}
+          )
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: Reports API probe is missing or blackbox cannot be scraped
+
+      - alert: NT548ModelDown
+        expr: |
+          (probe_success{job="eightd-http",check="model-health"} == 0)
+          and on (job, check, instance)
+          (up{job="eightd-http",check="model-health"} == 1)
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: Defect group model health probe failed
