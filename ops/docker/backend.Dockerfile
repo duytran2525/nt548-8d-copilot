@@ -11,7 +11,7 @@ COPY shared ./shared
 COPY scripts ./scripts
 COPY mock-data ./mock-data
 COPY ops/runtime/backend.mjs ./ops/runtime/backend.mjs
-COPY ops/scripts/smoke.mjs ./ops/scripts/smoke.mjs
+COPY ops/scripts/smoke.mjs ops/scripts/report-check.mjs ./ops/scripts/
 
 FROM source AS verify
 COPY app/8D_hackathon_ui/src ./app/8D_hackathon_ui/src
@@ -34,7 +34,7 @@ COPY --from=build --chown=node:node /workspace/gen/srv ./gen/srv
 COPY --from=build --chown=node:node /workspace/db ./db
 COPY --from=build --chown=node:node /workspace/srv ./srv
 COPY --from=build --chown=node:node /workspace/ops/runtime/backend.mjs ./ops/runtime/backend.mjs
-COPY --from=build --chown=node:node /workspace/ops/scripts/smoke.mjs ./ops/scripts/smoke.mjs
+COPY --from=build --chown=node:node /workspace/ops/scripts/ ./ops/scripts/
 COPY --chown=node:node ops/scripts/create-demo-report.mjs ./ops/scripts/create-demo-report.mjs
 COPY --chown=node:node test-case-valid-sample.json ./test-case-valid-sample.json
 USER node
