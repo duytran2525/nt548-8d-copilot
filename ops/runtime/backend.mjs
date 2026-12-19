@@ -59,6 +59,21 @@ if (mode === 'serve') {
         await guard.query('CREATE EXTENSION IF NOT EXISTS vector');
         await guard.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
         await guard.query('CREATE EXTENSION IF NOT EXISTS pg_trgm');
+        if (process.env.NT548_RELEASE_GATE === 'true') {
+            await guard.query(`
+                CREATE TABLE IF NOT EXISTS nt548_release_gate (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    closed BOOLEAN NOT NULL DEFAULT FALSE,
+                    owner_run VARCHAR(64),
+                    closed_at TIMESTAMPTZ
+                )
+            `);
+            await guard.query(`
+                INSERT INTO nt548_release_gate (id, closed, owner_run, closed_at)
+                VALUES (1, FALSE, NULL, NULL)
+                ON CONFLICT (id) DO NOTHING
+            `);
+        }
         const db = await cds.connect.to('db');
         try {
             const model = await cds.load(['db', 'srv']);

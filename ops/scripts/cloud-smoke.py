@@ -14,12 +14,20 @@ def main():
     parser.add_argument('revision')
     parser.add_argument('--local', action='store_true', help='Use kubectl in the current local context')
     parser.add_argument('--report-id')
+    parser.add_argument('--report-hash')
+    parser.add_argument('--expected-model-version')
     parser.add_argument('--timeout', default=300, type=int)
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9a-f]{40}', args.revision):
         parser.error('Expected a full Git commit SHA')
     if args.report_id and not re.fullmatch(r'[0-9a-fA-F-]{36}', args.report_id):
         parser.error('Expected a report UUID')
+    if args.report_hash and not re.fullmatch(r'[0-9a-f]{64}', args.report_hash):
+        parser.error('Expected a 64-char lowercase SHA-256 report hash')
+    if args.expected_model_version and not re.fullmatch(r'[0-9a-f]{16}', args.expected_model_version):
+        parser.error('Expected a 16-char lowercase hex model version')
+    if (args.report_hash or args.expected_model_version) and not args.report_id:
+        parser.error('--report-hash and --expected-model-version require --report-id')
 
     command = ['kubectl'] if args.local else ['/usr/local/bin/k3s', 'kubectl']
     app = ['-n', 'argocd', 'application', 'eightd']
@@ -56,10 +64,21 @@ def main():
                 args_env = ['EIGHTD_SMOKE_URL=http://frontend:8080']
                 if args.report_id:
                     args_env.append('EIGHTD_SMOKE_REPORT_ID=' + args.report_id)
+                if args.report_hash and args.expected_model_version:
+                    args_env.append('EIGHTD_SMOKE_STRICT=true')
+                if args.report_hash:
+                    args_env.append('EIGHTD_EXPECTED_REPORT_SHA256=' + args.report_hash)
+                if args.expected_model_version:
+                    args_env.append('EIGHTD_EXPECTED_MODEL_VERSION=' + args.expected_model_version)
+                # R1: allow up to 140s for strict waitForReport, never exceeding overall deadline.
+                exec_timeout = min(140, int(deadline - time.monotonic()))
+                if exec_timeout < 1:
+                    print('Timed out before smoke execution')
+                    return 1
                 smoke = kubectl(
                     command, '-n', 'eightd-demo', 'exec', 'deployment/backend', '-c', 'backend',
                     '--', 'env', *args_env, 'node', '/app/ops/scripts/smoke.mjs',
-                    timeout=30,
+                    timeout=exec_timeout,
                 )
                 print(smoke.stdout.strip())
                 if smoke.returncode:
