@@ -35,6 +35,88 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
+  name: alert-receiver
+spec:
+  selector: {app: alert-receiver}
+  ports: [{name: http, port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-receiver
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: alert-receiver}
+  template:
+    metadata:
+      labels: {app: alert-receiver}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: alert-receiver
+          image: python:3.12-slim
+          command: ["python", "-u", "/app/receiver.py"]
+          env:
+            - {name: PORT, value: "8080"}
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {memory: 128Mi}
+          volumeMounts: [{name: code, mountPath: /app, readOnly: true}]
+      volumes:
+        - name: code
+          configMap: {name: alert-receiver-code}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alertmanager
+spec:
+  selector: {app: alertmanager}
+  ports: [{name: http, port: 9093}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alertmanager
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: alertmanager}
+  template:
+    metadata:
+      labels: {app: alertmanager}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: alertmanager
+          image: prom/alertmanager:v0.28.1
+          args:
+            - --config.file=/config/alertmanager.yml
+            - --storage.path=/alertmanager
+          ports: [{name: http, containerPort: 9093}]
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          volumeMounts:
+            - {name: config, mountPath: /config, readOnly: true}
+            - {name: data, mountPath: /alertmanager}
+      volumes:
+        - name: config
+          configMap: {name: alertmanager-config}
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
   name: prometheus
 spec:
   selector: {app: prometheus}
@@ -69,10 +151,13 @@ spec:
             limits: {memory: 512Mi}
           volumeMounts:
             - {name: config, mountPath: /config, readOnly: true}
+            - {name: rules, mountPath: /rules, readOnly: true}
             - {name: data, mountPath: /prometheus}
       volumes:
         - name: config
           configMap: {name: prometheus-config}
+        - name: rules
+          configMap: {name: prometheus-rules}
         - name: data
           emptyDir: {}
 ---
