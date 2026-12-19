@@ -1,0 +1,47 @@
+{
+  "runId": "ci-50508472566",
+  "env": "github-actions-compose",
+  "appSha": "2e5729f9c57c9a0524a4cb9ee7dde38965d4cfac",
+  "manifestSourceSha": null,
+  "gitopsSha": null,
+  "imageIds": {
+    "frontend": "sha256:c99a53ec9548433bd8ee63690423c7dd1e960c9540b6b3a860469bbdaf8e871f",
+    "backend": "sha256:a430976e51bc067b52a5b43f0fefd00fa57afff21c3aa0652fcbea0787f63e3d",
+    "model": "sha256:3c9d9731b192a88250b447bba25bb50a8544e4eff0f5e989777d168252f10f96"
+  },
+  "imageDigests": null,
+  "modelVersion": "7fa79ce491a8da1b",
+  "reportId": "167b4116-1612-4a28-b50d-e21588610ca1",
+  "reportSha256": "9916cc85243a9f401b312281f8f92334b9b0fc2491881e3791100b586f406e5e",
+  "startedAt": "2026-12-19T16:02:37Z",
+  "endedAt": "2026-12-19T16:06:24Z",
+  "result": "passed",
+  "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50508472566",
+  "scope": "Disposable PostgreSQL gate fixture, Docker Compose, two backend restarts and synthetic Prometheus rule tests. No registry publish, GitOps rollout, alert receiver, load test, AWS or S3 in this PR.",
+  "checks": {
+    "jobs": {
+      "infrastructure": "success",
+      "model": "success",
+      "app": "success"
+    },
+    "admission": {
+      "status": 503,
+      "code": "ANALYSIS_DRAINING"
+    },
+    "reportsCreatedWhileClosed": 0,
+    "successfulRestarts": 2,
+    "wrongHashRejected": true,
+    "prometheusRules": 3,
+    "promtoolCases": 6,
+    "checkov": {
+      "passed": 3,
+      "failed": 0,
+      "rejectedOpenSshFixture": true
+    },
+    "trivyCriticalWithFix": {
+      "backend": 0,
+      "frontend": 0,
+      "model": 0
+    }
+  }
+}

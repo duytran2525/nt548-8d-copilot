@@ -25,30 +25,119 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+      - name: Test report, model version, release and k6 scripts
+        run: node --test ops/tests/*.test.mjs ops/perf/eightd.test.mjs
       - name: Test backend in the Linux build environment
         run: docker build --target verify -f ops/docker/backend.Dockerfile .
       - name: Build and start the Compose demo
-        run: |
-          node ops/scripts/setup-demo.mjs
-          docker compose --env-file .env.nt548.local -f compose.nt548.yml build backend frontend model
-          docker compose --env-file .env.nt548.local -f compose.nt548.yml up --no-build -d --wait --wait-timeout 240
-      - name: Verify report read and model prediction
         shell: bash
         run: |
-          report_id=$(node ops/scripts/create-demo-report.mjs)
-          EIGHTD_SMOKE_REPORT_ID="$report_id" node ops/scripts/smoke.mjs | tee smoke.json
-          docker compose --env-file .env.nt548.local -f compose.nt548.yml restart backend
-          report_id=$(node -p "require('./smoke.json').reportId")
-          for attempt in $(seq 1 30); do
-            if EIGHTD_SMOKE_REPORT_ID="$report_id" node ops/scripts/smoke.mjs; then exit 0; fi
-            sleep 4
+          set -euo pipefail
+          node ops/scripts/setup-demo.mjs
+          compose=(docker compose --env-file .env.nt548.local -f compose.nt548.yml)
+          "${compose[@]}" build backend frontend model
+          # Only the disposable CI stack uses the test gate. Production migration belongs to the deployment.
+          printf '%s\n' '{"services":{"backend":{"environment":{"NT548_RELEASE_GATE":"true"}}}}' > "$RUNNER_TEMP/gate.json"
+          "${compose[@]}" -f "$RUNNER_TEMP/gate.json" up --no-build -d --wait --wait-timeout 240
+      - name: Reject new analysis on a closed PostgreSQL gate and reopen it
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=(docker compose --env-file .env.nt548.local -f compose.nt548.yml exec -T postgres
+              psql -U eightd -d eightd_demo -X -v ON_ERROR_STOP=1)
+          "${db[@]}" <<'SQL'
+          CREATE TABLE IF NOT EXISTS nt548_release_gate (
+            id integer PRIMARY KEY CHECK (id = 1), closed boolean NOT NULL,
+            owner_run text, closed_at timestamptz
+          );
+          INSERT INTO nt548_release_gate (id, closed, owner_run, closed_at) VALUES (1, true, 'ci', now())
+            ON CONFLICT (id) DO UPDATE SET closed = true, owner_run = 'ci', closed_at = now()
+            WHERE NOT nt548_release_gate.closed;
+          SQL
+          before=$("${db[@]}" -Atc 'SELECT count(*) FROM cnma_proresolve_reports')
+          node --input-type=module <<'JS' | tee admission.json
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const sample = JSON.parse(readFileSync('test-case-valid-sample.json', 'utf8'));
+          delete sample.notificationId;
+          const res = await fetch('http://127.0.0.1:8088/api/cnma/EIGHTD_SRV/analyzeFromJson', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ payload: JSON.stringify(sample) }), signal: AbortSignal.timeout(15000)
+          });
+          assert.equal(res.status, 503);
+          const { error } = await res.json();
+          assert.equal(error.code, 'ANALYSIS_DRAINING');
+          console.log(JSON.stringify({ status: res.status, code: error.code }));
+          JS
+          test "$before" = "$("${db[@]}" -Atc 'SELECT count(*) FROM cnma_proresolve_reports')"
+          test "$("${db[@]}" -qAtc "UPDATE nt548_release_gate SET closed=false, owner_run=NULL, closed_at=NULL WHERE id=1 AND owner_run='ci' RETURNING id")" = 1
+      - name: Verify the running images and their packaged model
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence "$RUNNER_TEMP/model"
+          compose=(docker compose --env-file .env.nt548.local -f compose.nt548.yml)
+          ids=()
+          for service in frontend backend model; do
+            container=$("${compose[@]}" ps -q "$service")
+            image_id=$(docker inspect --format '{{.Image}}' "$container")
+            [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+            [[ "$image_id" == "$(docker image inspect --format '{{.Id}}' "eightd-$service:demo")" ]]
+            ids+=("$service=$image_id")
           done
-          exit 1
+          node -e '
+            const ids = Object.fromEntries(process.argv.slice(1).map(pair => pair.split("=")));
+            console.log(JSON.stringify(ids));
+          ' "${ids[@]}" > evidence/image-ids.json
+          model_container=$("${compose[@]}" ps -q model)
+          docker cp "$model_container:/app/artifacts/metrics.json" "$RUNNER_TEMP/model/"
+          docker cp "$model_container:/app/artifacts/model.joblib" "$RUNNER_TEMP/model/"
+          python3 ops/ml/verify_artifacts.py "$RUNNER_TEMP/model"
+          cp "$RUNNER_TEMP/model/metrics.json" evidence/model-metrics.json
+          version=$(node -p "require('./evidence/model-metrics.json').model_version")
+          docker exec "$model_container" python -c '
+          import json, sys, urllib.request
+          health = json.load(urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=5))
+          assert health["status"] == "ok" and health["modelVersion"] == sys.argv[1]
+          ' "$version"
+      - name: Verify the same analyzed report and model across two backend restarts
+        shell: bash
+        env:
+          EIGHTD_SMOKE_STRICT: 'true'
+        run: |
+          set -euo pipefail
+          export EIGHTD_SMOKE_REPORT_ID EIGHTD_EXPECTED_MODEL_VERSION
+          EIGHTD_EXPECTED_MODEL_VERSION=$(node -p "require('./evidence/model-metrics.json').model_version")
+          EIGHTD_SMOKE_REPORT_ID=$(node ops/scripts/create-demo-report.mjs)
+          unset EIGHTD_EXPECTED_REPORT_SHA256
+          node ops/scripts/smoke.mjs | tee smoke.json
+          EIGHTD_EXPECTED_REPORT_SHA256=$(node -p "require('./smoke.json').reportSha256")
+          [[ "$EIGHTD_EXPECTED_REPORT_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          export EIGHTD_EXPECTED_REPORT_SHA256
+          for attempt in 1 2; do
+            docker compose --env-file .env.nt548.local -f compose.nt548.yml restart --no-deps backend
+            curl --fail --silent --show-error --max-time 6 --retry 30 --retry-delay 2 \
+              --retry-all-errors --retry-max-time 150 http://127.0.0.1:8088/health/ready > /dev/null
+            node ops/scripts/smoke.mjs | tee "smoke-after-$attempt.json"
+          done
+          wrong_hash="0${EIGHTD_EXPECTED_REPORT_SHA256:1}"
+          if [[ "$wrong_hash" == "$EIGHTD_EXPECTED_REPORT_SHA256" ]]; then
+            wrong_hash="1${EIGHTD_EXPECTED_REPORT_SHA256:1}"
+          fi
+          status=0
+          EIGHTD_EXPECTED_REPORT_SHA256="$wrong_hash" node ops/scripts/smoke.mjs > smoke-mismatch.json 2>&1 || status=$?
+          cat smoke-mismatch.json
+          test "$status" = 1
+          node -e '
+            const assert = require("node:assert/strict");
+            const failure = require("./smoke-mismatch.json");
+            assert.equal(failure.status, "failed");
+            assert.equal(failure.reason, "Report SHA256 mismatch");
+          '
       - name: Scan the three runtime images
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p evidence
           for service in backend frontend model; do
             docker save "eightd-$service:demo" -o "$RUNNER_TEMP/image.tar"
             docker run --rm \
@@ -66,12 +155,13 @@ jobs:
           set -euo pipefail
           export_dir="$RUNNER_TEMP/nt548-images"
           mkdir -p "$export_dir"
+          cp evidence/model-metrics.json evidence/image-ids.json "$export_dir/"
           for service in frontend backend model; do
-            source="eightd-$service:demo"
-            image_id=$(docker image inspect --format '{{.Id}}' "$source")
+            image_id=$(node -p "require('./evidence/image-ids.json')['$service']")
+            [[ "$image_id" == "$(docker image inspect --format '{{.Id}}' "eightd-$service:demo")" ]]
             suffix=${image_id:7:12}
             image="eightd-$service:verified-$suffix"
-            docker tag "$source" "$image"
+            docker tag "$image_id" "$image"
             docker save "$image" | gzip -1 > "$export_dir/$service.tar.gz"
             printf '%s\n' "$image" >> "$export_dir/images.txt"
           done
@@ -80,17 +170,23 @@ jobs:
         with:
           name: nt548-verified-images
           path: ${{ runner.temp }}/nt548-images/
+          if-no-files-found: error
           compression-level: 0
           retention-days: 1
       - name: Collect app logs
-        if: failure()
+        if: failure() && hashFiles('.env.nt548.local') != ''
         run: docker compose --env-file .env.nt548.local -f compose.nt548.yml logs --tail 120
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nt548-app-evidence
           path: |
+            admission.json
             smoke.json
+            smoke-after-*.json
+            smoke-mismatch.json
+            evidence/image-ids.json
+            evidence/model-metrics.json
             evidence/trivy-*.json
 
   infrastructure:
@@ -119,6 +215,14 @@ jobs:
           python -m pip install 'ansible-core==2.18.13'
           ansible-playbook --syntax-check -i localhost, ops/ansible/k3s.yml
           kubectl kustomize ops/k8s > /tmp/eightd-resources.yaml
+      - name: Validate Prometheus rules and alert scenarios
+        shell: bash
+        run: |
+          set -euo pipefail
+          promtool=(docker run --rm --network none -v "$PWD/ops:/workspace/ops:ro" -w /workspace
+            --entrypoint /bin/promtool prom/prometheus:v3.5.1)
+          "${promtool[@]}" check rules ops/k8s/observability/rules.yml
+          "${promtool[@]}" test rules ops/tests/alerts/cases.yml
 
   model:
     runs-on: ubuntu-latest
@@ -128,18 +232,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Test the model release threshold
+      - name: Test the performance report comparison
         run: |
+          test -f ops/tests/test_perf.py
+          python -m unittest discover -s ops/tests -p test_perf.py
+      - name: Test artifact integrity and reject the majority baseline
+        shell: bash
+        run: |
+          set -euo pipefail
           python -m pip install -r ops/ml/requirements.txt
-          python ops/ml/train.py --output evidence/accepted
-          set +e
-          python ops/ml/train.py --majority-baseline --output evidence/rejected
-          status=$?
-          set -e
+          python -m unittest discover -s ops/ml/tests
+          status=0
+          python ops/ml/train.py --majority-baseline --output evidence/rejected || status=$?
           test "$status" = 2
           test ! -e evidence/rejected/model.joblib
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from ops.ml.verify_artifacts import verify_evaluation
+          metrics = json.loads(Path("evidence/rejected/metrics.json").read_text())
+          verify_evaluation(metrics)
+          assert metrics["passed"] is False and math.isclose(metrics["f1_macro"], 1/6)
+          assert "model_sha256" not in metrics and "model_version" not in metrics
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: nt548-model-metrics
-          path: evidence/*/metrics.json
+          name: nt548-model-baseline
+          path: evidence/rejected/metrics.json

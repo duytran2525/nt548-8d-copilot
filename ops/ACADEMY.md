@@ -12,6 +12,15 @@
 
 Pipeline ghi các revision vào `/srv/eightd/gitops` trên EC2. Argo CD đọc repo manifest qua dịch vụ Git nội bộ. Image được đóng gói thành artifact sau kiểm tra, phát hành vào GHCR private và lưu digest trong `nt548-registry-evidence`. Runner trên EC2 nhập chính image từ artifact của cùng lượt chạy vào K3s và kiểm tra kết quả qua lệnh giới hạn quyền. Quy trình Academy dùng quyền do lab cấp.
 
+## Đối chiếu bản phát hành mới
+
+Tại [PR tích hợp](https://github.com/duytran2525/nt548-8d-copilot/pull/1), GitHub Actions kiểm thử Compose, PostgreSQL, mô hình và quy tắc Prometheus trên runner tạm. Chỉ một lần chạy Academy đã triển khai và xác minh mới là bằng chứng trên EC2.
+
+1. Trước khi chạy, kiểm tra nhánh đích và nhãn runner `nt548-academy`. Nếu có `NT548_GITOPS_REPOSITORY`, ghi nhận cả SHA nguồn manifest ở nhánh `gitops-demo` của repo đó.
+2. Trong `nt548-app-evidence`, đối chiếu `evidence/model-metrics.json` lấy từ image với mã API trong các tệp `smoke*.json` của ca đạt. Tệp `smoke-mismatch.json` là ca âm phải bị từ chối. `nt548-model-baseline` chỉ chứa kết quả đối chứng.
+3. Trong lượt Academy, `nt548-verified-images` mang theo `image-ids.json` và `model-metrics.json`. Job publish kiểm tra cả ba ID, đối chiếu metrics rồi tải lên GHCR. Job deploy nhận thêm `nt548-registry-digests.txt` và truyền `EIGHTD_RELEASE_ARTIFACT_DIR` cho `set-release.mjs`. Kết quả là `ops/k8s/release.json` ở repo GitOps nội bộ.
+4. **Trước khi diễn tập R3**, cần ghép migration và helper đóng/mở gate, cập nhật lệnh verify trên node để nhận ID, hash, mã mô hình theo revision và đặt thời hạn cho kiểm tra đầy đủ. Xem [giao diện bàn giao](README.md) và [checklist R3](../docs/superpowers/plans/2026-12-19-nt548-8d-copilot.md). Luồng verify cũ chỉ kiểm tra nhanh. Không dùng kết quả đó để kết luận rằng tác vụ đang chạy được bảo toàn.
+
 ## Mở ứng dụng và bảng điều khiển
 
 Sau khi workflow báo triển khai thành công, chạy mỗi lệnh trong một terminal PowerShell 7 riêng tại thư mục gốc. Script dùng SSM để lấy địa chỉ dịch vụ trong cụm, rồi mở một đường hầm chỉ trên máy vận hành.
