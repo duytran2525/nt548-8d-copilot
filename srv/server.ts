@@ -219,10 +219,8 @@ cds.on('listening', () => {
 });
 
 async function startupTasks(): Promise<void> {
-    // Job phân tích 8D sống trong tiến trình này. Server chết giữa chừng thì bản
-    // ghi kẹt ở 'Analyzing' và UI quay vòng mãi không dừng — dọn ngay lúc boot.
-    // Bước này KHÔNG thuộc nhóm seed và chạy cả ở local: report kẹt sinh ra từ
-    // chính tiến trình local chết giữa chừng, không phải từ deploy.
+    // Dọn cả ở local. Repository bỏ qua thao tác này khi các Pod dùng chung
+    // release gate vì Pod cũ vẫn có thể đang xử lý báo cáo.
     try {
         await sweepOnStartup();
     } catch (e: any) {

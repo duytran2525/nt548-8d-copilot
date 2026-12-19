@@ -14,10 +14,11 @@
  * đủ 240 giây trước khi client bỏ cuộc.
  *
  * Mọi hàm ở đây dùng transaction sẵn có của lời gọi. Việc tách vòng đời được
- * giải quyết ở tầng trên bằng `cds.spawn` — xem `srv/src/services/eightDService.ts`.
+ * giải quyết ở tầng trên bằng `runDetached` — xem `srv/src/services/eightDService.ts`.
  */
 
 import cds from '@sap/cds';
+import { releaseGateEnabled } from './releaseGate';
 import type { AnalyzeOutcome, CaseContext, DisciplineCode } from './types';
 import {
     blockingPreviousStep,
@@ -156,6 +157,7 @@ function numberOrNull(v: unknown): number | null {
  * tức thay vì chờ một phút không biết chuyện gì xảy ra.
  */
 export async function createReport(
+    tx: cds.Transaction,
     payload: string,
     context: CaseContext,
     title?: string,
@@ -188,7 +190,7 @@ export async function createReport(
     const committedDue = isoDateOrNull(commitments?.slaResponseDue);
     const committedCoordinator = commitments?.coordinator?.trim() || null;
 
-    await INSERT.into(REPORTS).entries({
+    await tx.run(INSERT.into(REPORTS).entries({
         ID,
         status: 'Analyzing',
         sourceDefectId: sourceDefectId?.trim() || null,
@@ -237,7 +239,7 @@ export async function createReport(
 
         sourcePayload: payload,
         caseContext: JSON.stringify(context),
-    });
+    }));
 
     return ID;
 }
@@ -436,30 +438,32 @@ export async function markFailed(reportID: string, message: string): Promise<voi
 }
 
 /** Bản ghi tối thiểu cần cho `reanalyze`. `null` khi không tìm thấy. */
-export async function getReportForRerun(reportID: string): Promise<ReportRow | null> {
-    const row = await SELECT.one.from(REPORTS)
+export async function getReportForRerun(tx: cds.Transaction, reportID: string): Promise<ReportRow | null> {
+    const row = await tx.run(SELECT.one.from(REPORTS)
         .columns('ID', 'notificationId', 'status', 'sourcePayload')
-        .where({ ID: reportID });
+        .where({ ID: reportID }));
     return (row as ReportRow) ?? null;
 }
 
-/** Đặt lại trạng thái trước khi chạy lại, xoá luôn lỗi của lần trước. */
-export async function markAnalyzing(reportID: string): Promise<void> {
-    await UPDATE(REPORTS)
+/** Không nhận việc nếu bản ghi đã biến mất hoặc đổi trạng thái sau khi đọc. */
+export async function markAnalyzing(tx: cds.Transaction, row: ReportRow): Promise<boolean> {
+    const where = releaseGateEnabled() ? { ID: row.ID, status: row.status } : { ID: row.ID };
+    const affected = await tx.run(UPDATE(REPORTS)
         .set({ status: 'Analyzing', errorMessage: null })
-        .where({ ID: reportID });
+        .where(where));
+    return Number(affected) === 1;
 }
 
 /**
  * Đưa những bản ghi kẹt ở `Analyzing` về `Failed`.
  *
- * Chạy lúc khởi động. Job nền sống trong tiến trình; server chết giữa chừng thì
- * bản ghi kẹt ở `Analyzing` vĩnh viễn và UI quay vòng mãi không dừng. Dọn lúc
- * boot là cách duy nhất để phân biệt "đang chạy" với "đã chết từ lần trước".
+ * Chỉ dọn ở chế độ một tiến trình. Khi bật gate, Pod cũ có thể đang xử lý
+ * những báo cáo này. Nếu Pod chết, cần kiểm tra ID báo cáo và log trước khi xử lý.
  *
  * @returns Số bản ghi đã dọn
  */
 export async function sweepStuckAnalyzing(): Promise<number> {
+    if (releaseGateEnabled()) return 0;
     const stuck = await SELECT.from(REPORTS).columns('ID').where({ status: 'Analyzing' });
     if (!stuck.length) return 0;
 
