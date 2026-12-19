@@ -37,34 +37,53 @@ jobs:
         with:
           name: nt548-verified-images
           path: ${{ runner.temp }}/nt548-verified-images
-      - name: Publish the verified images to the private registry
-        env:
-          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Match every imported image and the model metrics to the verified bundle
         shell: bash
         run: |
           set -euo pipefail
           artifact_dir="$RUNNER_TEMP/nt548-verified-images"
           mapfile -t refs < "$artifact_dir/images.txt"
           [[ ${#refs[@]} -eq 3 ]]
+          services=(frontend backend model)
+          for index in "${!services[@]}"; do
+            service=${services[index]}
+            image_id=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' \
+              "$artifact_dir/image-ids.json" "$service")
+            [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+            [[ "${refs[index]}" == "eightd-$service:verified-${image_id:7:12}" ]]
+            docker load --input "$artifact_dir/$service.tar.gz"
+            [[ "$(docker image inspect --format '{{.Id}}' "${refs[index]}")" == "$image_id" ]]
+          done
+          container=$(docker create "${refs[2]}")
+          trap 'docker rm "$container" > /dev/null' EXIT
+          docker cp "$container:/app/artifacts/metrics.json" "$RUNNER_TEMP/model-metrics.json"
+          cmp "$RUNNER_TEMP/model-metrics.json" "$artifact_dir/model-metrics.json"
+      - name: Publish the verified images to the private registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t refs < "$RUNNER_TEMP/nt548-verified-images/images.txt"
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io >/dev/null' EXIT
           prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
           services=(frontend backend model)
           for index in "${!services[@]}"; do
             service=${services[index]}
-            [[ ${refs[index]} =~ ^eightd-$service:verified-[a-f0-9]{12}$ ]]
-            docker load --input "$artifact_dir/$service.tar.gz"
             package="$prefix/eightd-$service"
             image="$package:$GITHUB_SHA"
             docker tag "${refs[index]}" "$image"
             docker push "$image"
             digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" | grep -F "$package@sha256:")
+            [[ "$digest" == "$package@"* && ${digest#*@} =~ ^sha256:[a-f0-9]{64}$ ]]
             printf '%s\n' "$digest" >> "$RUNNER_TEMP/nt548-registry-digests.txt"
           done
       - uses: actions/upload-artifact@v4
         with:
           name: nt548-registry-evidence
           path: ${{ runner.temp }}/nt548-registry-digests.txt
+          if-no-files-found: error
 
   deploy:
     needs: publish
@@ -87,8 +106,13 @@ jobs:
         with:
           name: nt548-verified-images
           path: ${{ runner.temp }}/nt548-verified-images
+      - uses: actions/download-artifact@v4
+        with:
+          name: nt548-registry-evidence
+          path: ${{ runner.temp }}/nt548-verified-images
       - name: Reconcile and verify the Academy deployment
         env:
+          EIGHTD_RELEASE_ARTIFACT_DIR: ${{ runner.temp }}/nt548-verified-images
           SIMULATE_FAULT: ${{ inputs.simulate_fault }}
           GITOPS_MANIFESTS: ${{ vars.NT548_GITOPS_REPOSITORY != '' && '.nt548-gitops/ops/k8s' || '' }}
-        run: bash ops/scripts/release-academy.sh "$RUNNER_TEMP/nt548-verified-images"
+        run: bash ops/scripts/release-academy.sh "$EIGHTD_RELEASE_ARTIFACT_DIR"
