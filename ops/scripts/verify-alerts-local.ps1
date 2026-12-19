@@ -88,18 +88,36 @@ while ([DateTime]::UtcNow -lt $deadline) {
 }
 if (-not $resolvedEvent) { throw 'Did not observe NT548ReportsDown resolved notification.' }
 
-$firingDelay = if ($firstFailProbeUtc) { [math]::Round(([DateTime]::Parse($firingEvent.receivedAt).ToUniversalTime() - [DateTime]::Parse($firstFailProbeUtc).ToUniversalTime()).TotalSeconds, 1) } else { $null }
-$resolvedDelay = if ($firstOkProbeUtc) { [math]::Round(([DateTime]::Parse($resolvedEvent.receivedAt).ToUniversalTime() - [DateTime]::Parse($firstOkProbeUtc).ToUniversalTime()).TotalSeconds, 1) } else { $null }
+function ConvertTo-UtcDateTime($Value) {
+    if ($Value -is [DateTimeOffset]) { return $Value.UtcDateTime }
+    if ($Value -is [DateTime]) { return $Value.ToUniversalTime() }
+    return [DateTimeOffset]::Parse(
+        [string]$Value,
+        [System.Globalization.CultureInfo]::InvariantCulture,
+        [System.Globalization.DateTimeStyles]::AssumeUniversal
+    ).UtcDateTime
+}
+
+function Format-UtcIso($Value) {
+    return (ConvertTo-UtcDateTime $Value).ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+}
+
+$firingDt = ConvertTo-UtcDateTime $firingEvent.receivedAt
+$resolvedDt = ConvertTo-UtcDateTime $resolvedEvent.receivedAt
+$firingIso = Format-UtcIso $firingDt
+$resolvedIso = Format-UtcIso $resolvedDt
+$firingDelay = if ($firstFailProbeUtc) { [math]::Round(($firingDt - (ConvertTo-UtcDateTime $firstFailProbeUtc)).TotalSeconds, 1) } else { $null }
+$resolvedDelay = if ($firstOkProbeUtc) { [math]::Round(($resolvedDt - (ConvertTo-UtcDateTime $firstOkProbeUtc)).TotalSeconds, 1) } else { $null }
 
 $result = [ordered]@{
     faultRevision = $badRev
     restoredRevision = $restoredRev
     firstFailedProbeUtc = $firstFailProbeUtc
-    firingReceivedUtc = $firingEvent.receivedAt
+    firingReceivedUtc = $firingIso
     firingDelaySeconds = $firingDelay
     firingTargetSeconds = 30
     firstRecoveredProbeUtc = $firstOkProbeUtc
-    resolvedReceivedUtc = $resolvedEvent.receivedAt
+    resolvedReceivedUtc = $resolvedIso
     resolvedDelaySeconds = $resolvedDelay
     resolvedTargetSeconds = 60
     firingEvent = $firingEvent

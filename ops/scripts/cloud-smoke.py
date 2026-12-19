@@ -26,8 +26,8 @@ def main():
         parser.error('Expected a 64-char lowercase SHA-256 report hash')
     if args.expected_model_version and not re.fullmatch(r'[0-9a-f]{16}', args.expected_model_version):
         parser.error('Expected a 16-char lowercase hex model version')
-    if (args.report_hash or args.expected_model_version) and not args.report_id:
-        parser.error('--report-hash and --expected-model-version require --report-id')
+    if args.report_hash and not args.report_id:
+        parser.error('--report-hash requires --report-id')
 
     command = ['kubectl'] if args.local else ['/usr/local/bin/k3s', 'kubectl']
     app = ['-n', 'argocd', 'application', 'eightd']
