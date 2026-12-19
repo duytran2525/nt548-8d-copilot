@@ -63,7 +63,12 @@ metadata:
   name: backend
 spec:
   replicas: 1
-  strategy: {type: Recreate}
+  minReadySeconds: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels: {app: backend}
   template:
@@ -71,6 +76,7 @@ spec:
       labels: {app: backend}
     spec:
       automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
       imagePullSecrets: [{name: eightd-registry}]
       initContainers:
         - name: migrate
@@ -89,6 +95,7 @@ spec:
                 secretKeyRef: {name: eightd-credentials, key: EIGHTD_DEMO_PASSWORD}
             - {name: EIGHTD_MODEL_URL, value: "http://model:8000"}
             - {name: MOCK_LLM, value: "true"}
+            - {name: NT548_RELEASE_GATE, value: "true"}
           resources:
             requests: {cpu: 100m, memory: 192Mi}
             limits: {memory: 768Mi}
