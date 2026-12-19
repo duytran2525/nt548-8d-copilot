@@ -30,10 +30,47 @@ jobs:
       - name: Test backend in the Linux build environment
         run: docker build --target verify -f ops/docker/backend.Dockerfile .
       - name: Build and start the Compose demo
+        shell: bash
         run: |
+          set -euo pipefail
           node ops/scripts/setup-demo.mjs
-          docker compose --env-file .env.nt548.local -f compose.nt548.yml build backend frontend model
-          docker compose --env-file .env.nt548.local -f compose.nt548.yml up --no-build -d --wait --wait-timeout 240
+          compose=(docker compose --env-file .env.nt548.local -f compose.nt548.yml)
+          "${compose[@]}" build backend frontend model
+          # Only the disposable CI stack uses the test gate. Production migration belongs to the deployment.
+          printf '%s\n' '{"services":{"backend":{"environment":{"NT548_RELEASE_GATE":"true"}}}}' > "$RUNNER_TEMP/gate.json"
+          "${compose[@]}" -f "$RUNNER_TEMP/gate.json" up --no-build -d --wait --wait-timeout 240
+      - name: Reject new analysis on a closed PostgreSQL gate and reopen it
+        shell: bash
+        run: |
+          set -euo pipefail
+          db=(docker compose --env-file .env.nt548.local -f compose.nt548.yml exec -T postgres
+              psql -U eightd -d eightd_demo -X -v ON_ERROR_STOP=1)
+          "${db[@]}" <<'SQL'
+          CREATE TABLE IF NOT EXISTS nt548_release_gate (
+            id integer PRIMARY KEY CHECK (id = 1), closed boolean NOT NULL,
+            owner_run text, closed_at timestamptz
+          );
+          INSERT INTO nt548_release_gate (id, closed, owner_run, closed_at) VALUES (1, true, 'ci', now())
+            ON CONFLICT (id) DO UPDATE SET closed = true, owner_run = 'ci', closed_at = now()
+            WHERE NOT nt548_release_gate.closed;
+          SQL
+          before=$("${db[@]}" -Atc 'SELECT count(*) FROM cnma_proresolve_reports')
+          node --input-type=module <<'JS' | tee admission.json
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const sample = JSON.parse(readFileSync('test-case-valid-sample.json', 'utf8'));
+          delete sample.notificationId;
+          const res = await fetch('http://127.0.0.1:8088/api/cnma/EIGHTD_SRV/analyzeFromJson', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ payload: JSON.stringify(sample) }), signal: AbortSignal.timeout(15000)
+          });
+          assert.equal(res.status, 503);
+          const { error } = await res.json();
+          assert.equal(error.code, 'ANALYSIS_DRAINING');
+          console.log(JSON.stringify({ status: res.status, code: error.code }));
+          JS
+          test "$before" = "$("${db[@]}" -Atc 'SELECT count(*) FROM cnma_proresolve_reports')"
+          test "$("${db[@]}" -qAtc "UPDATE nt548_release_gate SET closed=false, owner_run=NULL, closed_at=NULL WHERE id=1 AND owner_run='ci' RETURNING id")" = 1
       - name: Verify the running images and their packaged model
         shell: bash
         run: |
@@ -144,6 +181,7 @@ jobs:
         with:
           name: nt548-app-evidence
           path: |
+            admission.json
             smoke.json
             smoke-after-*.json
             smoke-mismatch.json
