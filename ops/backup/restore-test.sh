@@ -41,6 +41,10 @@ started_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 if [[ -n "$s3_uri" ]]; then
     [[ "$s3_uri" == s3://* ]] || fail "RESTORE_S3_URI must be an s3:// prefix"
+    [[ "$s3_uri" != */backup.dump && "$s3_uri" != */metadata.json ]] || fail "RESTORE_S3_URI must be a prefix directory, not a file path"
+    if [[ -n "$(ls -A "$source_dir" 2>/dev/null || true)" ]]; then
+        fail "RESTORE_SOURCE_DIR must be empty when downloading from RESTORE_S3_URI"
+    fi
     aws s3 cp "${s3_uri%/}/backup.dump" "$source_dir/backup.dump" --only-show-errors || fail "Failed downloading backup.dump from S3"
     aws s3 cp "${s3_uri%/}/metadata.json" "$source_dir/metadata.json" --only-show-errors || fail "Failed downloading metadata.json from S3"
 fi
@@ -73,29 +77,37 @@ else
 fi
 [[ -n "$expected_fp" ]] || fail "Expected fingerprint missing from source directory"
 
+created_container_id=""
 cleanup_container() {
-    if [[ "$spawn_container" == "true" && "$keep_container" != "true" ]]; then
-        docker rm -f "$target_container" >/dev/null 2>&1 || true
+    # Remove ONLY the container ID actually created by this invocation (never by name).
+    if [[ -n "$created_container_id" && "$keep_container" != "true" ]]; then
+        docker rm -f "$created_container_id" >/dev/null 2>&1 || true
     fi
 }
 trap cleanup_container EXIT
 
 if [[ "$spawn_container" == "true" ]]; then
+    existing_name="$(docker ps -a --filter "name=^/${target_container}$" --format '{{.Names}}' 2>/dev/null | tr -d '\r' || true)"
+    if [[ -n "$existing_name" ]]; then
+        fail "Container '$target_container' already exists; refusing to overwrite or remove it"
+    fi
     restore_pw="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
-    docker run -d --name "$target_container" \
+    created_container_id="$(docker run -d --name "$target_container" \
         -e POSTGRES_USER="$db_user" \
         -e POSTGRES_PASSWORD="$restore_pw" \
         -e POSTGRES_DB=postgres \
-        "$pg_image" >/dev/null
+        "$pg_image" | tr -d '\r\n')" || fail "Failed to start isolated restore container"
+    [[ -n "$created_container_id" ]] || fail "docker run did not return a container ID"
     ready=0
     for _ in $(seq 1 40); do
-        if docker exec "$target_container" pg_isready -U "$db_user" -d postgres >/dev/null 2>&1; then
+        if docker exec "$created_container_id" pg_isready -U "$db_user" -d postgres >/dev/null 2>&1; then
             ready=1
             break
         fi
         sleep 2
     done
     [[ "$ready" -eq 1 ]] || fail "Isolated restore PostgreSQL container did not become ready"
+    target_container="$created_container_id"
 fi
 
 exists="$(docker exec "$target_container" psql -X -U "$db_user" -d postgres -At -v ON_ERROR_STOP=1 -c "SELECT 1 FROM pg_database WHERE datname = '$target_db';" | tr -d '\r')"

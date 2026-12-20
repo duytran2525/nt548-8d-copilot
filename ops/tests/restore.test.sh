@@ -106,11 +106,24 @@ if [[ "$args" == *"pg_restore"* ]]; then
     cat >/dev/null || true
     exit 0
 fi
+if [[ "$args" == *"ps -a"* ]]; then
+    if [[ "${MOCK_CONTAINER_EXISTS:-0}" == "1" ]]; then
+        echo "${MOCK_EXISTING_NAME:-eightd-restore-r001}"
+    fi
+    exit 0
+fi
 if [[ "$args" == *"run -d"* ]]; then
-    echo "mock-container-id"
+    if [[ "${MOCK_DOCKER_RUN_FAIL:-0}" == "1" ]]; then
+        echo "simulated docker run failure" >&2
+        exit 125
+    fi
+    echo "mock-container-id-123"
     exit 0
 fi
 if [[ "$args" == *"rm -f"* || "$args" == *"stop"* ]]; then
+    if [[ -n "${MOCK_DOCKER_LOG:-}" ]]; then
+        echo "$args" >>"$MOCK_DOCKER_LOG"
+    fi
     exit 0
 fi
 echo "mock docker handled: $1" >/dev/null
@@ -201,6 +214,73 @@ assert_succeeds "happy-path-local-restore" run_restore \
 if [[ -f "$tmpdir/out-ok/restore-result.json" ]]; then
     grep -q '"matched": true' "$tmpdir/out-ok/restore-result.json" || { printf 'FAIL [restore-result-matched]\n' >&2; failed=$((failed + 1)); }
 fi
+
+# 9. Pre-existing same-name container must fail and NEVER be removed
+rm_log_existing="$tmpdir/rm-existing.log"
+assert_fails "reject-existing-container-not-removed" run_restore \
+    RESTORE_RUN_ID=r001 \
+    RESTORE_TARGET_DB=eightd_restore_r001 \
+    RESTORE_SOURCE_DIR="$work" \
+    RESTORE_TARGET_CONTAINER=eightd-restore-r001 \
+    RESTORE_SPAWN_CONTAINER=true \
+    RESTORE_OUT_DIR="$tmpdir/out-existing" \
+    MOCK_CONTAINER_EXISTS=1 \
+    MOCK_DOCKER_LOG="$rm_log_existing"
+if [[ -s "$rm_log_existing" ]]; then
+    printf 'FAIL [existing-container-untouched]: docker rm was called: %s\n' "$(cat "$rm_log_existing")" >&2
+    failed=$((failed + 1))
+else
+    printf 'PASS [existing-container-untouched]\n'
+    passed=$((passed + 1))
+fi
+
+# 10. docker run failure must NEVER call docker rm
+rm_log_runfail="$tmpdir/rm-runfail.log"
+assert_fails "reject-docker-run-failure" run_restore \
+    RESTORE_RUN_ID=r001 \
+    RESTORE_TARGET_DB=eightd_restore_r001 \
+    RESTORE_SOURCE_DIR="$work" \
+    RESTORE_TARGET_CONTAINER=eightd-restore-r001 \
+    RESTORE_SPAWN_CONTAINER=true \
+    RESTORE_OUT_DIR="$tmpdir/out-runfail" \
+    MOCK_DOCKER_RUN_FAIL=1 \
+    MOCK_DOCKER_LOG="$rm_log_runfail"
+if [[ -s "$rm_log_runfail" ]]; then
+    printf 'FAIL [runfail-no-rm]: docker rm was called: %s\n' "$(cat "$rm_log_runfail")" >&2
+    failed=$((failed + 1))
+else
+    printf 'PASS [runfail-no-rm]\n'
+    passed=$((passed + 1))
+fi
+
+# 11. Spawned container cleanup removes ONLY the created container ID (never the name)
+rm_log_spawn="$tmpdir/rm-spawn.log"
+assert_succeeds "happy-path-spawn-cleanup" run_restore \
+    RESTORE_RUN_ID=r001 \
+    RESTORE_TARGET_DB=eightd_restore_r001 \
+    RESTORE_SOURCE_DIR="$work" \
+    RESTORE_TARGET_CONTAINER=eightd-restore-r001 \
+    RESTORE_SPAWN_CONTAINER=true \
+    RESTORE_OUT_DIR="$tmpdir/out-spawn" \
+    MOCK_DOCKER_LOG="$rm_log_spawn"
+if grep -qx 'rm -f mock-container-id-123' "$rm_log_spawn" 2>/dev/null; then
+    printf 'PASS [spawn-cleanup-uses-container-id]\n'
+    passed=$((passed + 1))
+else
+    printf 'FAIL [spawn-cleanup-uses-container-id]: got %s\n' "$(cat "$rm_log_spawn" 2>/dev/null || echo '<empty>')" >&2
+    failed=$((failed + 1))
+fi
+
+# 12. S3 URI ending with /backup.dump must be rejected
+empty_s3_dir="$tmpdir/empty-s3"
+mkdir -p "$empty_s3_dir"
+assert_fails "reject-s3-uri-file" run_restore \
+    RESTORE_RUN_ID=r001 \
+    RESTORE_TARGET_DB=eightd_restore_r001 \
+    RESTORE_SOURCE_DIR="$empty_s3_dir" \
+    RESTORE_S3_URI="s3://example-bucket/nt548/8d/run/backup.dump" \
+    RESTORE_TARGET_CONTAINER=eightd-restore-r001 \
+    RESTORE_OUT_DIR="$tmpdir/out-s3file"
 
 printf 'Summary: %d passed, %d failed\n' "$passed" "$failed"
 [[ "$failed" -eq 0 ]]
