@@ -105,8 +105,14 @@ fi
 mv -f "$tmp_dump" "$dump_path"
 chmod 600 "$dump_path"
 
-# Validate custom archive TOC via pg_restore --list (without TTY).
-db_exec pg_restore --list <"$dump_path" >/dev/null || fail "pg_restore --list rejected dump"
+# --list can stop at the TOC while kubectl on Windows is still sending data.
+# Drain stdin inside the container on both paths, preserving validation errors.
+db_exec sh -c '
+    status=0
+    pg_restore --list || status=$?
+    cat >/dev/null || exit 1
+    exit "$status"
+' <"$dump_path" >/dev/null || fail "pg_restore --list rejected dump"
 
 fp_after="$(query_fingerprint)"
 [[ "$fp_before" == "$fp_after" ]] || fail "Database changed during backup window (pre/post fingerprint mismatch)"

@@ -68,14 +68,17 @@ if [[ "$args" == *"pg_dump"* ]]; then
     exit 0
 fi
 if [[ "$args" == *"pg_restore --list"* ]]; then
-    cat >/dev/null
-    if [[ "${MOCK_BAD_LIST:-0}" == "1" ]]; then
-        echo "pg_restore: invalid archive" >&2
-        exit 1
+    # Run the actual remote command. A short read leaves kubectl sending stdin.
+    while [[ "$1" != -- ]]; do shift; done
+    shift
+    status=0
+    "$@" || status=$?
+    if IFS= read -r -n 1; then
+        echo "unconsumed archive bytes" >&2
+        exit 71
     fi
-    echo "; Mock TOC"
-    echo "1; 1259 16384 TABLE public cnma_proresolve_reports eightd"
-    exit 0
+    printf '%s\n' "$status" >"$MOCK_STATE_DIR/list-status"
+    exit "$status"
 fi
 if [[ "$args" == *"psql"* ]]; then
     if [[ "$args" == *"server_version_num"* ]]; then
@@ -101,6 +104,20 @@ if [[ "$args" == *"psql"* ]]; then
 fi
 echo "unexpected mock kubectl args: $args" >&2
 exit 1
+EOF
+
+cat >"$mock_bin/pg_restore" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "$*" == "--list" ]]
+# Like a TOC reader, stop before the archive data, even on failure.
+IFS= read -r -n 4 header
+[[ "$header" == "MOCK" ]]
+if [[ "${MOCK_BAD_LIST:-0}" == "1" ]]; then
+    echo "pg_restore: invalid archive" >&2
+    exit 17
+fi
+echo "; Mock TOC"
 EOF
 
 cat >"$mock_bin/aws" <<'EOF'
@@ -149,7 +166,7 @@ echo "unexpected mock aws args: $sub1 $sub2 $*" >&2
 exit 1
 EOF
 
-chmod +x "$mock_bin/kubectl" "$mock_bin/aws"
+chmod +x "$mock_bin/pg_restore" "$mock_bin/kubectl" "$mock_bin/aws"
 
 if [[ ! -x "$backup_script" && ! -f "$backup_script" ]]; then
     printf 'FAIL [exists]: backup script missing at %s\n' "$backup_script" >&2
@@ -213,7 +230,22 @@ rm -f "$state_dir/fp_count"
 assert_fails "fingerprint-drift-rejected" run_backup \
     "${common_env[@]}" BACKUP_OUT_DIR="$tmpdir/out-drift" MOCK_FP_DRIFT=1
 
-# 9. Happy path with private encrypted S3 readback verification
+# 9. Drain stdin on failure without masking pg_restore's exit status.
+rm -f "$state_dir/list-status"
+if run_backup \
+    "${common_env[@]}" BACKUP_RUN_ID=invalid-toc BACKUP_OUT_DIR="$tmpdir/out-bad-toc" MOCK_BAD_LIST=1 \
+    >"$tmpdir/out.log" 2>"$tmpdir/err.log" ||
+    [[ ! -f "$state_dir/list-status" || "$(<"$state_dir/list-status")" != 17 ]] ||
+    [[ -e "$tmpdir/out-bad-toc/metadata.json" ]] ||
+    compgen -G "$state_dir/s3/*/nt548/8d/*-invalid-toc/*" >/dev/null; then
+    printf 'FAIL [invalid-toc-drain-and-status]\n' >&2
+    failed=$((failed + 1))
+else
+    printf 'PASS [invalid-toc-drain-and-status]\n'
+    passed=$((passed + 1))
+fi
+
+# 10. Happy path with private encrypted S3 readback verification
 rm -f "$state_dir/fp_count"
 assert_succeeds "happy-path-k8s-s3" run_backup \
     "${common_env[@]}" BACKUP_OUT_DIR="$tmpdir/out-ok"
