@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"up","instance":"backend:4008","job":"eightd-backend"},"value":[1797759103.220,"1"]}]}}
