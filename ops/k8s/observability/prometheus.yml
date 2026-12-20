@@ -27,3 +27,8 @@ scrape_configs:
       - {source_labels: [__address__], target_label: __param_target}
       - {source_labels: [__param_target], target_label: instance}
       - {target_label: __address__, replacement: "blackbox:9115"}
+
+  - job_name: eightd-backend
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:4008"]

@@ -33,6 +33,7 @@ import { analyze, analyzeDownstreamReport } from '../domain/eightd/eightDAnalyze
 import { mapCase } from '../domain/eightd/caseMapper';
 import { blockingIssues, validateDataset } from '../domain/eightd/datasetValidator';
 import { getGlobalModelConfig } from '../core/ai/globalModelConfig';
+import { recordAnalysis } from '../core/metrics';
 import { assertAnalysisAllowed, releaseGateEnabled, testAnalysisDelayMs } from '../domain/eightd/releaseGate';
 import {
     confirmDisciplineField,
@@ -151,6 +152,7 @@ function runDetached(req: cds.Request, job: () => Promise<void>): void {
  */
 function runInBackground(req: cds.Request, reportID: string, payload: string): void {
     runDetached(req, async () => {
+        const startedNs = process.hrtime.bigint();
         try {
             let savedContext = false;
             let dbQueue = Promise.resolve();
@@ -179,6 +181,7 @@ function runInBackground(req: cds.Request, reportID: string, payload: string): v
 
             await dbQueue;
             await cds.tx(() => saveResult(reportID, outcome));
+            recordAnalysis('analyzed', Number(process.hrtime.bigint() - startedNs) / 1e9);
 
             LOG.info(
                 `Report ${reportID} xong trong ${(outcome.durationMs / 1000).toFixed(1)}s, ` +
@@ -194,6 +197,7 @@ function runInBackground(req: cds.Request, reportID: string, payload: string): v
                 // Khi bật release gate, cần đối chiếu ID này với log của Pod.
                 LOG.error(`Không ghi được trạng thái Failed cho ${reportID}:`, writeErr?.message);
             }
+            recordAnalysis('failed', Number(process.hrtime.bigint() - startedNs) / 1e9);
         }
     });
 }
@@ -209,6 +213,7 @@ function runDownstreamInBackground(
     fromStep: string = 'D5',
 ): void {
     runDetached(req, async () => {
+        const startedNs = process.hrtime.bigint();
         try {
             const fromCode = (DISCIPLINE_CODES.includes(fromStep as DisciplineCode) ? fromStep : 'D5') as DisciplineCode;
             const fromIndex = STEP_CODES.indexOf(fromCode);
@@ -233,6 +238,7 @@ function runDownstreamInBackground(
 
             await dbQueue;
             await cds.tx(() => saveDownstreamResult(reportID, outcome, downstreamCodes));
+            recordAnalysis('analyzed', Number(process.hrtime.bigint() - startedNs) / 1e9);
             LOG.info(
                 `Report ${reportID} downstream (từ ${fromStep}) xong trong ${(outcome.durationMs / 1000).toFixed(1)}s, ` +
                 `${outcome.tokensUsed} token` +
@@ -245,6 +251,7 @@ function runDownstreamInBackground(
             } catch (writeErr: any) {
                 LOG.error(`Không ghi được trạng thái Failed cho ${reportID}:`, writeErr?.message);
             }
+            recordAnalysis('failed', Number(process.hrtime.bigint() - startedNs) / 1e9);
         }
     });
 }
