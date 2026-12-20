@@ -1,8 +1,6 @@
 # Trình diễn 8D Copilot trên AWS Academy
 
-- [Báo cáo đồ án](submission/NT548-8D-Copilot-Bao-cao.docx)
-- [Slide trình bày](submission/NT548-8D-Copilot-Slide.pptx)
-- [Kết quả nghiệm thu và link GitHub Actions](VERIFICATION.md)
+[Báo cáo HTML](submission/NT548-8D-Copilot-Bao-cao.html) · [Bản Word](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide HTML](submission/NT548-8D-Copilot-Slide.html) · [Biên bản và GitHub Actions](VERIFICATION.md)
 
 ## Trước khi ghi lên AWS
 

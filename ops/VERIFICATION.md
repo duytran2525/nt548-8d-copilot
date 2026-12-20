@@ -1,8 +1,92 @@
 # Nghiệm thu 8D Copilot · NT548.R12
 
-## Phiên bản ngày 19/12/2026
+## Kết quả ngày 20/12/2026 · Nhóm 4
 
-Mã ứng dụng [`2e5729f`](https://github.com/duytran2525/nt548-8d-copilot/commit/2e5729f9c57c9a0524a4cb9ee7dde38965d4cfac) đã qua cả ba job `app`, `infrastructure` và `model` trong [GitHub Actions 50508472566](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50508472566). Commit đóng gói hồ sơ sau đó giữ nguyên mã ứng dụng. [Bảng 12 ca nghiệm thu](../docs/superpowers/plans/2026-12-19-nt548-8d-copilot.md#e1--ngày-57--nghiệm-thu-tích-hợp) ghi rõ phần nào còn chờ môi trường tích hợp.
+[PR #2](https://github.com/duytran2525/nt548-8d-copilot/pull/2) tập hợp mã và minh chứng ở `caebf9b`. Trên k3d, ba lần đổi Pod giữ nguyên báo cáo đã phân tích. Trên Compose, cả 7.209 yêu cầu trong sáu lượt đo tải ổn định đều thành công. Nhóm khôi phục bản sao từ S3 thật vào PostgreSQL tách biệt trong 41 giây. **Phiên bản này chưa được nghiệm thu trên EC2.**
+
+[Báo cáo HTML](submission/NT548-8D-Copilot-Bao-cao.html) · [Bản Word](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide HTML](submission/NT548-8D-Copilot-Slide.html)
+
+[Bảng 12 ca](../docs/superpowers/plans/2026-12-19-nt548-8d-copilot.md#nghiem-thu) · [Hồ sơ minh chứng](submission/evidence/README.md) · [Bàn giao AWS](TV2-AWS-HANDOFF.md)
+
+| Phạm vi | Mốc nguồn | Có thể kết luận |
+|---|---|---|
+| [CI của PR #2](submission/evidence/ci-50610422588/run.json) | `caebf9b` | Kiểm thử, build và xác minh trên runner GitHub. Không xuất bản registry hoặc chạy CD trong lượt PR. |
+| [Compose Windows](submission/evidence/tv2-k1-k2-win11-compose/env-metadata.json) | `865ea90` → `275bfcc` | Đo tải ổn định theo cùng đường mạng loopback, máy, báo cáo và kịch bản. |
+| [K3s trên k3d](submission/evidence/tv2-k3s-local-r3-o2/gitops-evidence.json) | `appSha` ghi nhận là `275bfcc` | Ba lần thay Pod, một lần hoàn tác. Mã hỗ trợ kiểm tra ban đầu có bản sửa tiếp theo ở `89b9639`. Không suy ra toàn bộ công cụ chạy từ checkout sạch của `275bfcc`. |
+| [Khôi phục S3](submission/evidence/tv2-b1b2-s3-20261220T095303Z/run.json) | `7c9780a` cùng bản sửa Windows tại máy thử | S3 riêng tư trên AWS Academy, DB nguồn là k3d, DB đích là container Docker mới. Bản sửa và kết quả được commit ở `caebf9b`. |
+| AWS Academy EC2 | [Lượt ngày 01/12](../docs/minh-chung-nt548/46622539923/deploy-excerpt.txt) | 49 giây từ lúc bắt đầu hoàn tác là mốc lịch sử. Không dùng làm kết quả EC2 của PR #2. |
+
+### CI và tính đúng đắn của báo cáo
+
+Cả ba job trong [lượt 50610422588](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588) đều đạt.
+
+- [Ứng dụng](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588/job/156165313934) có 1.487 bài Jest đạt, 22 bài Graph bỏ qua và 34 bài Node đạt. [Báo cáo mẫu](submission/evidence/ci-50610422588/smoke.json) sau hai lần khởi động lại giữ nguyên ID và hash. Trivy quét ba tệp image và không báo lỗ hổng CRITICAL có bản vá theo bộ lọc của CI. [Bản ghi](submission/evidence/ci-50610422588/run.json) lưu riêng ID Docker và `Metadata.ImageID` từ Trivy vì các giá trị khác nhau. Chưa xác minh quan hệ giữa hai loại ID này.
+- [Hạ tầng](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588/job/156165313891) đạt Terraform validate, kiểm tra cú pháp Ansible và render manifest. Checkov đạt 3 phép kiểm và chặn mẫu SSH mở cho mọi IPv4. Promtool kiểm tra 3 quy tắc với [6 ca thử](tests/alerts/cases.yml).
+- [Mô hình và phép đo](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588/job/156165313595) đạt 8 bài Python về model và 12 bài về hiệu năng. [Mô hình đối chứng](submission/evidence/ci-50610422588/rejected.json) đạt F1-macro 0,167, thấp hơn ngưỡng 0,70 và bị chặn.
+
+[Thử trên Compose](submission/evidence/tv2-r1-r2-m-compose/drain-summary.json) gửi 10 yêu cầu, đóng tiếp nhận rồi gửi thêm 10. Có 10 báo cáo được nhận và 10 phản hồi `503 ANALYSIS_DRAINING`. Số hàng mới khớp số yêu cầu được nhận. Hệ thống nhận lại báo cáo sau khi mở khóa. Đây là một đợt gồm 20 yêu cầu. [Mã thử](tests/drain.integration.mjs) kiểm tra các báo cáo được nhận, nhưng vẫn chấp nhận trường hợp chờ ngắn thành công nên chưa chứng minh được ca hết hạn trên cụm.
+
+### Báo cáo và model qua các lần thay đổi
+
+| Kiểm tra | Nguồn và kết quả |
+|---|---|
+| Bảo toàn D1–D8 | Trên Compose, so [trước](submission/evidence/tv2-r1-r2-m-compose/smoke-initial.json), [sau lần 1](submission/evidence/tv2-r1-r2-m-compose/smoke-after-restart-1.json), [sau lần 2](submission/evidence/tv2-r1-r2-m-compose/smoke-after-restart-2.json). Cả ba có cùng UUID, `Analyzed`, 8 mã đúng thứ tự và cùng SHA-256 của nội dung chuẩn hóa. |
+| Phát hiện sai lệch | [Sai hash](submission/evidence/tv2-r1-r2-m-compose/smoke-wrong-hash.json) và [sai model](submission/evidence/tv2-r1-r2-m-compose/smoke-wrong-model.json) đều bị từ chối đúng lý do. |
+| Nhận diện model | [Metrics của TV2](submission/evidence/tv2-r1-r2-m-compose/model-metrics.json), [health](submission/evidence/tv2-r1-r2-m-compose/model-health.json), smoke và dữ liệu GitOps cùng mã `7a2e069ac51d9c5b`. [Image CI Linux](submission/evidence/ci-50610422588/model-metrics.json) có mã riêng `7fa79ce491a8da1b`. Chỉ so trong cùng lượt build. F1-macro 1,000 trên 15 mẫu mô phỏng đánh giá bộ phân loại. LLM tạo báo cáo chạy ở chế độ mô phỏng. |
+| RollingUpdate | [Ba lượt](submission/evidence/tv2-k3s-local-r3-o2/gitops-evidence.json) đều đổi Pod thật, giữ UUID `78e6b049-418f-4953-b77f-2c7678439015`, SHA-256 và phiên bản model. [Script](scripts/local-k3s.ps1) dùng cùng image và thay annotation sau khi báo cáo đã hoàn tất. Còn thiếu lần đóng khóa bắt đúng lúc báo cáo đang `Analyzing`. |
+| Hoàn tác khi API trả 503 | Lượt R3 từ `ae671ed` qua `a68466e` đến revision hoàn tác `9a0bc81`. Từ 17:37:11,208 đến 17:37:33,004 UTC ngày 19/12, tính từ lúc bắt đầu revert đến khi smoke đạt, hết **21,8 giây**. Mục tiêu dưới 90 giây. |
+
+Trong [diễn tập cục bộ](scripts/local-k3s.ps1#L303), script chạy `git revert` sau phép kiểm bản lỗi, rồi mới đối chiếu kết quả 503 và báo cáo sau phục hồi. Số đo xác nhận tốc độ phục hồi theo kịch bản. Cần một lượt phát hành thực để chứng minh [workflow Academy](scripts/release-academy.sh#L110) giữ bản đạt và chỉ hoàn tác khi kiểm tra thất bại, có bản tốt và HEAD vẫn đúng.
+
+### Giám sát và cảnh báo
+
+[Xem giao diện](submission/evidence/tv2-o1-grafana-screenshots/eightd-copilot-ui.png) · [Grafana với 8 panel](submission/evidence/tv2-o1-grafana-screenshots/grafana-eightd-dashboard.png) · [Cấu hình Prometheus](k8s/observability/prometheus.yml)
+
+[Phép thử O1](submission/evidence/tv2-o1-grafana-screenshots/o1-metrics-verification.json) gửi 20 yêu cầu đọc, 5 gợi ý và 1 lượt phân tích. Bộ đếm đọc tăng 23, gợi ý tăng 5 và `Analyzed` tăng 1. Prometheus cũng thăm dò API. Chưa tách được nguồn của ba lượt đọc tăng thêm. Kiểm tra không phát hiện UUID trong nhãn và frontend không công bố `/metrics`. Ô 5xx hiển thị “No data” trong ảnh, không thể dùng ô này để kết luận tỷ lệ lỗi bằng 0.
+
+Trong **lượt O2 riêng** ngày 19/12 UTC, health của backend và model đều đạt. [Mốc probe](submission/evidence/tv2-k3s-local-r3-o2/prometheus-o2-summary.json) và [webhook trong cụm](submission/evidence/tv2-k3s-local-r3-o2/alert-receiver-events.json) cho thấy hai độ trễ sau.
+
+| Sự kiện | Probe đầu tiên | Receiver nhận | Độ trễ | Mục tiêu |
+|---|---|---|---:|---:|
+| HTTP 503 → firing | 17:37:55 | 17:38:11,522 | 16,5 s | ≤ 30 s |
+| HTTP 200 → resolved | 17:38:55 | 17:39:01,521 | 6,5 s | ≤ 60 s |
+
+### k6 · Sáu lượt đo tải ổn định
+
+Mỗi lượt đo 120 giây ở 8 GET và 2 POST mỗi giây. [Cấu hình](submission/evidence/tv2-k1-k2-win11-compose/env-metadata.json) dùng k6 2.4.0 và Docker Compose trên Windows 11. [Kịch bản](perf/README.md) quy định làm nóng 30 giây riêng. Hồ sơ không lưu log làm nóng hay kết quả ép ngưỡng âm. Bộ so sánh cho phép thêm tối đa một yêu cầu tại biên thời gian mỗi route. Cả sáu lượt đều không bỏ lượt, không lỗi HTTP, không có nội dung sai.
+
+| Phiên bản | Lượt | GET / POST | RPS thực | p95 Reports (ms) | p95 Suggest (ms) |
+|---|---:|---:|---:|---:|---:|
+| `865ea90` | [1](submission/evidence/tv2-k1-k2-win11-compose/before-1.json) | 961 / 241 | 10,0145 | 23,284 | 29,603 |
+| `865ea90` | [2](submission/evidence/tv2-k1-k2-win11-compose/before-2.json) | 961 / 241 | 10,0155 | 17,240 | 22,904 |
+| `865ea90` | [3](submission/evidence/tv2-k1-k2-win11-compose/before-3.json) | 960 / 241 | 10,0074 | 12,845 | 19,068 |
+| `275bfcc` | [1](submission/evidence/tv2-k1-k2-win11-compose/after-1.json) | 961 / 241 | 10,0152 | 17,541 | 24,957 |
+| `275bfcc` | [2](submission/evidence/tv2-k1-k2-win11-compose/after-2.json) | 960 / 241 | 10,0077 | 10,051 | 14,441 |
+| `275bfcc` | [3](submission/evidence/tv2-k1-k2-win11-compose/after-3.json) | 960 / 241 | 10,0078 | 9,782 | 14,256 |
+
+[Chạy lại bộ so sánh](submission/evidence/README.md#doi-chieu-k6) cho kết quả khớp [JSON đã lưu](submission/evidence/tv2-k1-k2-win11-compose/compare-result.json). Trung vị của ba p95 Reports từ **17,24 xuống 10,05 ms** (−41,70%). Suggest từ **22,90 xuống 14,44 ms** (−36,95%). Cả hai nhóm đều có xu hướng nhanh dần qua ba lượt. Sáu lượt cùng một máy chỉ mô tả môi trường đã đo, chưa đủ để kết luận nguyên nhân hoặc dự báo hiệu năng trên EC2.
+
+### k6 · Đọc liên tục trong cụm k3d
+
+| Kịch bản | Số mẫu lỗi | Quan sát ở độ phân giải 1 giây |
+|---|---:|---|
+| [Cập nhật tốt](submission/evidence/tv2-k1-k2-win11-compose/rollout-analysis.json) | 0/76 | Không quan sát thấy lỗi. Gián đoạn ngắn hơn khoảng lấy mẫu có thể không được ghi nhận. |
+| [Diễn tập rollback](submission/evidence/tv2-k1-k2-win11-compose/rollback-analysis.json) | 20/106 | Chuỗi lỗi dài nhất 13 mẫu. Từ lỗi đầu 17:52:22,167 UTC đến mẫu tốt đầu của ba mẫu tốt liên tiếp 17:52:44,166 UTC là **21,999 s**. Thời gian revert riêng là **21,744 s**. |
+
+Các lượt này dùng Service nội bộ của k3d. Số mẫu và số lỗi khớp [tóm tắt cập nhật](submission/evidence/tv2-k1-k2-win11-compose/rollout.json) và [tóm tắt rollback](submission/evidence/tv2-k1-k2-win11-compose/rollback.json). Git chỉ lưu tóm tắt và kết quả phân tích. Muốn tính lại từng chuỗi lỗi cần JSONL gốc trên máy đo. Không ghép các mốc trên với R3 hay O2.
+
+### S3 · Khôi phục ngoài DB nguồn
+
+1. [Bản sao](submission/evidence/tv2-b1b2-s3-20261220T095303Z/backup-metadata.json) được tạo lúc 09:53:05 UTC ngày 20/12/2026. PostgreSQL 16 trên k3d xuất 628.934 byte. [Nhật ký đã lọc](submission/evidence/tv2-b1b2-s3-20261220T095303Z/run.json) ghi đủ bốn cờ chặn truy cập công khai, mã hóa AES256 và kết quả đối chiếu SHA-256 sau khi tải ngược từ S3.
+2. [Lần phục hồi](submission/evidence/tv2-b1b2-s3-20261220T095303Z/restore-result.json) bắt đầu sau khi tạo bản sao 33 giây, từ 09:53:38 đến 09:54:19 UTC, hết **41 giây** so với mục tiêu 600 giây. DB đích nằm trong container Docker PostgreSQL 16 mới. 48 báo cáo, 384 bước, 108 sự kiện duyệt và cả ba [hash tổng hợp](backup/fingerprint.sql) khớp. Số báo cáo `Analyzed` thiếu hoặc trùng bước bằng 0.
+3. Thêm một byte vào bản sao thử làm kiểm tra SHA-256 dừng với mã 1 trước khi gọi Docker. Các ca tên DB sai và DB đã tồn tại được kiểm tra bằng [lệnh giả lập](tests/restore.test.sh). Trước lần restore tiếp theo, xử lý trường hợp trùng tên container theo [bàn giao TV2](TV2-AWS-HANDOFF.md).
+4. Đây là một lần sao lưu thủ công với S3 thật. Chưa đo chu kỳ sao lưu, khả năng dựng lại toàn bộ node hoặc thời gian đưa ứng dụng trở lại sau mất EC2.
+
+---
+
+## Lịch sử · ngày 19/12/2026
+
+Mã ứng dụng [`2e5729f`](https://github.com/duytran2525/nt548-8d-copilot/commit/2e5729f9c57c9a0524a4cb9ee7dde38965d4cfac) đã qua cả ba job `app`, `infrastructure` và `model` trong [GitHub Actions 50508472566](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50508472566). Mốc này có trước các phép đo của PR #2. Các mục chờ bên dưới phản ánh trạng thái ở ngày 19/12.
 
 | Phép kiểm | Quan sát và nguồn đối chiếu |
 |---|---|
@@ -15,7 +99,7 @@ Mã ứng dụng [`2e5729f`](https://github.com/duytran2525/nt548-8d-copilot/com
 
 **Giới hạn của lần chạy.** Compose khởi động lại backend sau khi báo cáo đã hoàn tất. Để xác minh một tác vụ đang chạy được bảo toàn, cần đóng nhận việc, đợi việc cũ và cập nhật Pod thật. Các bước tiếp theo gồm thử timeout và rollback, đối chiếu model cũ, đo thông báo firing/resolved, [đo k6 trước và sau](perf/README.md) và thử restore từ S3 vào DB tách biệt. PR này chưa triển khai lên AWS.
 
-**Hồ sơ nhóm 4.** [Báo cáo](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide](submission/NT548-8D-Copilot-Slide.pptx) · [Video 35 giây](submission/NT548-8D-Copilot-Minh-chung.webm) · [Hướng dẫn tái hiện](submission/evidence/README.md). Video dựng lại các mốc từ JSON và log đã lọc để trình chiếu ngoại tuyến.
+**Hồ sơ tại mốc này.** [Báo cáo cũ](https://github.com/duytran2525/nt548-8d-copilot/blob/e19715400e8798c10e6f1b928efbbeb71950d8a6/ops/submission/NT548-8D-Copilot-Bao-cao.docx) · [PowerPoint cũ](submission/NT548-8D-Copilot-Slide.pptx) · [Video 35 giây](submission/NT548-8D-Copilot-Minh-chung.webm) · [Hướng dẫn tái hiện](submission/evidence/README.md). Video dựng lại các mốc từ JSON và log đã lọc để trình chiếu ngoại tuyến.
 
 ![Ba lần đọc cùng một báo cáo, kèm ca cố ý dùng hash sai](submission/evidence/ci-50508472566/restart-replay.png)
 

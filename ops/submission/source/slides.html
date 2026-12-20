@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="vi" data-theme="light"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>8D Copilot — Bảo vệ đồ án DevOps, Nhóm 4</title>
+<style id="fonts">__FONTS__</style>
+<style>
+:root{color-scheme:light;--red:#B20E10;--deep:#7D0A0B;--ink:#1A1A1A;--body:#333;--line:#EBEBEB;--soft:#FCF5F5;--tint:#F0CFCF;--h:Montserrat,Inter,Arial,sans-serif;--b:Poppins,Inter,Arial,sans-serif;--e:0 2px 4px #0001,0 8px 28px #0001}
+*{box-sizing:border-box}body{margin:0;font:400 25px/1.48 var(--b);background:white;color:var(--body);overflow:hidden}
+h1,h2,h3,p,ul,figure{margin:0}h1,h2,h3,strong,th,button,.eyebrow,.num,.big,.lab{font-family:var(--h);color:var(--ink);font-weight:600;line-height:1.3}
+em{font-style:normal;color:var(--red)}h2,h1{font-weight:700;letter-spacing:-.02em}h1{font-size:104px;line-height:1.15}h2{font-size:52px}h3{font-size:32px;margin:0 0 12px}b{font-weight:600}small,.small{font:500 20px/1.5 var(--b)}
+#vp{position:fixed;inset:0 0 56px;overflow:hidden}#stage{position:absolute;width:1600px;height:900px;top:50%;left:50%;transform-origin:center;background:white}
+.slide{position:absolute;inset:0;padding:52px 76px 50px;visibility:hidden;opacity:0;display:flex;flex-direction:column}
+.slide.active{visibility:visible;opacity:1}.eyebrow{display:flex;align-items:center;gap:16px;color:var(--red);font-size:21px;margin-bottom:22px}
+.eyebrow:before{content:"";display:block;width:52px;height:4px;background:var(--red)}
+.eyebrow span{margin-left:auto;color:var(--body);font-size:19px}.main{flex:1;display:flex;align-items:center;justify-content:space-between;gap:64px;min-height:0}.side{flex:1;min-width:0}
+.foot{border-top:2px solid var(--line);padding-top:16px;display:flex;align-items:center;gap:20px;font-size:18px}.foot a{color:var(--body);text-decoration:none;border-bottom:1px solid #999}
+.foot .pg{margin-left:auto;font:600 19px var(--h)}.foot .pg b{color:var(--red)}
+.note{font:600 26px/1.35 var(--h);color:var(--ink);padding:6px 24px;border-left:5px solid var(--red);margin:0 0 32px}
+.row{display:flex;gap:24px;align-items:center}.col{display:flex;flex-direction:column;gap:36px}.num,.big{font-size:88px;letter-spacing:-.02em;line-height:1.15;color:var(--red);font-variant-numeric:tabular-nums}.big{font-size:64px}
+.lab{font-size:22px;color:var(--red);margin-bottom:12px}.small strong{font-size:21px}
+.entry{padding:22px 0;border-bottom:2px solid var(--line)}.entry:last-child{border-bottom:0}.entry p{margin-top:8px}
+.frame{position:relative;overflow:hidden;border-radius:14px;box-shadow:var(--e);background:white}.frame img{display:block;width:100%}
+.shot{border:0;padding:0;cursor:zoom-in;display:block}.shot:after{content:'↗';position:absolute;right:12px;bottom:12px;width:40px;line-height:40px;background:white;color:var(--red);border-radius:50%;box-shadow:var(--e);font-size:26px}
+.ic{display:inline-grid;place-items:center;width:68px;height:68px;flex:none;background:#F9ECEC;color:var(--red);border-radius:14px}.ic svg{width:38px;height:38px}
+.hero{align-self:stretch;width:678px;position:relative;display:grid;place-items:center}.hero>svg{width:660px;height:660px;position:absolute}
+.core{border-radius:50%;width:274px;height:274px;box-shadow:var(--e);background:white;display:grid;place-content:center;justify-items:center;gap:12px;position:relative}
+.core svg{color:var(--red);width:70px;height:70px}.core strong{font-size:33px}.orb{position:absolute;width:96px;height:96px;border:2px solid var(--tint);border-radius:50%;display:grid;place-items:center;font:600 28px var(--h);background:white;color:var(--deep)}
+.hero:before{content:"";position:absolute;border:2px solid var(--tint);width:336px;height:336px;border-radius:50%}
+.orb:nth-child(odd){color:white;background:var(--red);border-color:var(--red)}
+.crew{font-size:22px;display:grid;grid-template-columns:auto auto;gap:9px 32px;width:max-content;align-items:center;font-variant-numeric:tabular-nums}
+.crew span{font-family:var(--h);font-weight:600}.lead{font:600 39px/1.32 var(--h);max-width:755px;margin:20px 0 52px}
+.track{display:flex;align-items:center;justify-content:space-between;width:100%}
+.node{position:relative;display:flex;gap:12px;flex-direction:column;align-items:center;text-align:center;width:270px}
+.node strong{font-size:27px}.node small{font-size:22px}.flow{flex:1;min-width:48px;height:28px;color:var(--red);align-self:center}
+.paper{border:2px solid var(--line);border-radius:14px;padding:32px}.paper h3{color:var(--red)}.paper .big{font-size:48px}
+.wide{width:100%}.system{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}.system .flow{min-width:0;width:0}.system .track{padding:32px 0;border-top:2px solid var(--line)}
+.system .node{width:260px}.system .track:nth-child(2){padding-bottom:8px}.system h3{font-size:24px}.system .head{width:205px;flex:none}
+.data{border-collapse:collapse;width:100%;text-align:left;font-size:23px;font-variant-numeric:tabular-nums}
+.data td,.data th{padding:20px 18px;border-bottom:2px solid var(--line)}.data th{color:var(--red);font-size:21px;border-top:2px solid var(--red)}.data tr:last-child td{border-bottom:2px solid #999}
+.data.mat td,.data.mat th{text-align:center;font-size:24px;padding:17px}.data.mat td:first-child,.data.mat th:first-child{text-align:left}
+.mat td.hit{background:var(--soft);font:600 40px var(--h);color:var(--red)}
+svg{overflow:visible}.accent{color:var(--red)}.sub{margin:18px 0}.tick{color:#05714F}.band{padding:24px 32px;border-radius:14px;background:var(--soft);color:var(--deep)}
+.focus{transition:opacity .22s,background .22s,border-color .22s}.active .focus:not(.now){opacity:.74}.active .focus.now{opacity:1}
+.trace{position:relative;padding:24px 0 24px 108px;min-height:124px}.trace .ic{position:absolute;left:0;top:28px}.trace h3{font-size:29px}
+.trace.now .ic,.node.now .ic{color:white;background:var(--red)}.trace:not(:last-child):before,.trace+.trace:after{content:"";position:absolute;left:33px;top:96px;bottom:0;width:2px;background:var(--tint)}.trace+.trace:after{top:0;bottom:auto;height:28px}
+.steps{display:flex;flex-direction:column}.stamps{display:flex;justify-content:space-between;position:relative}
+.stamps:before{content:"";position:absolute;left:20px;right:40px;top:73px;border-top:3px dashed var(--tint)}
+.stamp{width:290px;position:relative}.stamp:after{display:block;position:absolute;content:"";width:22px;height:22px;background:var(--red);border:6px solid white;box-shadow:0 0 0 2px var(--red);border-radius:50%;left:2px;top:57px}
+.stamp h3{margin-top:78px;font-size:30px}.stamp .lab{color:var(--body)}.stamp.now:after{background:var(--red)}
+#traffic{display:flex;align-items:center;gap:10px;margin:8px 0 20px}
+#traffic i{display:block;width:38px;height:60px;border-radius:8px;background:#333}#traffic i:nth-child(n+11){border:3px solid var(--red);background:white;position:relative}
+#traffic i:nth-child(n+11):before{content:"";position:absolute;top:26px;left:5px;width:22px;height:3px;background:var(--red)}#traffic i:nth-child(11){margin-left:60px}
+.outline{border:2px solid var(--tint);border-radius:14px;padding:32px}.audit{display:flex;justify-content:space-between;gap:30px}
+.audit>div{flex:1;padding:0 0 0 28px;border-left:3px solid var(--tint)}.audit h3{font-size:28px}
+.chart{width:906px}.chart text{font:500 22px var(--b);fill:var(--body)}.chart .axis{font-size:19px}.chart .val{font-weight:600}.chart .route{font:600 26px var(--h)}
+#bar{position:fixed;bottom:0;inset-inline:0;border-top:1px solid var(--line);height:56px;display:flex;align-items:center;justify-content:center;gap:14px;background:white}
+button{font-size:15px;cursor:pointer;background:white;border:1px solid var(--line);padding:10px 16px;border-radius:999px}
+button:not(.shot):hover{border-color:var(--red);color:var(--red)}button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:3px}button:disabled{opacity:.4;cursor:default}
+#dots{display:flex;align-items:center}#dots button{border:0;padding:10px 7px}#dots button:after{content:"";display:block;width:9px;height:9px;background:#999;border-radius:50%}#dots button[aria-current=true]:after{background:var(--red);width:21px;border-radius:12px}
+#bar output{font:500 14px var(--b);min-width:125px;text-align:center}#next{background:var(--red);color:white!important}
+dialog{max-width:94vw;max-height:92dvh;border:0;border-radius:14px;box-shadow:var(--e);padding:24px;color:var(--ink);font-size:17px}
+dialog::backdrop{background:#1a1a1a80}dialog header{display:flex;justify-content:space-between;align-items:center;margin:0 0 18px;gap:24px}#contents{width:min(800px,90vw)}#contents button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px;border:0;border-bottom:1px solid var(--line)}
+#photo img{max-width:85vw;max-height:72dvh;display:block}#photo img.zoom{max-width:none;max-height:none}#photo img{cursor:zoom-in}#photo .zoom{cursor:zoom-out}#photo header{position:sticky;top:0;background:white;z-index:1}
+.active h2,.active h1,.active .main,.active .note{animation:rise .28s both}.active .main{animation-delay:.08s}.active .note{animation-delay:.18s}
+.active .orb,.active #traffic i{animation:appear .28s var(--delay) both}.active .now .ic{animation:appear .28s both,halo 2.8s .3s infinite}
+.active .flow path,.active .hero>svg circle{animation:dash 2s linear infinite}
+.active .chart .now rect{animation:grow .28s both;transform-origin:left;transform-box:fill-box}
+.active .hero:before{animation:sonar 3s linear infinite}
+.active [data-hl].paper.now{border-color:var(--red)}
+@keyframes grow{from{scale:0 1}}@keyframes rise{from{opacity:0;translate:0 10px}}@keyframes appear{from{opacity:0;scale:.85}}
+@keyframes dash{to{stroke-dashoffset:-36}}@keyframes halo{50%{box-shadow:0 0 0 8px #B20E1010}}
+@keyframes sonar{from{scale:.85;opacity:1}to{scale:1.46;opacity:0}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+@media(max-width:920px){#dots{display:none}#bar{gap:6px}#bar button{padding:10px 13px}}
+@media(max-width:580px){#bar output{min-width:0;font-size:12px}#bar button{padding:10px;font-size:13px}#full{display:none}#vp{overflow:auto}#vp.read #stage{transform:none!important;position:static;width:100%;height:auto}
+#vp.read .slide{display:none}#vp.read .active{display:flex;position:static;padding:24px 16px;gap:20px;font-size:17px}
+#vp.read .eyebrow{font-size:15px;display:block;margin:0}#vp.read .eyebrow:before{margin-bottom:8px}#vp.read .eyebrow span{font-size:13px;display:block;margin:6px 0}
+#vp.read h2{font-size:27px}#vp.read h1{font-size:49px}#vp.read h3,#vp.read .lead{font-size:21px}#vp.read .lead{margin:10px 0 18px}
+#vp.read .main,#vp.read .audit,#vp.read .stamps{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}#vp.read .main>*{width:100%!important;max-width:100%!important}
+#vp.read .hero,#vp.read .flow,#vp.read .stamps:before,#vp.read .stamp:after{display:none}#vp.read .crew,#vp.read small,#vp.read .small,#vp.read .foot,#vp.read .lab{font-size:14px}
+#vp.read .num,#vp.read .big{font-size:40px}#vp.read .note{font-size:17px;padding:2px 12px;margin:0}
+#vp.read .track,#vp.read .row{display:flex;flex-wrap:wrap;gap:14px}#vp.read .node,#vp.read .head{width:100%;text-align:left;align-items:flex-start;gap:4px}
+#vp.read .node{display:grid;grid-template-columns:auto 1fr}#vp.read .node .ic{grid-row:span 2}#vp.read .node strong,#vp.read .trace h3{font-size:18px}
+#vp.read .trace{padding:12px 0 12px 58px;min-height:0}#vp.read .trace:before,#vp.read .trace:after{display:none}#vp.read .ic{width:42px;height:42px;top:11px}#vp.read .ic svg{width:24px;height:24px}
+#vp.read .col,#vp.read .system{gap:18px}#vp.read .paper,#vp.read .band,#vp.read .outline{padding:14px}
+#vp.read .data :is(th,td){font-size:13px;padding:10px 5px;overflow-wrap:anywhere}#vp.read .data{table-layout:fixed}
+#vp.read .stamp h3{margin:6px 0}#vp.read .entry{padding:12px 0}#vp.read .stamp{width:auto}#vp.read #traffic{gap:3px}#vp.read #traffic i{height:28px}#vp.read #traffic i:before{display:none}#vp.read #traffic i:nth-child(11){margin-left:14px}
+#vp.read .foot{flex-wrap:wrap;gap:8px}#vp.read .foot a{overflow-wrap:anywhere}#vp.read .small strong{font-size:16px}#vp.read .chart{width:100%}#vp.read .crew{gap:6px 12px}
+}
+@page{size:1600px 900px;margin:0}
+@media print{*,:before,:after{animation:none!important;transition:none!important;print-color-adjust:exact}body{overflow:visible}#bar,dialog,.shot:after{display:none!important}
+#vp,#stage{position:static;height:auto;overflow:visible;transform:none!important}.slide{position:relative;opacity:1;visibility:visible;height:900px;break-after:page}.focus{opacity:1!important}}
+</style>
+<div id="vp"><main id="stage">
+<section class="slide" data-label="Bảo vệ đồ án DevOps" data-scope="NT548.R12  /  Nhóm 4" data-ref="pr">
+<div class="main">
+<div class="side">
+<h1>8D <em>Copilot</em></h1>
+<p class="lead">Quy trình DevOps cho hệ thống báo cáo chất lượng</p>
+<div class="lab">Giảng viên Lê Anh Tuấn</div>
+<div class="crew"><span>Trương Đình Việt Dũng</span>24250352<span>Trần Đình Duy</span>24520398<span>Nguyễn Trung Dũng</span>24520343</div>
+</div>
+<div class="hero" aria-label="Tám bước D1 đến D8 của báo cáo"><svg viewBox="0 0 660 660"><circle cx="330" cy="330" r="246" stroke="#B20E10" fill="none" stroke-width="3" stroke-dasharray="5 13"/></svg><div class="core"><i data-icon="file"></i><strong>Báo cáo 8D</strong><small>Kiểm tra sau cập nhật</small></div></div>
+</div>
+</section>
+<section class="slide" data-label="Bài toán" data-scope="Ảnh giao diện thử nghiệm" data-ref="ui">
+<h2>Sau cập nhật, kỹ sư còn mở được <em>đúng báo cáo?</em></h2>
+<div class="main">
+<div class="side">
+<div class="entry focus" data-hl="0"><h3>Ứng dụng kế thừa</h3>8D Copilot giúp kỹ sư xử lý lỗi chất lượng qua tám bước. Nhóm kế thừa giao diện React/Vite và dịch vụ SAP CAP từ hackathon.</div>
+<div class="entry focus" data-hl="1"><h3>Phần nhóm thực hiện</h3>Nhóm tự động hóa triển khai, kiểm tra nội dung D1–D8, theo dõi API và thử khôi phục dữ liệu.</div>
+</div>
+<button class="frame shot" style="width:850px"><img src="data:image/png;base64,__UI__" alt="8D Reports trên dữ liệu mẫu của nhóm"></button>
+</div>
+<p class="note">LLM mô phỏng soạn nội dung. Bộ phân loại scikit-learn chạy thật để gợi ý nhóm lỗi.</p>
+</section>
+<section class="slide" data-label="Kiến trúc" data-scope="Thiết kế triển khai AWS Academy" data-ref="arch">
+<h2>Git lưu cấu hình, <em>Argo CD đồng bộ</em> lên K3s</h2>
+<div class="main">
+<div class="system wide" id="arch">
+<div class="track focus" data-hl="0"><div class="head"><h3><em>Phát hành</em></h3><small>GitOps</small></div>
+<div class="node" data-i="branch"><strong>GitHub Actions</strong><small>Kiểm thử và quét</small></div>
+<div class="node" data-i="cube"><strong>Runner EC2</strong><small>Nhập ba image</small></div>
+<div class="node" data-i="code"><strong>Git nội bộ</strong><small>Ghi manifest</small></div>
+<div class="node" data-i="sync"><strong>Argo CD</strong><small>Đồng bộ revision</small></div></div>
+<div class="track focus" data-hl="1"><div class="head"><h3><em>Vận hành</em></h3><small>Một node K3s</small></div>
+<div class="node" data-i="user"><strong>Kỹ sư</strong><small>Đường hầm SSM</small></div>
+<div class="node" data-i="screen"><strong>React và Nginx</strong><small>Chuyển tiếp API</small></div>
+<div class="node" data-i="server"><strong>SAP CAP</strong><small>Xử lý báo cáo</small></div>
+<div class="node" data-i="db"><strong>PostgreSQL 16</strong><small>Lưu D1–D8</small></div></div>
+</div></div>
+<p class="note">Terraform tạo hạ tầng. Ansible cài K3s và Argo CD. CAP gọi dịch vụ phân loại riêng.</p>
+</section>
+<section class="slide" data-label="Tích hợp liên tục" data-scope="GitHub Actions 50610422588  /  caebf9b" data-ref="ci">
+<h2>Ba nhóm kiểm tra <em>đều đạt</em> trên PR #2</h2>
+<div class="main"><div class="col" style="width:530px">
+<div><div class="num">1.487</div><h3>bài Jest đạt</h3><p>55 bộ kiểm thử đạt. Cấu hình bỏ qua 22 bài.</p></div>
+<p class="small">Hai mốc trước có 1.446 bài đạt ở 865ea90 và 1.484 bài đạt ở 2e5729f.</p>
+</div>
+<div class="side steps">
+<div class="trace focus" data-hl="0" data-i="cube"><h3>Ứng dụng</h3>34 bài Node đạt. CI dựng Compose, thử API và quét ba image bằng Trivy.</div>
+<div class="trace focus" data-hl="1" data-i="shield"><h3>Hạ tầng</h3>Checkov áp dụng ba quy tắc Terraform. Mẫu mở SSH cho mọi IPv4 phải bị chặn.</div>
+<div class="trace focus" data-hl="1" data-i="model"><h3>Mô hình và công cụ đo</h3>Python chạy 8 bài cho mô hình và 12 bài cho bộ phân tích hiệu năng.</div>
+</div></div>
+<p class="note">Trivy chặn lỗi CRITICAL có bản vá. Lượt CI này chưa triển khai lên EC2.</p>
+</section>
+<section class="slide" data-label="An toàn phát hành" data-scope="Docker Compose  /  275bfcc" data-ref="smoke">
+<h2>Đúng ID vẫn có thể là <em>báo cáo lỗi</em></h2>
+<div class="main">
+<div class="side"><div class="trace focus" data-hl="0" data-i="alert"><h3>Lỗi từng lọt qua</h3>Với API mô phỏng, bản 865ea90 vẫn báo đạt khi trạng thái là Failed.</div>
+<div class="trace focus" data-hl="1" data-i="file"><h3>Điều kiện mới</h3>Chờ tối đa 120 giây. Báo cáo phải ở trạng thái Analyzed, có đủ D1–D8 đúng thứ tự và có nội dung.</div></div>
+<div style="width:775px" class="col"><table class="data"><thead><tr><th>Backend</th><th>ID báo cáo</th><th>SHA-256 nội dung</th></tr></thead>
+<tbody><tr><td>Ban đầu</td><td>66c6fc6c…</td><td>f95e1d6b43dd…</td></tr>
+<tr><td>Khởi động lại lần 1</td><td>66c6fc6c…</td><td>f95e1d6b43dd…</td></tr>
+<tr><td>Khởi động lại lần 2</td><td>66c6fc6c…</td><td>f95e1d6b43dd…</td></tr></tbody></table>
+<div class="band focus" data-hl="1">Hai ca cố ý dùng sai mã băm và sai phiên bản mô hình đều bị từ chối.</div></div></div>
+<p class="note">Cả ba lần đọc đều trả cùng báo cáo đã hoàn tất và cùng mã mô hình 7a2e069ac51d9c5b.</p>
+</section>
+<section class="slide" data-label="Kiểm soát tiếp nhận" data-scope="Compose và PostgreSQL 16  /  275bfcc" data-ref="gate">
+<h2>Khi đóng tiếp nhận, <em>yêu cầu nào được ghi?</em></h2>
+<div class="main"><div class="col" style="width:930px">
+<div><div class="lab">20 yêu cầu trong hai đợt, mỗi đợt gửi đồng thời 10 yêu cầu</div><div id="traffic" role="img" aria-label="10 yêu cầu được nhận, 10 yêu cầu bị từ chối"></div></div>
+<div class="audit"><div class="focus" data-hl="0"><div class="big" style="color:var(--ink)">10</div><h3>Trước khi đóng</h3>Hệ thống nhận việc. Số dòng báo cáo tăng đúng 10.</div>
+<div class="focus" data-hl="1"><div class="big">10</div><h3>Sau khi đóng</h3>Ứng dụng trả HTTP 503 với mã ANALYSIS_DRAINING.</div></div>
+</div><div class="side paper" data-hl="1"><div class="lab">Đối chiếu PostgreSQL</div>
+<h3>Không có dòng thừa</h3><p>Nhóm đặt độ trễ phân tích 15 giây, chờ việc cũ hoàn tất rồi mở lại cổng.</p><p class="sub">Yêu cầu tiếp theo nhận được ID mới.</p></div>
+</div>
+<p class="note">Trong lúc tạm ngừng nhận phân tích, API đọc báo cáo và gợi ý nhóm lỗi vẫn phục vụ.</p>
+</section>
+<section class="slide" data-label="Triển khai và hoàn tác" data-scope="K3s trên k3d cục bộ  /  275bfcc" data-ref="git">
+<h2>Ba lần thay Pod giữ nguyên <em>báo cáo đã hoàn tất</em></h2>
+<div class="main">
+<div class="wide col">
+<div class="track focus" data-hl="0" id="pods">
+<div class="node" data-i="cube"><strong>Pod ban đầu</strong><small>…ldx7m</small></div>
+<div class="node" data-i="cube"><strong>Lần 1</strong><small>…qdncm  /  fe6fbc3</small></div>
+<div class="node" data-i="cube"><strong>Lần 2</strong><small>…9jc5b  /  e01b1dc</small></div>
+<div class="node" data-i="cube"><strong>Lần 3</strong><small>…zjtpf  /  ae671ed</small></div>
+</div>
+<p class="band" style="text-align:center">ID 78e6b049…　 /　 SHA-256 5cf78faa9e45…　 /　 Mô hình 7a2e069ac51d9c5b</p>
+<div class="row focus" data-hl="1" style="justify-content:space-between"><div><h3>Hoàn tác trong diễn tập lỗi 503</h3>
+<p>Kịch bản chạy git revert trên a68466e rồi xác minh 9a0bc81.</p></div><div><div class="big">21,8 giây</div><small>Từ lúc bắt đầu git revert đến khi kiểm tra đạt</small></div></div>
+</div></div>
+<p class="note">Nhóm đổi chú thích trên mẫu Pod để kích hoạt RollingUpdate. Cả ba lần dùng cùng image.</p>
+</section>
+<section class="slide" data-label="Truy xuất mô hình" data-scope="Bộ phân loại cục bộ  /  Dữ liệu mô phỏng" data-ref="model">
+<h2>API có phục vụ <em>đúng mô hình đã kiểm thử?</em></h2>
+<div class="main"><div class="col" style="width:700px">
+<div><h3>Ma trận nhầm lẫn trên 15 mẫu</h3><small>Hàng là nhãn thật, cột là dự đoán.</small></div>
+<table class="data mat"><thead><tr><th>Nhóm lỗi</th><th>Lắp ráp</th><th>Kích thước</th><th>Bề mặt</th></tr></thead><tbody>
+<tr><td>Lắp ráp</td><td class="hit">5</td><td>0</td><td>0</td></tr>
+<tr><td>Kích thước</td><td>0</td><td class="hit">5</td><td>0</td></tr>
+<tr><td>Bề mặt</td><td>0</td><td>0</td><td class="hit">5</td></tr></tbody></table></div>
+<div class="side steps"><div class="trace focus" data-hl="0" data-i="model"><h3>F1-macro đạt 1,00</h3>TF-IDF và hồi quy logistic học từ 48 mẫu. Nhóm đặt ngưỡng 0,70.</div>
+<div class="trace focus" data-hl="1" data-i="cube"><h3>Đóng gói cùng kết quả đo</h3>Quy trình lấy mã băm từ chính image và kiểm tra tệp mô hình trước khi nạp.</div>
+<div class="trace focus" data-hl="1" data-i="shield"><h3>Đối chiếu khi phục vụ</h3>Mã API khớp 16 ký tự đầu của SHA-256.<br><strong class="accent">7a2e069ac51d9c5b</strong></div></div></div>
+<p class="note">F1 chỉ đánh giá phân loại trên 15 mẫu mô phỏng. Chất lượng nội dung D1–D8 cần phép đo riêng.</p>
+</section>
+<section class="slide" data-label="Quan sát hệ thống" data-scope="Grafana  /  Ảnh chụp cục bộ" data-ref="graf">
+<h2>Từ lượt gọi API đến <em>kết quả phân tích</em></h2>
+<div class="main"><button class="frame shot" style="width:632px"><img src="data:image/png;base64,__GRAFANA__" alt="Tám biểu đồ Grafana của 8D Copilot"></button>
+<div class="side steps">
+<div class="trace focus" data-hl="0" data-i="screen"><h3>Tám biểu đồ trên Grafana</h3>Nhóm theo dõi mã HTTP, lưu lượng, độ trễ và kết quả phân tích. Ô tỷ lệ 5xx hiện “No data”.</div>
+<div class="trace focus" data-hl="1" data-i="chart"><h3>Kiểm tra bộ đếm</h3>Reports 2xx tăng 23, Suggest 2xx tăng 5 và Analyzed tăng 1. Nhóm chủ động gửi 20 GET tới hai ID.</div>
+<div class="trace focus" data-hl="1" data-i="shield"><h3>Giới hạn nhãn</h3>Hai ID thử nghiệm đều vắng mặt trong nhãn. Frontend không công khai /metrics.</div>
+</div></div>
+</section>
+<section class="slide" data-label="Cảnh báo nghiệp vụ" data-scope="K3s cục bộ  /  19.12.2026 UTC" data-ref="alert">
+<h2>Backend vẫn khỏe khi <em>Reports trả 503</em></h2>
+<div class="main"><div class="wide col">
+<div class="stamps" id="alerts">
+<div class="stamp focus" data-hl="0"><div class="lab">17:37:55 UTC</div><h3>Mẫu lỗi đầu</h3>Prometheus ghi HTTP 503.</div>
+<div class="stamp focus" data-hl="0"><div class="lab">17:38:11,522</div><h3>Nhận firing</h3><div class="big">16,5 s</div><small>Mục tiêu ≤ 30 giây</small></div>
+<div class="stamp focus" data-hl="1"><div class="lab">17:38:55 UTC</div><h3>Mẫu tốt đầu</h3>Prometheus ghi HTTP 200.</div>
+<div class="stamp focus" data-hl="1"><div class="lab">17:39:01,521</div><h3>Nhận resolved</h3><div class="big">6,5 s</div><small>Mục tiêu ≤ 60 giây</small></div>
+</div>
+<div class="band">Blackbox Exporter đo qua frontend. Prometheus đánh giá mỗi 5 giây và chờ lỗi kéo dài 10 giây. Alertmanager chuyển tin tới bộ nhận nội bộ.</div>
+</div></div>
+<p class="note">Thời gian tính từ mẫu lỗi hoặc mẫu tốt đầu tiên đến khi bộ nhận nội bộ ghi được tin tương ứng.</p>
+</section>
+<section class="slide" data-label="Kiểm thử tải k6" data-scope="Compose trên Windows 11  /  Loopback" data-ref="k6">
+<h2>Trung vị p95 thấp hơn ở <em>cả hai API</em></h2>
+<div class="main"><div style="width:906px">
+<h3>Trung vị của ba p95 mỗi phiên bản</h3><svg class="chart" viewBox="0 0 906 435" id="chart" role="img" aria-label="Trung vị p95 Reports từ 17,24 còn 10,05128 ms. Suggest từ 22,9041 còn 14,4412 ms."></svg>
+</div><div class="side col">
+<div><div class="num">7.209</div><h3>yêu cầu trong sáu lượt</h3>3.605 ở bản gốc và 3.604 ở bản mới. Mỗi lượt kéo dài 120 giây với mức đặt 10 yêu cầu/giây.</div>
+<div class="band focus" data-hl="1">Không ghi nhận lỗi HTTP, nội dung trả về sai hay lượt bị bỏ.</div></div></div>
+<p class="note">Cả hai nhóm đều có p95 giảm dần qua ba lượt. Chưa đủ cơ sở quy mức chênh lệch cho mã mới.</p>
+</section>
+<section class="slide" data-label="Độ liên tục khi cập nhật" data-scope="k6 trong cụm K3s  /  1 mẫu mỗi giây" data-ref="cont">
+<h2>API đọc báo cáo <em>gián đoạn bao lâu?</em></h2>
+<div class="main"><div class="col wide">
+<div class="audit">
+<div class="focus" data-hl="0"><h3>Cập nhật bình thường</h3><div class="big" style="color:var(--ink)">0 / 76</div><p class="sub">mẫu lỗi. Tần suất 1 Hz có thể bỏ sót gián đoạn ngắn giữa hai lần đọc.</p></div>
+<div class="focus" data-hl="1"><h3>Chủ động gây lỗi</h3><div class="big">20 / 106</div><p class="sub">mẫu lỗi. Chuỗi dài nhất có 13 lỗi liên tiếp. Không có lượt hết thời gian chờ.</p></div>
+<div class="focus" data-hl="1"><h3>Gián đoạn quan sát được</h3><div class="big">21,999 s</div><p class="sub">từ lỗi đầu đến mẫu tốt đầu tiên trong chuỗi ba mẫu tốt liên tiếp.</p></div>
+</div>
+<div class="band"><strong style="color:inherit">21,744 giây</strong> là thời gian hoàn tác theo nhật ký trong lần đo có lỗi. Lượt GitOps 21,8 giây diễn ra riêng.</div>
+</div></div>
+<p class="note">k6 đọc ID và trạng thái của cùng báo cáo qua Service nội bộ. Hai chuỗi mẫu đều ổn định khi kết thúc.</p>
+</section>
+<section class="slide" data-label="Khôi phục PostgreSQL 16" data-scope="k3d cục bộ → AWS S3 → Docker cục bộ" data-ref="backup">
+<h2>Phục hồi bản sao từ S3 trong <em>41 giây</em></h2>
+<div class="main"><div class="wide col">
+<div id="restore" class="track focus" data-hl="0">
+<div class="node" data-i="db"><strong>PostgreSQL 16</strong><small>Trên k3d cục bộ</small></div>
+<div class="node" data-i="cloud"><strong>S3 riêng tư</strong><small>628.934 byte</small></div>
+<div class="node" data-i="shield"><strong>Kiểm SHA-256</strong><small>Trước khi nối DB</small></div>
+<div class="node" data-i="db"><strong>Docker PG16</strong><small>Đích mới, tách biệt</small></div>
+</div>
+<div class="audit focus" data-hl="1"><div><div class="big">48</div>báo cáo</div><div><div class="big">384</div>bước D1–D8</div><div><div class="big">108</div>sự kiện duyệt</div><div><div class="big">0</div>ca Analyzed sai bộ mã</div></div>
+<div class="band">Cả ba nhóm dữ liệu đều khớp dấu kiểm. Thêm một byte vào tệp khiến quy trình dừng trước khi kết nối cơ sở dữ liệu.</div></div></div>
+<p class="note">Mục tiêu phục hồi ≤ 600 giây. Nhóm sao lưu thủ công nên chưa xác lập mức mất dữ liệu theo chu kỳ.</p>
+</section>
+<section class="slide" data-label="Kết luận và thảo luận" data-scope="Nhóm 4  /  NT548.R12" data-ref="pr">
+<h2>Điều đã xác minh và <em>phép thử tiếp theo</em></h2>
+<div class="main">
+<div style="width:585px"><div class="lab">Kết quả chính</div>
+<p class="lead">Báo cáo đã hoàn tất vẫn giữ nguyên nội dung sau ba lần thay Pod.</p>
+<p>Nhóm còn kiểm tra được phiên bản mô hình, phát hiện lỗi API và khôi phục bản sao từ S3.</p></div>
+<div class="side steps">
+<div class="trace" data-i="clock"><h3>Việc còn đang xử lý</h3>Thử thay Pod lúc còn việc. Khi hết hạn chờ, kiểm tra cổng mở lại và revision giữ nguyên.</div>
+<div class="trace" data-i="server"><h3>Giới hạn một node</h3>Cần đo lại trên EC2. Mốc 49 giây tính từ lúc hoàn tác thuộc lần thử ngày 01/12/2026.</div>
+<div class="trace" data-i="db"><h3>Khả năng phục hồi</h3>Lập lịch sao lưu và đo tuổi bản sao gần nhất có thể khôi phục.</div>
+</div></div>
+<p class="note">Nhóm 4 cảm ơn thầy và các bạn. Nhóm xin nhận câu hỏi.</p>
+</section>
+</main></div>
+<nav id="bar" aria-label="Điều khiển trình chiếu"><button id="menu" title="Mục lục (M)">Mục lục</button><button id="back" aria-label="Bước trước">←</button><div id="dots"></div><output aria-live="polite"></output><button id="next" aria-label="Bước tiếp">Tiếp →</button><button id="full" title="Toàn màn hình (F)">Toàn màn hình</button></nav>
+<dialog id="toc"><header><strong>8D Copilot</strong><button>Đóng</button></header><div id="contents"></div><p style="margin-top:15px">Dùng ← → hoặc nhấp trang để chuyển bước. Home và End đi tới đầu và cuối. Nhấn Esc để đóng.</p></dialog>
+<dialog id="photo"><header><strong></strong><button>Đóng</button></header><img alt=""></dialog>
+<script>
+const $=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s)), slides=all('.slide')
+const icons={
+file:'M5 3h9l5 5v13H5z M14 3v5h5 M8 14l3 3 5-6',
+branch:'M6 3v12m0-2c7 0 12 0 12-5 M3 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M15 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+cube:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10 M7.5 4.5l9 5',
+code:'M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-3 18',
+sync:'M4 10a8 8 0 0 1 14-4l2 2 V3m0 5h-5M20 14a8 8 0 0 1-14 4l-2-2v5m0-5h5',
+user:'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2',
+screen:'M2 4h20v14H2z M12 18v3m-5 0h10 M6 8h12M6 12h5',
+server:'M3 3h18v7H3zM3 14h18v7H3z M7 6.5h.5 M7 17.5h.5',
+db:'M5 5c0-4 14-4 14 0s-14 4-14 0v14c0 4 14 4 14 0V5M5 12c0 4 14 4 14 0',
+shield:'M12 2l8 3v7q0 6-8 10-8-4-8-10V5z M8 12l3 3 5-6',
+model:'M5 4h14v16H5z M9 2v2m6-2v2M9 20v2m6-2v2M3 8h2m-2 8h2M19 8h2m-2 8h2M9 9h6v6H9z',
+alert:'M12 3l10 17H2z M12 10v4m0 3h.1',
+chart:'M3 3v18h18M7 16v-3m6 3V6m6 10V9',
+clock:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M12 6v6l4 2',
+cloud:'M7 18a5 5 0 1 1 0-10 6 6 0 0 1 12 2 4 4 0 0 1 0 8z'}
+function icon(id){return '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+icons[id]+'"/></svg>'}
+all('[data-icon]').forEach(n=>n.innerHTML=icon(n.dataset.icon))
+all('[data-i]').forEach(n=>n.insertAdjacentHTML('afterbegin','<i class="ic">'+icon(n.dataset.i)+'</i>'))
+all('.node + .node').forEach(n=>n.insertAdjacentHTML('beforebegin','<svg aria-hidden="true" class="flow" viewBox="0 0 80 28" preserveAspectRatio="none"><path d="M0 14H74" stroke="currentColor" stroke-width="3" stroke-dasharray="8 4"/><polygon points="66,6 79,14 66,22" fill="currentColor"/></svg>'))
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4
+ $('.hero').insertAdjacentHTML('beforeend','<span class="orb" style="--delay:'+i*.08+'s;left:calc(50% + '+(246*Math.sin(a)-48)+'px);top:calc(50% + '+(-246*Math.cos(a)-48)+'px)">D'+(i+1)+'</span>')
+}
+for(let i=0;i<20;i++) $('#traffic').insertAdjacentHTML('beforeend','<i style="--delay:'+i*.035+'s"></i>')
+let data=__K6__,svg=''
+for(let i=0;i<=25;i+=5){
+ const x=160+i*26
+ svg+='<path stroke="#EBEBEB" stroke-width="2" d="M'+x+' 18v370"/><text class="axis" y="421" x="'+x+'" text-anchor="middle">'+i+'</text>'
+}
+svg+='<text x="864" y="421" class="axis">ms</text>'
+;['reports','suggest'].forEach((r,i)=>{
+ const y=50+i*191
+ svg+='<text x="0" y="'+y+'" class="route">'+(i?'Suggest':'Reports')+'</text>'
+ data.forEach((g,j)=>{
+ const val=+g[r].toFixed(5), w=val*26, cy=y+41+j*57
+ svg+='<g class="focus" data-hl="'+j+'"><text x="0" y="'+(cy+8)+'">'+['865ea90','275bfcc'][j]+'</text><rect x="160" y="'+(cy-17)+'" height="34" width="'+w+'" rx="4" fill="'+(j?'#B20E10':'#333')+'"/><text class="val" x="'+(175+w)+'" y="'+(cy+8)+'">'+String(val).replace('.',',')+'</text></g>'
+ })
+})
+$('#chart').innerHTML=svg
+const repo='https://github.com/duytran2525/nt548-8d-copilot/',sha='caebf9b5c6805f4fae3a7eff943f66c1dd5b833a',base=repo+'blob/'+sha+'/',ev=base+'ops/submission/evidence/tv2-',k=ev+'k1-k2-win11-compose/',o=ev+'o1-grafana-screenshots/',g=ev+'k3s-local-r3-o2/',m=ev+'r1-r2-m-compose/'
+const refs={pr:['PR #2 trên GitHub',repo+'pull/2'],ui:['eightd-copilot-ui.png',o+'eightd-copilot-ui.png'],arch:['ops/ACADEMY.md',base+'ops/ACADEMY.md'],ci:['GitHub Actions 50610422588',repo+'actions/runs/50610422588'],smoke:['smoke-after-restart-2.json',m+'smoke-after-restart-2.json'],gate:['drain-summary.json',m+'drain-summary.json'],git:['gitops-evidence.json',g+'gitops-evidence.json'],model:['model-metrics.json',m+'model-metrics.json'],graf:['o1-metrics-verification.json',o+'o1-metrics-verification.json'],alert:['prometheus-o2-summary.json',g+'prometheus-o2-summary.json'],k6:['compare-result.json',k+'compare-result.json'],cont:['rollback-analysis.json',k+'rollback-analysis.json'],backup:['restore-result.json',ev+'b1b2-s3-20261220T095303Z/restore-result.json']}
+let cur=0,step=0,max=[]
+const pad=n=>('0'+n).slice(-2)
+slides.forEach((s,i)=>{
+ const [label,url]=refs[s.dataset.ref], title=s.querySelector('h2,h1').textContent
+ s.setAttribute('aria-label',title)
+ s.insertAdjacentHTML('afterbegin','<div class="eyebrow">'+s.dataset.label+'<span>'+s.dataset.scope+'</span></div>')
+ s.insertAdjacentHTML('beforeend','<footer class="foot">'+(i===0?'Trường Đại học Công nghệ Thông tin　 /　 Tháng 12 năm 2026':'8D Copilot　 /　 Nhóm 4')+'　 <a target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a><span class="pg"><b>'+pad(i+1)+'</b> / '+slides.length+'</span></footer>')
+ max[i]=Math.max(0,...Array.from(s.querySelectorAll('[data-hl]'),x=>+x.dataset.hl))
+ for(let id of ['#dots','#contents']){
+ const b=document.createElement('button')
+ b.title=pad(i+1)+'　'+title;b.setAttribute('aria-label',b.title)
+ if(id==='#contents') b.textContent=b.title
+ b.onclick=()=>{$('#toc').close();show(i)}
+ $(id).append(b)
+ }
+})
+function fit(){
+ const vp=$('#vp'), read=innerWidth<=580&&innerHeight>innerWidth
+ vp.classList.toggle('read',read)
+ $('#stage').style.transform='translate(-50%,-50%) scale('+Math.min(vp.clientWidth/1600,vp.clientHeight/900)+')'
+}
+function show(i,n=0){
+ const changed=cur!==i;cur=i;step=n
+ slides.forEach((s,j)=>{s.classList.toggle('active',i===j);s.inert=i!==j;$('#dots').children[j].setAttribute('aria-current',i===j)})
+ slides[i].querySelectorAll('[data-hl]').forEach(t=>t.classList.toggle('now',+t.dataset.hl===n))
+ $('output').textContent=(i+1)+' / '+slides.length+'　Bước '+(n+1)+'/'+(max[i]+1)
+ $('#back').disabled=!i&&!n;$('#next').disabled=i===slides.length-1&&n===max[i]
+ if(changed)$('#vp').scrollTop=0
+ if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1))
+}
+function jump(){show(Math.min(slides.length-1,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)))}
+function fwd(){if(step<max[cur])show(cur,step+1);else if(cur<slides.length-1)show(cur+1)}
+function prev(){if(step)show(cur,step-1);else if(cur)show(cur-1,max[cur-1])}
+$('#next').onclick=fwd;$('#back').onclick=prev
+$('#vp').onclick=e=>{if(!e.target.closest('a,button')&&!getSelection().toString())fwd()}
+$('#menu').onclick=()=>$('#toc').showModal()
+all('dialog').forEach(d=>{d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}})
+all('.shot').forEach(b=>b.onclick=()=>{
+ const img=b.querySelector('img'),copy=$('#photo img')
+ copy.src=img.src;copy.alt=img.alt;copy.className='';$('#photo strong').textContent=img.alt;$('#photo').showModal()
+})
+$('#photo img').onclick=e=>e.target.classList.toggle('zoom')
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+if(!document.fullscreenEnabled)$('#full').hidden=true
+document.onfullscreenchange=()=>$('#full').textContent=document.fullscreenElement?'Thu nhỏ':'Toàn màn hình'
+document.addEventListener('keydown',e=>{
+ if($('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.target.closest('a,button')&&['Enter',' '].includes(e.key))return
+ const fn={ArrowRight:fwd,ArrowLeft:prev,PageDown:fwd,PageUp:prev,Enter:fwd,' ':fwd,Backspace:prev,Home:()=>show(0),End:()=>show(slides.length-1),m:$('#menu').onclick,f:$('#full').onclick}[e.key]
+ if(fn){e.preventDefault();fn()}
+})
+onhashchange=jump;onresize=fit;onbeforeprint=()=>$('#vp').classList.remove('read');onafterprint=fit;fit();jump()
+</script></html>

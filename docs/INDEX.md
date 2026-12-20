@@ -11,8 +11,11 @@
 
 ## NT548 team plan (Vietnamese)
 
-- [Seven-day roadmap](LO_TRINH_7_NGAY_NT548.md) - Start here for TV1 and TV2 responsibilities, deadlines and acceptance criteria.
-- [Implementation checklist](superpowers/plans/2026-12-19-nt548-8d-copilot.md) - Find the tasks assigned to each member, test steps and expected evidence.
+- [Report](../ops/submission/NT548-8D-Copilot-Bao-cao.html) · [Word edition](../ops/submission/NT548-8D-Copilot-Bao-cao.docx) · [Interactive slides](../ops/submission/NT548-8D-Copilot-Slide.html) - Download the HTML files and open them in a browser for offline use.
+- [Acceptance checklist](superpowers/plans/2026-12-19-nt548-8d-copilot.md#nghiem-thu) - Review the 12 cases, their test environments and remaining gaps.
+- [Verification record](../ops/VERIFICATION.md) · [Evidence index](../ops/submission/evidence/README.md) - Trace the results to PR #2, CI, Compose, k3d and S3.
+- [AWS handoff](../ops/TV2-AWS-HANDOFF.md) - Prepare and verify the EC2 deployment separately.
+- [Seven-day roadmap and defense outline](LO_TRINH_7_NGAY_NT548.md) - Compare the two original workstreams with the latest results.
 - [Baseline assessment](DANH_GIA_NT548_8D_COPILOT.md) - Review the gaps at `865ea90`, the local smoke test and the earlier AWS Academy drill.
 
 ## Product and workflow

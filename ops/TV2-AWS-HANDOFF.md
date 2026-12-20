@@ -87,6 +87,8 @@ Bổ sung test hồi quy cho khởi tạo cụm trống, nâng cấp từ bản 
 | D · Lỗi và phục hồi | `simulate_fault=true` chỉ khi đã xác nhận bản tốt. Đo liên tục từ một điểm ổn định, lưu UTC bắt đầu và kết thúc revert. | Health 200, đúng API 503, tự `git revert` về cấu hình tốt, revision hoàn tác khớp Argo, kiểm UUID/hash/model cũ trước khi mở gate. Đo từ lúc bắt đầu revert tới strict smoke đạt, mục tiêu dưới 90 giây. |
 | E · Cảnh báo | Nếu cần, thử 503 riêng có kiểm soát để đo Alertmanager, không kéo dài sự cố của lượt D. | UTC mẫu probe lỗi đầu và mẫu tốt đầu, thời gian receiver nội bộ nhận firing/resolved, mục tiêu ≤30/60 giây. |
 
+So sánh lượt B với D để chứng minh script giữ bản đạt và chỉ hoàn tác bản lỗi khi đủ điều kiện. [Kịch bản cục bộ](scripts/local-k3s.ps1#L303) luôn hoàn tác bản thử lỗi trước khi đối chiếu kết quả 503. Mốc 21,8 giây trên k3d xác nhận tốc độ phục hồi trong kịch bản này.
+
 Nếu chỉ có thể hoàn thành một phần, ghi rõ lượt nào chưa chạy. Không ghép các mốc UTC khác lần thử. Với continuity, lưu JSON và JSONL từ cùng một lượt theo [hướng dẫn k6](perf/README.md). Báo độ phân giải lấy mẫu, mẫu lỗi, chuỗi lỗi dài nhất, khoảng gián đoạn và thời gian revert riêng.
 
 ### Khi runner bị ngắt
@@ -111,6 +113,7 @@ Chỉ sau khi lệnh trên đạt, kiểm tra lại HEAD và chủ khóa chưa �
 
 ## 4. Giao lại kết quả cho nhóm
 
+- Đối chiếu `image-ids.json` với `docker image inspect` sau khi nạp từng archive trong job `publish`. Lưu riêng digest đẩy lên GHCR và định danh image thực chạy trên node. Trong [CI 50610422588](submission/evidence/ci-50610422588/run.json), giá trị `Metadata.ImageID` của Trivy khác ID Docker ở cả ba dịch vụ. Chưa xác lập quan hệ giữa hai trường này. Không dùng chúng thay thế cho nhau.
 - Lưu bản gốc trong `ops/.local/evidence/<run-id>/`. Chỉ commit file đã lọc vào `ops/submission/evidence/tv2-academy-<UTC>/` theo [mẫu run.json](submission/evidence/README.md). Mỗi lượt có URL Actions, thời gian UTC, kết quả, app SHA, SHA nguồn manifest, revision GitOps, ba image ID, digest registry, modelVersion, modelSha256, reportId và reportSha256. Phân biệt revision sau revert với revision gốc.
 - Đính kèm smoke trước/sau, mốc gate, lý do thất bại, ảnh Argo CD, Grafana và API qua SSM. Che mọi thông tin tài khoản và địa chỉ máy. Không commit token, dump, log thô, private key, Terraform state hay nội dung báo cáo thực. Nếu vướng quyền hoặc hết phiên, ghi rõ bước cuối đã thực hiện và bước còn thiếu.
 - Gửi lại cho nhóm SHA commit minh chứng, URL workflow, đường dẫn kết quả và giới hạn. Kiểm tra chi phí, đóng phiên và xử lý tài nguyên tạm đúng phạm vi được duyệt. Giữ bản sao S3 cần dùng khi bảo vệ.

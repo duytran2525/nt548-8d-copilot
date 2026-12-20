@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "reportId": "bd277b70-dddd-464f-85d6-08c0183665c5",
+  "reportStatus": "Analyzed",
+  "codes": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8"
+  ],
+  "reportSha256": "851cb5a947d69543560e935eb0888078aa7962fda54fd5821990c897868cbc32",
+  "modelVersion": "7fa79ce491a8da1b",
+  "durationMs": 175
+}

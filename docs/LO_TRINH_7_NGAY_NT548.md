@@ -1,10 +1,12 @@
-# 8D Copilot · 7 ngày, 2 người chuẩn bị bảo vệ NT548.R12
+# 8D Copilot · Lộ trình 7 ngày và kịch bản bảo vệ NT548.R12
 
-**2 thành viên · 5 hạng mục · mốc ban đầu `865ea90` · lập ngày 19/12/2026**
+**Nhóm 4 · 3 thành viên · 2 phần việc · 5 hạng mục**
 
-[Checklist kỹ thuật theo từng đầu việc](superpowers/plans/2026-12-19-nt548-8d-copilot.md) · [Đánh giá hiện trạng](DANH_GIA_NT548_8D_COPILOT.md) · [Nhật ký diễn tập AWS](minh-chung-nt548/46622539923/deploy-excerpt.txt)
+[12 ca nghiệm thu](superpowers/plans/2026-12-19-nt548-8d-copilot.md#nghiem-thu) · [Biên bản và số đo](../ops/VERIFICATION.md) · [Bàn giao AWS cho TV2](../ops/TV2-AWS-HANDOFF.md) · [Kịch bản 7 phút](#bao-ve)
 
-**TV2 bắt đầu từ đâu?** Đọc Phần 2 bên dưới, sau đó mở [checklist kỹ thuật](superpowers/plans/2026-12-19-nt548-8d-copilot.md) và tìm các dòng `**TV2**` từ P0. Giữ bản gốc `865ea90` để đo K1 trước khi đưa thay đổi lên máy thử.
+**Cập nhật ngày 20/12/2026.** Đã có minh chứng CI, Compose, K3s cục bộ và khôi phục bản sao từ S3 thật. TV2 tiếp tục với EC2, tập trung vào ca đang phân tích, hết hạn chờ và hoàn tác sau lỗi 503. Đọc tài liệu bàn giao trước khi thay đổi môi trường.
+
+Phần kế hoạch dưới đây giữ nguyên mục tiêu, dự toán và [hiện trạng ban đầu](DANH_GIA_NT548_8D_COPILOT.md) ngày 19/12 tại `865ea90`. TV1 và TV2 chỉ hai phần việc theo môi trường. Nhóm chưa phân công theo tên.
 
 ## Nhóm cần chứng minh điều gì?
 
@@ -104,20 +106,26 @@ Giả định mỗi người có 4 giờ/ngày trong 6 ngày đầu và 2 giờ 
 - **Cuối ngày 4.** Nếu hai Pod không đủ RAM khi cập nhật, giữ cơ chế đợi việc cũ và dùng Recreate. Đo gián đoạn và ghi RollingUpdate chưa đạt. Nếu AWS bị khóa, dùng K3s local cho lượt mới và trích riêng log AWS cũ. Không kết hợp số liệu từ hai môi trường thành một kết quả.
 - **Ngày 5–7.** Tránh khởi động cả workflow dài khi thuyết trình. Lưu sẵn log, video ngắn, ảnh và snapshot dashboard trước khi hết phiên hoặc mất Pod. Không gửi thông báo tới kênh bên ngoài trong diễn tập nếu chưa có sự đồng ý.
 
+<a id="bao-ve"></a>
+
 ## Kịch bản bảo vệ 7 phút đề xuất
 
-| Thời gian | Người nói | Thao tác và luận điểm |
+Tải [slide HTML](../ops/submission/NT548-8D-Copilot-Slide.html) về máy và mở bằng trình duyệt. Bấm **F** để trình chiếu toàn màn hình, **←** và **→** để chuyển từng bước, **M** để chọn trang. Bấm vào ảnh giao diện hoặc Grafana để phóng to. Các liên kết đến GitHub cần quyền đọc repo.
+
+| Thời gian | Slide | Thao tác và luận điểm |
 |---|---|---|
-| 0:00–0:45 | TV1 | Mở một báo cáo. Phân biệt 8D Copilot kế thừa từ hackathon, phần DevOps nhóm làm và hai thành phần AI |
-| 0:45–2:20 | TV1 | Cho thấy ca Failed từng lọt qua, sau đó chạy lại với kiểm tra mới. Chiếu một cập nhật giữa lúc phân tích và kết quả của cùng ID |
-| 2:20–3:40 | TV2 | Cho thấy Argo CD Healthy, API 503, cảnh báo, git revert và phục hồi trên cùng trục thời gian |
-| 3:40–5:00 | TV2 | Giải thích bảng tải trước/sau, p95, lỗi và đối chiếu DB khôi phục với dữ liệu gốc |
-| 5:00–6:10 | TV1 | So sánh model được duyệt với đối chứng bị chặn, kiểm phiên bản API và bản sau rollback |
-| 6:10–7:00 | Cả nhóm | Nêu một giới hạn đo được, một quyết định đánh đổi và mở thư mục bằng chứng để trả lời câu hỏi |
+| 0:00–0:45 | 1–2 | Đặt câu hỏi về báo cáo mà kỹ sư đang chờ. Giới thiệu ứng dụng kế thừa và phần DevOps nhóm thực hiện. |
+| 0:45–1:35 | 3–4 | Chỉ đường đi từ commit qua CI đến Argo CD và K3s. Phân biệt ba job CI đã chạy với thiết kế triển khai Academy. |
+| 1:35–3:00 | 5–7 | Giải thích vì sao phải so ID, trạng thái, tám bước và hash. Đối chiếu 10 yêu cầu được nhận, 10 bị chặn và ba lần thay Pod khi báo cáo đã hoàn tất. Còn thiếu ca đang phân tích. |
+| 3:00–3:45 | 8 | Nêu điều kiện chặn F1-macro và lý do phải so mã mô hình trong cùng lượt build. Phân biệt bộ phân loại thật với LLM mô phỏng. |
+| 3:45–4:45 | 9–10 | Mở ảnh Grafana, chỉ đường đi của cảnh báo nghiệp vụ. Đọc hai khoảng 16,5 và 6,5 giây từ hai mẫu probe khác nhau. Đây là lượt riêng với diễn tập hoàn tác. |
+| 4:45–5:45 | 11–12 | Đọc trung vị p95 của ba lượt cho mỗi phiên bản. Tách các phép đo tải ổn định trên Compose khỏi 20/106 mẫu lỗi và 21,999 giây gián đoạn trên k3d. |
+| 5:45–6:30 | 13 | Mô tả đường đi k3d → S3 → Docker. Kiểm 48 báo cáo, 384 bước và 108 sự kiện duyệt. Nêu giới hạn của lần sao lưu thủ công. |
+| 6:30–7:00 | 14 | Chốt phần đã xác minh và các thử nghiệm EC2 còn thiếu. Mở [hồ sơ minh chứng](../ops/submission/evidence/README.md) khi cần đối chiếu. |
 
 ### Danh mục trước khi nộp
 
-- [ ] [Báo cáo](../ops/submission/NT548-8D-Copilot-Bao-cao.docx) và [slide](../ops/submission/NT548-8D-Copilot-Slide.pptx) có thông tin nhóm, tên giảng viên, MSSV, phân công và đóng góp mới.
-- [ ] Có sơ đồ đường đi từ commit đến K3s, bảng số liệu trước/sau, một slide về thất bại và phục hồi, một slide về chi phí và giới hạn.
-- [ ] Mỗi con số có link hoặc tệp chứng minh. Kiểm tra người chấm có thể xem tài liệu kể cả khi repo private. Loại khóa, mật khẩu và dữ liệu thô trước khi chia sẻ.
-- [ ] [Biên bản](../ops/VERIFICATION.md) trỏ tới đúng revision, mã run và video dự phòng. Tệp mới trong `docs/` mặc định bị Git bỏ qua nên đưa phần minh chứng đã lọc vào `ops/submission/evidence/` khi nộp. Giữ slide môn học ở máy.
+- [x] [Báo cáo Word](../ops/submission/NT548-8D-Copilot-Bao-cao.docx), [báo cáo HTML](../ops/submission/NT548-8D-Copilot-Bao-cao.html) và [slide HTML](../ops/submission/NT548-8D-Copilot-Slide.html) ghi đúng nhóm, tên giảng viên, ba thành viên, MSSV và đóng góp DevOps.
+- [x] [Biên bản](../ops/VERIFICATION.md) phân biệt phiên bản đã đo, môi trường, các lượt lỗi và nguồn dẫn. PowerPoint và video cũ chỉ dùng để tham khảo lịch sử.
+- [ ] Đối chiếu lại kết quả EC2 sau khi TV2 bàn giao. Nếu chưa chạy được, giữ nguyên giới hạn trên slide và trong báo cáo. Không dùng ngân sách phiên cũ làm chi phí đã xác nhận.
+- [ ] Mở thử ngoại tuyến trên máy sẽ dùng để bảo vệ. Kiểm tra phông chữ, thao tác trình chiếu, ảnh, tệp minh chứng và quyền xem GitHub. Chỉ chia sẻ tệp đã lọc.

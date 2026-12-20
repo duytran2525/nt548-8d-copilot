@@ -2,7 +2,9 @@
 
 **19/12/2026 · [Mã nguồn 865ea90](https://github.com/duytran2525/nt548-8d-copilot/commit/865ea90b3f1b76dbd47eab52b97e9041dadedef0) · Nhánh nt548/8d-devops**
 
-**Kết luận.** Nhóm đã triển khai thành công luồng chính trên AWS Academy. Có thể diễn tập bảo vệ ngay với các minh chứng đã lưu. Hai việc kỹ thuật đáng làm nhất trước khi nộp là xác minh một báo cáo thực sự hoàn thành sau cập nhật và truy xuất đúng phiên bản mô hình đã vượt qua kiểm thử. Giữ K3s hiện tại để tập trung vào hai việc này.
+> Đây là đánh giá tại mốc gốc ngày 19/12. Xem [12 ca nghiệm thu](superpowers/plans/2026-12-19-nt548-8d-copilot.md#nghiem-thu) và [biên bản ngày 20/12](../ops/VERIFICATION.md) cho PR #2. Kết quả AWS của bản gốc không xác nhận EC2 của phiên bản mới.
+
+**Kết luận tại mốc gốc.** Nhóm đã triển khai thành công luồng chính trên AWS Academy. Có thể diễn tập bảo vệ ngay với các minh chứng đã lưu. Hai việc kỹ thuật đáng làm nhất trước khi nộp là xác minh một báo cáo thực sự hoàn thành sau cập nhật và truy xuất đúng phiên bản mô hình đã vượt qua kiểm thử. Giữ K3s hiện tại để tập trung vào hai việc này.
 
 Ước lượng **80–85% mức sẵn sàng bảo vệ** dựa trên năm phần nhóm tự đặt trong báo cáo, khả năng lặp lại demo và tình trạng hồ sơ nộp. Đây là nhận định kỹ thuật. Chưa thấy thang chấm chính thức của giảng viên. Xem [lộ trình 7 ngày](LO_TRINH_7_NGAY_NT548.md) để biết thứ tự ưu tiên và phân công hiện tại cho TV1 và TV2.
 
@@ -41,7 +43,7 @@ Trong cùng lượt `46622539923`, [metrics của job model](minh-chung-nt548/46
 
 ### 3 · Chốt hồ sơ nộp và phương án demo dự phòng
 
-- [Báo cáo](../ops/submission/NT548-8D-Copilot-Bao-cao.docx) còn trống tên giảng viên, nhóm và bảng thành viên/MSSV. [Slide](../ops/submission/NT548-8D-Copilot-Slide.pptx) gồm 8 trang, bìa chưa điền nhóm. Thêm phân công và ghi rõ phần kế thừa từ hackathon.
+- [Báo cáo tại 865ea90](https://github.com/duytran2525/nt548-8d-copilot/blob/865ea90b3f1b76dbd47eab52b97e9041dadedef0/ops/submission/NT548-8D-Copilot-Bao-cao.docx) còn trống tên giảng viên, nhóm và bảng thành viên/MSSV. [Slide](../ops/submission/NT548-8D-Copilot-Slide.pptx) gồm 8 trang, bìa chưa điền nhóm. Thêm phân công và ghi rõ phần kế thừa từ hackathon.
 - Bổ sung ảnh app, trạng thái Argo CD, lỗi 503 và đồ thị Grafana cùng thời điểm. Ghi mã commit và số lượt chạy. Cập nhật [biên bản](../ops/VERIFICATION.md) với lần chạy 01/12 bên cạnh lượt tháng 11.
 - Repo riêng tư. Chuẩn bị ảnh, log rút gọn và video ngắn dự phòng nếu AWS Academy hoặc runner ngoại tuyến. Dùng dữ liệu mẫu, che thông tin đăng nhập. [Hướng dẫn mở lại môi trường](../ops/ACADEMY.md).
 

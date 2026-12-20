@@ -1,0 +1,70 @@
+{
+  "runId": "ci-50610422588",
+  "env": "github-actions-compose",
+  "appSha": "caebf9b5c6805f4fae3a7eff943f66c1dd5b833a",
+  "manifestSourceSha": null,
+  "gitopsSha": null,
+  "imageIds": {
+    "frontend": "sha256:c423fff54486cb134a9d56cf638066e5c99bb2ec63cff2a0456db95c31f06ba1",
+    "backend": "sha256:5dcbd08f722d872e808d20e4968d893bd4a0fcfc0990f463f23ade368c0032cc",
+    "model": "sha256:b03310a5f9101e88d42fc0be1d3decb5bf5f5fbdedb696103538054ac64e31e9"
+  },
+  "imageDigests": null,
+  "modelVersion": "7fa79ce491a8da1b",
+  "reportId": "bd277b70-dddd-464f-85d6-08c0183665c5",
+  "reportSha256": "851cb5a947d69543560e935eb0888078aa7962fda54fd5821990c897868cbc32",
+  "startedAt": "2026-12-20T09:57:47Z",
+  "endedAt": "2026-12-20T10:01:56Z",
+  "result": "passed",
+  "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588",
+  "scope": "PR #2 on GitHub-hosted runners. Docker Compose and synthetic samples. No registry upload, GitOps deployment, k6 load, EC2 or S3 access by this CI run. endedAt is the completed workflow update timestamp.",
+  "checks": {
+    "jobs": {
+      "model": {
+        "result": "success",
+        "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588/job/156165313595"
+      },
+      "infrastructure": {
+        "result": "success",
+        "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588/job/156165313891"
+      },
+      "app": {
+        "result": "success",
+        "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50610422588/job/156165313934"
+      }
+    },
+    "jest": {
+      "passed": 1487,
+      "skipped": 22,
+      "suitesPassed": 55,
+      "suitesSkipped": 1
+    },
+    "nodeTestsPassed": 34,
+    "modelTestsPassed": 8,
+    "performanceTestsPassed": 12,
+    "admission": {
+      "status": 503,
+      "code": "ANALYSIS_DRAINING"
+    },
+    "successfulRestarts": 2,
+    "wrongHashRejected": true,
+    "prometheusRules": 3,
+    "promtoolCases": 6,
+    "checkov": {
+      "passed": 3,
+      "failed": 0,
+      "rejectedOpenSshFixture": true
+    },
+    "trivyCriticalWithFix": {
+      "frontend": 0,
+      "backend": 0,
+      "model": 0
+    },
+    "trivyMetadataImageIds": {
+      "frontend": "sha256:c7db6a6f3fa960444f2f63cb0e8e7c199f98a637276f956b9d9ae15735394449",
+      "backend": "sha256:6f02c09411c60900936e3a1736014993f62b78e01a64c9042dd13765b8409e9c",
+      "model": "sha256:8c2d35202aa47af1a21b36a1af5002590d4616d977b3b771bacc58a570872bbb"
+    },
+    "trivyScope": "Scan results are grouped by service file and image command. Trivy Metadata.ImageID differs from the Docker inspect ID for each exported archive. The PR workflow does not prove ID equivalence or registry publication."
+  }
+}

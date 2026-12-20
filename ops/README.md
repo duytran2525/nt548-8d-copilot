@@ -2,9 +2,11 @@
 
 **Đề tài** — Xây dựng quy trình CI/CD theo GitOps, tích hợp DevSecOps và MLOps cho ứng dụng 8D Copilot trên Kubernetes tại AWS.
 
-Ứng dụng React/Vite, SAP CAP và dữ liệu mẫu có sẵn từ dự án 8D Copilot. Nhánh `nt548/8d-devops` bổ sung môi trường container, cấu hình hạ tầng, pipeline, giám sát, khôi phục phiên bản và mô hình gợi ý nhóm lỗi. Môi trường nghiệm thu dùng dữ liệu demo và chạy riêng trên máy phát triển.
+Ứng dụng React/Vite, SAP CAP và dữ liệu mẫu có sẵn từ dự án 8D Copilot. Nhánh `nt548/8d-devops` bổ sung môi trường container, cấu hình hạ tầng, pipeline, giám sát, khôi phục phiên bản và mô hình gợi ý nhóm lỗi. PR #2 dùng dữ liệu demo trên CI, Compose và K3s cục bộ. Bài khôi phục dùng S3 thật. Nhóm chưa nghiệm thu bản mới trên EC2.
 
-[Biên bản kiểm thử](VERIFICATION.md) · [Mẫu lưu kết quả](submission/evidence/README.md) · [Chạy k6 và đo gián đoạn](perf/README.md) · [Kế hoạch tích hợp](../docs/LO_TRINH_7_NGAY_NT548.md)
+[Báo cáo HTML](submission/NT548-8D-Copilot-Bao-cao.html) · [Bản Word](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide HTML](submission/NT548-8D-Copilot-Slide.html)
+
+[Biên bản](VERIFICATION.md) · [12 ca nghiệm thu](../docs/superpowers/plans/2026-12-19-nt548-8d-copilot.md#nghiem-thu) · [Minh chứng](submission/evidence/README.md) · [Đo k6](perf/README.md) · [Bàn giao AWS](TV2-AWS-HANDOFF.md)
 
 ## Kiến trúc
 
@@ -31,7 +33,7 @@ flowchart LR
 | Cloud, IaC, quản lý cấu hình | `ops/terraform`, `ops/ansible/k3s.yml` | Terraform validate, Ansible syntax-check. Khi có AWS, đối chiếu plan và node Ready. |
 | Git, container, CI, DevSecOps | `ops/docker`, `compose.nt548.yml`, `.github/workflows/nt548-ci.yml` | Jest, bản build sạch, smoke test và kết quả Checkov/Trivy. |
 | CD, Kubernetes, GitOps | `ops/k8s`, `ops/scripts/kube-demo.mjs` | Git commit trùng revision Argo CD đồng bộ, report đọc được từ dữ liệu mẫu. |
-| Giám sát và rollback | `ops/k8s/observability`, `ops/scripts/cloud-smoke.py`, `ops/scripts/release.sh` | API có lỗi trong khi health vẫn OK, revert Git, API phục hồi, ghi nhận thời gian. |
+| Giám sát và rollback | `ops/k8s/observability`, `ops/scripts/cloud-smoke.py`, `ops/scripts/release-academy.sh` (Academy), `ops/scripts/release.sh` (OIDC) | API có lỗi trong khi health vẫn OK, revert Git, API phục hồi, ghi nhận thời gian. |
 | MLOps | `ops/ml`, `ops/docker/model.Dockerfile` | F1-macro trên tập test cố định. Bản dưới ngưỡng không sinh model. Thành phần 8D hiển thị gợi ý và mã phiên bản. |
 
 ## Chạy Compose trên máy local
@@ -80,12 +82,13 @@ try {
 
 Lệnh `smoke.mjs` chờ tối đa 120 giây cho `Analyzing`. Trạng thái `Failed`, ID khác, bước trùng hoặc thiếu nội dung sẽ dừng phép kiểm. Mã SHA-256 gồm ID, trạng thái và nội dung của tám bước xếp theo thứ tự. Nếu bỏ chế độ strict và không có ID, lệnh chỉ kiểm tra nhanh báo cáo đầu tiên. Để dừng và giữ volume, chạy `docker compose --env-file .env.nt548.local -f compose.nt548.yml stop`.
 
-### Bàn giao cho máy tích hợp
+### Trạng thái tích hợp trên PR #2
 
-- **R2.** Chỉ bật `NT548_RELEASE_GATE=true` sau khi migration đã tạo hàng `nt548_release_gate(id=1, closed, owner_run, closed_at)` trên PostgreSQL. Hàng mở ban đầu có `closed=false`. CI tạo bảng thử trên DB tạm. Bản Compose mặc định và K3s vẫn cần migration, helper quản trị và quy trình đợi việc cũ của nhóm tích hợp. Khi đóng, bốn action phân tích trả `503 ANALYSIS_DRAINING`. Nếu thiếu hàng hoặc DB lỗi, ứng dụng từ chối nhận việc. Health, đọc báo cáo và gợi ý vẫn hoạt động khi gate đóng và DB còn sẵn sàng.
+- **R2.** [Compose](../compose.nt548.yml) và [K3s](k8s/workloads.yaml) đã bật `NT548_RELEASE_GATE=true`. [Migration](runtime/backend.mjs) tạo hàng `nt548_release_gate(id=1)` nếu thiếu. Khi đóng, bốn action phân tích trả `503 ANALYSIS_DRAINING`. Thử nghiệm trên Compose kiểm tra tiếp nhận, đọc, health và phân loại. Cần chuẩn bị riêng bản nền EC2 trước khi chạy [release-academy.sh](scripts/release-academy.sh).
 - **Thử tác vụ đang chạy.** Chỉ trên demo bật gate cùng `MOCK_LLM=true`, có thể đặt `NT548_TEST_ANALYSIS_DELAY_MS=15000` trước khi khởi động. Giới hạn là 30 giây. Gỡ biến khi đo tải. Khi bật gate, khởi động Pod mới sẽ giữ các hàng `Analyzing`. Nếu Pod cũ chết, kiểm tra log và ID trước khi xử lý tác vụ kẹt.
 - **M2.** `set-release.mjs` nhận `GITHUB_SHA` của ứng dụng và `EIGHTD_RELEASE_ARTIFACT_DIR` chứa `model-metrics.json`, `image-ids.json` cùng `nt548-registry-digests.txt` trên Academy. K3d dùng tag `local-<12 ký tự đầu của ID image>` và có thể bỏ tệp registry. Lưu `release.json` cùng kustomization. Bản ghi có `appSha`, `images`, `imageIds`, `imageDigests`, `modelVersion`, `modelSha256`. Khi rollback, đọc lại metadata của revision đã phục hồi để xác minh. Giữ nguyên ID và SHA-256 của báo cáo. Không dùng mã model từ bản lỗi.
-- **O2 và K.** Nạp các rule vào Prometheus và cấu hình Alertmanager ở môi trường tích hợp. Xem [các lệnh k6](perf/README.md) trước khi đổi phiên bản gốc. Chạy riêng từng đợt đo tải và diễn tập lỗi, chỉ dùng dữ liệu tổng hợp.
+- **O và K.** Alertmanager đã gửi thông báo tới receiver nội bộ trong cụm thử. [Minh chứng](VERIFICATION.md) tách biệt kết quả k6 của Compose và dữ liệu đọc liên tục trong k3d. [Đối chiếu bằng Python](submission/evidence/README.md#doi-chieu-k6) không tạo tải mới.
+- **B.** Đã [phục hồi bản S3](submission/evidence/tv2-b1b2-s3-20261220T095303Z/restore-result.json) vào Docker trong 41 giây. Xem [lưu ý khi thử lại](backup/README.md).
 
 ## Chạy lại các cổng DevSecOps trên máy local
 
@@ -155,7 +158,7 @@ Lần thứ hai phải trả mã 2, ghi metrics và không sinh `model.joblib`. 
 
 ## AWS và GitHub khi được phép triển khai
 
-Môi trường của môn dùng [hướng dẫn AWS Academy](ACADEMY.md), với GitHub-hosted runner kiểm tra bản build và runner trên EC2 thực hiện GitOps. Các bước dưới đây áp dụng khi tài khoản AWS cho phép tạo IAM role và định danh OIDC.
+Đọc [điều kiện triển khai TV2](TV2-AWS-HANDOFF.md) trước khi ghi lên AWS. Môi trường của môn dùng [hướng dẫn AWS Academy](ACADEMY.md), với GitHub-hosted runner kiểm tra bản build và runner trên EC2 thực hiện GitOps. Các bước dưới đây áp dụng khi tài khoản AWS cho phép tạo IAM role và định danh OIDC.
 
 1. Xác nhận về quyền chia sẻ repo và các gói đi kèm, tạo repo và registry riêng cho đồ án. Cấp cho cluster quyền đọc image, cho Argo CD quyền đọc nhánh GitOps, và giới hạn đường truy cập demo qua đường hầm SSH. Mô hình xác thực demo và các dịch vụ dữ liệu dùng trong phạm vi riêng.
 2. Tạo `ops/terraform/demo.tfvars` từ file ví dụ, dùng đăng nhập AWS qua profile, chạy init, validate, plan. Sau khi đối chiếu tài nguyên và chi phí, áp dụng plan để lấy IP và ID instance.
