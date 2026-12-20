@@ -36,6 +36,8 @@ not yet available. The generated `metadata.json` explicitly records
 
 ## Restore into an isolated PostgreSQL 16 container
 
+> **Before reusing the restore script at `caebf9b`**, review the [TV2 handoff](../TV2-AWS-HANDOFF.md). Cleanup is registered before container creation and uses the requested name. A name collision could remove an existing container. Fix cleanup to use only the ID returned by a successful creation, then verify the collision case before another restore. Keep the download directory empty and separate from the original backup.
+
 ```bash
 RESTORE_RUN_ID="<run-id>" \
 RESTORE_TARGET_DB="eightd_restore_<run_id_alnum>" \
@@ -46,8 +48,7 @@ RESTORE_OUT_DIR="ops/.local/evidence/<run-id>/restore" \
 bash ops/backup/restore-test.sh
 ```
 
-Add `RESTORE_S3_URI="s3://<bucket>/nt548/8d/<UTC>-<run-id>"` to download the
-dump and metadata directly from S3 before verification and restore.
+For a download from S3, set `RESTORE_SOURCE_DIR` to a **new empty directory**, not the backup directory shown above. Also set `RESTORE_S3_URI="s3://<bucket>/nt548/8d/<UTC>-<run-id>"`. Use the prefix without the final `/backup.dump`. The script downloads the dump and metadata before verification and restore.
 
 ## Retention policy (lab limits)
 
