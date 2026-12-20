@@ -308,8 +308,8 @@ try {
             $recovery = Invoke-Smoke $reverted $reportId $reportHash $modelVersion
             $clock.Stop()
             $revertEndedUtc = [DateTime]::UtcNow.ToString('o')
-            if ($bad.code -eq 0 -or ($bad.output -join ' ') -notmatch 'returned HTTP 503') {
-                throw 'The broken revision did not fail the expected HTTP 503 API check.'
+            if ($bad.code -eq 0 -or ($bad.output -join ' ') -notmatch '/api/cnma/EIGHTD_SRV/Reports\([^)]*\).*returned HTTP 503') {
+                throw 'The broken revision did not fail the expected Reports API HTTP 503 check.'
             }
             if ($recovery.code -ne 0) { throw 'Rollback did not restore the report, hash and model checks.' }
         } finally {

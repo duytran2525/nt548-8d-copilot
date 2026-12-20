@@ -131,13 +131,16 @@ test('real PostgreSQL gate: 20 concurrent submissions racing with close/wait/ope
         assert.equal(countAfterRace - countBefore, accepted.length,
             `DB row delta (${countAfterRace - countBefore}) != accepted count (${accepted.length})`);
 
-        // Short timeout must fail cleanly if jobs are still analyzing (when delay > 1s).
+        // Short timeout must fail cleanly while jobs are still analyzing when test delay >= 3s.
         if (accepted.length > 0) {
             const shortWait = runGate(['wait', runId, '1']);
+            const configuredDelay = Number(process.env.NT548_TEST_ANALYSIS_DELAY_MS ?? '0');
+            if (configuredDelay >= 3000) {
+                assert.notEqual(shortWait.status, 0, 'expected drain timeout while delayed analysis jobs are still running');
+            }
             if (shortWait.status !== 0) {
-                // Expected when NT548_TEST_ANALYSIS_DELAY_MS >= 2000; gate remains closed and no data lost.
                 const midStatus = JSON.parse(runGate(['status']).stdout.trim());
-                assert.equal(midStatus.closed, true);
+                assert.equal(midStatus.closed, true, 'gate must remain closed after drain timeout');
             }
         }
 

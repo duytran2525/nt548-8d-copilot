@@ -46,14 +46,16 @@ function setupSandbox(options = {}) {
             namespace: 'eightd-demo',
             images: [],
         }, null, 2));
-        writeFileSync(join(gitops, 'ops/k8s/release.json'), JSON.stringify({
-            appSha: oldSha,
-            modelVersion: oldModel,
-            modelSha256: oldModel.padEnd(64, '0'),
-            images: {},
-            imageIds: {},
-            imageDigests: {},
-        }, null, 2));
+        if (!options.noReleaseJson) {
+            writeFileSync(join(gitops, 'ops/k8s/release.json'), JSON.stringify({
+                appSha: oldSha,
+                modelVersion: oldModel,
+                modelSha256: oldModel.padEnd(64, '0'),
+                images: {},
+                imageIds: {},
+                imageDigests: {},
+            }, null, 2));
+        }
         run('git', ['add', '.'], gitops);
         run('git', ['commit', '-m', 'Initial good baseline'], gitops);
     }
@@ -101,7 +103,6 @@ function setupSandbox(options = {}) {
         writeFileSync(join(artifacts, `${svc}.tar.gz`), '');
     }
 
-    // Mock helper scripts in mockBin
     const logPosix = logFile.replace(/\\/g, '/');
     const gitopsPosix = gitops.replace(/\\/g, '/');
 
@@ -109,6 +110,10 @@ function setupSandbox(options = {}) {
     writeFileSync(join(mockBin, 'flock'), `#!/usr/bin/env bash\nexit 0\n`);
     writeFileSync(join(mockBin, 'rsync'), `#!/usr/bin/env bash
 set -euo pipefail
+if [[ "\${MOCK_RSYNC_FAIL:-0}" == "1" ]]; then
+    echo "simulated rsync failure" >&2
+    exit 1
+fi
 src="\${@: -2:1}"
 dst="\${@: -1}"
 mkdir -p "$dst"
@@ -130,8 +135,16 @@ case "$cmd" in
         ;;
     gate)
         sub="$1"
-        run_id="$2"
-        echo "gate:$sub:$run_id" >> "${logPosix}"
+        run_id="\${2:-}"
+        echo "gate:$sub\${run_id:+:$run_id}" >> "${logPosix}"
+        if [[ "$sub" == "status" ]]; then
+            if [[ "\${MOCK_GATE_STATUS_FAIL:-0}" == "1" ]]; then
+                echo "release gate table missing or DB unavailable" >&2
+                exit 1
+            fi
+            echo '{"closed":false,"ownerRun":null,"analyzingCount":0}'
+            exit 0
+        fi
         if [[ "$sub" == "wait" && "\${MOCK_WAIT_FAIL:-0}" == "1" ]]; then
             echo "drain timeout" >&2
             exit 1
@@ -141,19 +154,29 @@ case "$cmd" in
         rev="$1"
         shift || true
         echo "verify:$rev:$*" >> "${logPosix}"
-        if [[ "\${MOCK_VERIFY_OLD_FAIL:-0}" == "1" && "$rev" == "${oldRevision}" ]]; then
-            exit 1
+        if [[ "\${MOCK_VERIFY_OLD_FAIL_AFTER_CLOSE:-0}" == "1" && "$rev" == "${oldRevision}" ]]; then
+            if grep -q '^gate:close:' "${logPosix}"; then
+                echo "old revision unhealthy during abort" >&2
+                exit 1
+            fi
         fi
         if [[ "\${MOCK_VERIFY_NEW_503:-0}" == "1" && "$rev" != "${oldRevision}" ]]; then
             if [[ ! -f "${gitopsPosix}/.seen-bad" ]]; then
                 touch "${gitopsPosix}/.seen-bad"
-                echo "simulated /api/cnma/EIGHTD_SRV/Reports returned HTTP 503" >&2
+                echo "simulated /api/cnma/EIGHTD_SRV/Reports(${reportId}) returned HTTP 503" >&2
+                exit 1
+            fi
+        fi
+        if [[ "\${MOCK_WRONG_ENDPOINT_503:-0}" == "1" && "$rev" != "${oldRevision}" ]]; then
+            if [[ ! -f "${gitopsPosix}/.seen-bad" ]]; then
+                touch "${gitopsPosix}/.seen-bad"
+                echo "simulated /health returned HTTP 503" >&2
                 exit 1
             fi
         fi
         if [[ "\${MOCK_CONCURRENT_COMMIT:-0}" == "1" && "$rev" != "${oldRevision}" ]]; then
             (cd "${gitopsPosix}" && echo "x" > drift.txt && git add drift.txt && git -c user.name=Other -c user.email=o@local commit -m "concurrent" >/dev/null)
-            echo "simulated /api/cnma/EIGHTD_SRV/Reports returned HTTP 503" >&2
+            echo "simulated /api/cnma/EIGHTD_SRV/Reports(${reportId}) returned HTTP 503" >&2
             exit 1
         fi
         if [[ "\${MOCK_VERIFY_RESTORED_FAIL:-0}" == "1" && "$rev" != "${oldRevision}" ]]; then
@@ -170,10 +193,13 @@ esac
 `);
     writeFileSync(join(mockBin, 'node'), `#!/usr/bin/env bash
 set -euo pipefail
-# Pass through to mock set-release behavior without needing real app node_modules.
 script="$1"
 shift || true
 if [[ "$script" == *set-release.mjs ]]; then
+    if [[ "\${MOCK_SET_RELEASE_FAIL:-0}" == "1" ]]; then
+        echo "simulated set-release metadata failure" >&2
+        exit 1
+    fi
     kpath="$1"
     echo "set-release" >> "${logPosix}"
     cat >"$(dirname "$kpath")/release.json" <<JSON
@@ -183,6 +209,10 @@ JSON
 fi
 exec node "$script" "$@"
 `);
+    if (options.failGitCommit) {
+        writeFileSync(join(gitops, '.git/hooks/pre-commit'), '#!/usr/bin/env bash\necho "simulated pre-commit failure" >&2\nexit 1\n');
+        chmodSync(join(gitops, '.git/hooks/pre-commit'), 0o755);
+    }
 
     for (const f of ['gzip', 'flock', 'rsync', 'sudo', 'node']) {
         chmodSync(join(mockBin, f), 0o755);
@@ -201,17 +231,14 @@ exec node "$script" "$@"
             EIGHTD_RELEASE_ARTIFACT_DIR: artifacts.replace(/\\/g, '/'),
             EIGHTD_SMOKE_REPORT_ID: reportId,
             EIGHTD_EXPECTED_REPORT_SHA256: reportHash,
+            RELEASE_MODE: 'upgrade',
             SIMULATE_FAULT: 'false',
             ...extraEnv,
         };
         return spawnSync(
             bashBin,
             ['-c', 'export PATH="$1:$PATH"; shift; exec bash "$@"', '_', mockBinPosix, releaseScript.replace(/\\/g, '/'), artifacts.replace(/\\/g, '/')],
-            {
-                cwd: repoRoot,
-                env,
-                encoding: 'utf8',
-            },
+            { cwd: repoRoot, env, encoding: 'utf8' },
         );
     };
 
@@ -232,6 +259,7 @@ test('happy path follows verify-old -> close -> wait -> commit -> verify-new -> 
         const res = sb.runRelease();
         assert.equal(res.status, 0, res.stderr + res.stdout);
         const events = sb.readEvents();
+        const gateStatusIdx = events.indexOf('gate:status');
         const verifyOldIdx = events.findIndex((e) => e.startsWith(`verify:${sb.oldRevision}:`));
         const closeIdx = events.indexOf('gate:close:run-test-01');
         const waitIdx = events.indexOf('gate:wait:run-test-01');
@@ -239,36 +267,119 @@ test('happy path follows verify-old -> close -> wait -> commit -> verify-new -> 
         const verifyNewIdx = events.findIndex((e) => e.startsWith('verify:') && !e.startsWith(`verify:${sb.oldRevision}:`));
         const openIdx = events.indexOf('gate:open:run-test-01');
 
-        assert.ok(verifyOldIdx >= 0, 'must verify old revision');
+        assert.ok(gateStatusIdx >= 0, 'must check gate status before upgrade');
+        assert.ok(verifyOldIdx > gateStatusIdx, 'must verify old revision strictly');
+        assert.match(events[verifyOldIdx], new RegExp(`${sb.reportId}.*${sb.reportHash}.*${sb.oldModel}`));
         assert.ok(closeIdx > verifyOldIdx, 'must close gate after verifying old');
         assert.ok(waitIdx > closeIdx, 'must wait for analyzing reports after close');
         assert.ok(setRelIdx > waitIdx, 'must write/commit candidate only after drain');
         assert.ok(verifyNewIdx > setRelIdx, 'must verify candidate after commit');
+        assert.match(events[verifyNewIdx], new RegExp(`${sb.reportId}.*${sb.reportHash}.*${sb.newModel}`));
         assert.ok(openIdx > verifyNewIdx, 'must reopen gate only after candidate verified');
-        assert.match(events[verifyNewIdx], new RegExp(sb.newModel));
     } finally {
         sb.cleanup();
     }
 });
 
-test('drain timeout cancels deployment without changing revision and reopens gate', () => {
+test('bootstrap mode initializes empty repo without gate close and verifies model + gate status', () => {
+    const sb = setupSandbox({ noInitialCommit: true });
+    try {
+        const res = sb.runRelease({
+            RELEASE_MODE: 'bootstrap',
+            EIGHTD_SMOKE_REPORT_ID: '',
+            EIGHTD_EXPECTED_REPORT_SHA256: '',
+        });
+        assert.equal(res.status, 0, res.stderr + res.stdout);
+        const events = sb.readEvents();
+        assert.ok(!events.some((e) => e.startsWith('gate:close:')), 'bootstrap must not call gate close');
+        const verifyIdx = events.findIndex((e) => e.startsWith('verify:'));
+        assert.ok(verifyIdx >= 0, 'bootstrap must verify candidate with modelVersion');
+        assert.match(events[verifyIdx], new RegExp(sb.newModel));
+        assert.ok(events.indexOf('gate:status') > verifyIdx, 'bootstrap must confirm gate initialized');
+    } finally {
+        sb.cleanup();
+    }
+});
+
+test('bootstrap rejects simulate_fault and rejects non-empty GitOps repo', () => {
+    const sbEmpty = setupSandbox({ noInitialCommit: true });
+    try {
+        const res = sbEmpty.runRelease({ RELEASE_MODE: 'bootstrap', SIMULATE_FAULT: 'true' });
+        assert.notEqual(res.status, 0);
+    } finally {
+        sbEmpty.cleanup();
+    }
+    const sbNonEmpty = setupSandbox();
+    try {
+        const res = sbNonEmpty.runRelease({ RELEASE_MODE: 'bootstrap' });
+        assert.notEqual(res.status, 0);
+    } finally {
+        sbNonEmpty.cleanup();
+    }
+});
+
+test('upgrade fails closed on empty repo, missing release.json, missing gate, or missing strict inputs', () => {
+    const sbEmpty = setupSandbox({ noInitialCommit: true });
+    try {
+        assert.notEqual(sbEmpty.runRelease().status, 0, 'upgrade must reject empty repo');
+    } finally {
+        sbEmpty.cleanup();
+    }
+    const sbNoRel = setupSandbox({ noReleaseJson: true });
+    try {
+        assert.notEqual(sbNoRel.runRelease().status, 0, 'upgrade must reject baseline without release.json');
+    } finally {
+        sbNoRel.cleanup();
+    }
     const sb = setupSandbox();
     try {
-        const res = sb.runRelease({ MOCK_WAIT_FAIL: '1' });
+        assert.notEqual(sb.runRelease({ MOCK_GATE_STATUS_FAIL: '1' }).status, 0, 'upgrade must fail closed if gate missing');
+        assert.notEqual(sb.runRelease({ EIGHTD_SMOKE_REPORT_ID: '' }).status, 0, 'upgrade must require report ID');
+        assert.notEqual(sb.runRelease({ EIGHTD_EXPECTED_REPORT_SHA256: '' }).status, 0, 'upgrade must require report hash');
+        assert.deepEqual(sb.readEvents().filter((e) => e.startsWith('gate:close:')), [], 'must never close gate on invalid pre-flight');
+    } finally {
+        sb.cleanup();
+    }
+});
+
+for (const [label, extraEnv, hookOpts] of [
+    ['drain timeout', { MOCK_WAIT_FAIL: '1' }, {}],
+    ['rsync failure', { MOCK_RSYNC_FAIL: '1' }, {}],
+    ['set-release metadata failure', { MOCK_SET_RELEASE_FAIL: '1' }, {}],
+    ['git commit failure', {}, { failGitCommit: true }],
+]) {
+    test(`pre-commit ${label} preserves HEAD, re-verifies old revision, and reopens gate`, () => {
+        const sb = setupSandbox(hookOpts);
+        try {
+            const res = sb.runRelease(extraEnv);
+            assert.notEqual(res.status, 0);
+            const events = sb.readEvents();
+            assert.ok(events.includes('gate:close:run-test-01'));
+            const verifiesOld = events.filter((e) => e.startsWith(`verify:${sb.oldRevision}:`));
+            assert.equal(verifiesOld.length, 2, 'must re-verify old revision before reopening gate');
+            assert.ok(events.includes('gate:open:run-test-01'), 'must reopen gate after safe pre-commit abort');
+            const head = spawnSync('git', ['-C', sb.gitops, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+            assert.equal(head, sb.oldRevision, 'HEAD must remain at old revision');
+        } finally {
+            sb.cleanup();
+        }
+    });
+}
+
+test('pre-commit failure keeps gate closed if old revision re-verify fails', () => {
+    const sb = setupSandbox();
+    try {
+        const res = sb.runRelease({ MOCK_WAIT_FAIL: '1', MOCK_VERIFY_OLD_FAIL_AFTER_CLOSE: '1' });
         assert.notEqual(res.status, 0);
         const events = sb.readEvents();
         assert.ok(events.includes('gate:close:run-test-01'));
-        assert.ok(events.includes('gate:wait:run-test-01'));
-        assert.ok(!events.includes('set-release'), 'must not commit when drain times out');
-        assert.ok(events.includes('gate:open:run-test-01'), 'must reopen gate on pre-commit abort');
-        const head = spawnSync('git', ['-C', sb.gitops, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
-        assert.equal(head, sb.oldRevision, 'HEAD must remain at old revision');
+        assert.ok(!events.includes('gate:open:run-test-01'), 'must keep gate closed if old revision unhealthy');
     } finally {
         sb.cleanup();
     }
 });
 
-test('controlled HTTP 503 fault reverts, verifies restored revision with old model, then opens gate', () => {
+test('controlled Reports API HTTP 503 fault reverts, verifies restored revision with old model, then opens gate', () => {
     const sb = setupSandbox();
     try {
         const res = sb.runRelease({ SIMULATE_FAULT: 'true', MOCK_VERIFY_NEW_503: '1' });
@@ -285,6 +396,16 @@ test('controlled HTTP 503 fault reverts, verifies restored revision with old mod
     }
 });
 
+test('HTTP 503 from non-Reports endpoint fails simulate_fault even after rollback', () => {
+    const sb = setupSandbox();
+    try {
+        const res = sb.runRelease({ SIMULATE_FAULT: 'true', MOCK_WRONG_ENDPOINT_503: '1' });
+        assert.notEqual(res.status, 0, '503 from /health must not pass Reports API fault exercise');
+    } finally {
+        sb.cleanup();
+    }
+});
+
 test('concurrent commit blocks automatic revert and leaves gate closed for operator', () => {
     const sb = setupSandbox();
     try {
@@ -294,16 +415,6 @@ test('concurrent commit blocks automatic revert and leaves gate closed for opera
         assert.ok(events.includes('gate:close:run-test-01'), 'must have reached gate close before detecting drift');
         assert.ok(events.some((e) => e.startsWith('verify:')), 'must have attempted verification');
         assert.ok(!events.includes('gate:open:run-test-01'), 'must keep gate closed when HEAD drifted');
-    } finally {
-        sb.cleanup();
-    }
-});
-
-test('no good baseline revision refuses simulate_fault', () => {
-    const sb = setupSandbox({ noInitialCommit: true });
-    try {
-        const res = sb.runRelease({ SIMULATE_FAULT: 'true' });
-        assert.notEqual(res.status, 0);
     } finally {
         sb.cleanup();
     }

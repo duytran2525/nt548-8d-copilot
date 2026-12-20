@@ -6,10 +6,23 @@ on:
     paths: [.github/workflows/nt548-academy.yml]
   workflow_dispatch:
     inputs:
+      release_mode:
+        description: Use bootstrap only once on an empty cluster, upgrade for all subsequent releases
+        type: choice
+        options: [upgrade, bootstrap]
+        default: upgrade
       simulate_fault:
         description: Verify automatic rollback using the isolated demo failure
         type: boolean
         default: false
+      smoke_report_id:
+        description: Existing Analyzed report UUID created on Academy (required for upgrade)
+        type: string
+        default: ''
+      smoke_report_sha256:
+        description: Canonical SHA-256 of the report disciplines (required for upgrade)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -113,6 +126,9 @@ jobs:
       - name: Reconcile and verify the Academy deployment
         env:
           EIGHTD_RELEASE_ARTIFACT_DIR: ${{ runner.temp }}/nt548-verified-images
+          RELEASE_MODE: ${{ inputs.release_mode }}
           SIMULATE_FAULT: ${{ inputs.simulate_fault }}
+          EIGHTD_SMOKE_REPORT_ID: ${{ inputs.smoke_report_id }}
+          EIGHTD_EXPECTED_REPORT_SHA256: ${{ inputs.smoke_report_sha256 }}
           GITOPS_MANIFESTS: ${{ vars.NT548_GITOPS_REPOSITORY != '' && '.nt548-gitops/ops/k8s' || '' }}
         run: bash ops/scripts/release-academy.sh "$EIGHTD_RELEASE_ARTIFACT_DIR"

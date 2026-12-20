@@ -7,6 +7,12 @@ case "${1:-}:$#" in
         [[ $2 =~ ^[a-f0-9]{40}$ ]] || exit 2
         exec /usr/bin/python3 /usr/local/lib/eightd/cloud-smoke.py "$2" --timeout 360
         ;;
+    verify:3)
+        [[ $2 =~ ^[a-f0-9]{40}$ ]] || exit 2
+        [[ $3 =~ ^[a-f0-9]{16}$ ]] || exit 2
+        exec /usr/bin/python3 /usr/local/lib/eightd/cloud-smoke.py "$2" \
+            --expected-model-version "$3" --timeout 360
+        ;;
     verify:5)
         [[ $2 =~ ^[a-f0-9]{40}$ ]] || exit 2
         [[ $3 =~ ^[0-9a-fA-F-]{36}$ ]] || exit 2
@@ -24,5 +30,5 @@ case "${1:-}:$#" in
         [[ $3 =~ ^[a-zA-Z0-9._-]{1,64}$ ]] || exit 2
         exec /usr/local/lib/eightd/academy-gate.sh "$2" "$3"
         ;;
-    *) echo "Expected import, verify <rev> [id hash model], or gate <status|close|wait|open> [run-id]" >&2; exit 2 ;;
+    *) echo "Expected import, verify <rev> [model | id hash model], or gate <status|close|wait|open> [run-id]" >&2; exit 2 ;;
 esac
