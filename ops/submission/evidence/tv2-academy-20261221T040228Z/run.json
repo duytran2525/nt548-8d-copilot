@@ -1,0 +1,86 @@
+{
+  "runId": "tv2-academy-20261221T040228Z",
+  "env": "AWS Academy us-east-1 / Ubuntu EC2 / K3s",
+  "scope": "Gate 1 only. Provisioned the Academy node and staged the unregistered runner. Gate 2 remains blocked on the app repository owner. No app, database or model was deployed, so all runtime fields are null. No Academy acceptance workflow was dispatched.",
+  "result": "passed",
+  "startedAt": "2026-12-21T04:02:28.604676Z",
+  "endedAt": "2026-12-21T04:13:33.431929Z",
+  "infrastructureSourceSha": "90595332158865719880ea0567fbf5ce635ccf57",
+  "appSha": null,
+  "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+  "gitopsSha": null,
+  "reportId": null,
+  "reportSha256": null,
+  "imageDigests": null,
+  "dockerImageIds": null,
+  "modelVersion": null,
+  "modelSha256": null,
+  "checks": {
+    "plan": "Approved 8/0/0, operator SSH /32 verified before apply, no other EC2 or SSM nodes in region",
+    "compute": "One running t3.large with standard CPU credits, IMDSv2 required, LabInstanceProfile and encrypted 30 GiB gp3",
+    "bootstrap": "Ansible k3s.yml with academy_gitops=true via SSM. All three installed helpers matched the infrastructure source.",
+    "k3s": "v1.33.5+k3s1 Ready, 23 GiB free at preflight, no application pods",
+    "argo": "7/7 pods Ready. Initial missing default project cleared. Final sync Unknown, health Healthy, ComparisonError for empty Git repository. No application acceptance claimed.",
+    "gitops": "Node-local gitops-demo, path ops/k8s, no HEAD. Reachable from the Argo CD repo server. manifestSourceSha identifies the external gitops-demo source reviewed for a future bootstrap. Its 13 manifests match the infrastructure source.",
+    "runner": "Official Linux x64 package hash verified. Installation directory belongs to eightd-ci. Registration and service startup were not attempted.",
+    "backup": "Read-only HEAD checks on existing S3 backup and metadata. AES256, sizes 628934 and 912 bytes. No new restore test."
+  },
+  "terraform": {
+    "version": "1.12.2",
+    "provider": "6.74.0",
+    "added": 8,
+    "changed": 0,
+    "destroyed": 0
+  },
+  "instance": {
+    "launchedAt": "2026-12-21T04:03:17Z",
+    "matchingCount": 1,
+    "type": "t3.large",
+    "disk": [
+      "gp3",
+      30,
+      true
+    ],
+    "systemStatus": "ok",
+    "instanceStatus": "ok",
+    "ssm": "Online"
+  },
+  "runner": {
+    "name": "eightd-academy",
+    "label": "nt548-academy",
+    "version": "2.339.1",
+    "registeredOnNode": false,
+    "serviceInstalled": false,
+    "repositoryInventory": "unverified HTTP 404",
+    "sshOverSsm": "verified",
+    "packageSha256": "54f810059f43463d2caf9d57fec2fc04fab8f57fd207c6d77be57ff7f07ba11f"
+  },
+  "runs": {
+    "A": "not_run",
+    "B": "not_run",
+    "C": "not_run",
+    "D": "not_run",
+    "E": "not_run"
+  },
+  "urls": [
+    "https://github.com/duytran2525/nt548-8d-copilot/pull/2",
+    "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50646142449",
+    "https://github.com/DungNguyen2203/nt548-8d-copilot-gitops/actions/runs/50723373559"
+  ],
+  "commands": [
+    "terraform apply -state=../.local/academy/academy.tfstate ../.local/academy/academy-9059533-20261221.tfplan",
+    "ansible-playbook -i localhost, -c local -e academy_gitops=true ops/ansible/k3s.yml",
+    "/usr/local/bin/k3s kubectl wait --for=condition=Ready node --all --timeout=60s",
+    "/usr/local/bin/k3s kubectl -n argocd get pods -o name",
+    "/usr/local/bin/k3s kubectl -n eightd-demo get pods -o name"
+  ],
+  "manifestSourceRepository": "DungNguyen2203/nt548-8d-copilot-gitops",
+  "registryDigests": null,
+  "acceptanceActionsUrls": [],
+  "measurements": {
+    "disruptionSeconds": null,
+    "revertSeconds": null,
+    "alertFiringSeconds": null,
+    "alertResolvedSeconds": null
+  }
+}
