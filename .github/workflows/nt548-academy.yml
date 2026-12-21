@@ -100,9 +100,23 @@ jobs:
 
   deploy:
     needs: publish
-    runs-on: [self-hosted, linux, x64, nt548-academy]
+    runs-on: [self-hosted, linux, x64, nt548-8d-tv2]
     timeout-minutes: 35
     steps:
+      - name: Verify TV2 Academy host before checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::TV2 Academy preflight failed ($1)" >&2; exit 1; }
+          [[ "$RUNNER_NAME" == eightd-academy-tv2 && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 ]] || fail runner
+          [[ "$(id -un)" == eightd-ci ]] || fail account
+          pin=/etc/eightd-academy-tv2.sha256
+          [[ -f "$pin" && ! -L "$pin" && "$(stat -c '%u:%a' "$pin")" == 0:644 ]] || fail pin
+          sha256sum /sys/class/dmi/id/board_asset_tag | cmp -s - "$pin" || fail instance
+          systemctl is-active --quiet k3s || fail k3s
+          systemctl is-active --quiet eightd-gitops || fail git
+          [[ "$(git -C /srv/eightd/gitops symbolic-ref --short HEAD)" == gitops-demo ]] || fail branch
+          [[ -x /usr/local/lib/eightd/academy-node ]] || fail helper
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
