@@ -1,0 +1,40 @@
+{
+  "runId": "tv1-baseline-865ea90",
+  "env": "windows-local",
+  "appSha": "865ea90b3f1b76dbd47eab52b97e9041dadedef0",
+  "manifestSourceSha": null,
+  "gitopsSha": null,
+  "imageDigests": null,
+  "modelVersion": "9e3aa929eb73e8a4",
+  "reportId": null,
+  "startedAt": "2026-12-19T15:49:18.403Z",
+  "endedAt": "2026-12-19T15:49:53.826Z",
+  "result": "passed",
+  "scope": "TypeScript, Jest and offline ML only. No container, deployment, network or report was used.",
+  "tools": {
+    "node": "22.20.0",
+    "python": "3.13.7",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2"
+  },
+  "checks": {
+    "typecheck": 0,
+    "jest": {
+      "exit": 0,
+      "passed": 1446,
+      "skipped": 22,
+      "failed": 0,
+      "suitesPassed": 52,
+      "suitesSkipped": 1
+    },
+    "accepted": {
+      "exit": 0,
+      "file": "accepted.json"
+    },
+    "rejected": {
+      "exit": 2,
+      "file": "rejected.json",
+      "modelWritten": false
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "before": {
+    "reports2xx": 13,
+    "suggest2xx": 3,
+    "analyzed": 0,
+    "failed": 0,
+    "leaksUuid1": false,
+    "leaksUuid2": false
+  },
+  "after": {
+    "reports2xx": 36,
+    "suggest2xx": 8,
+    "analyzed": 1,
+    "failed": 0,
+    "leaksUuid1": false,
+    "leaksUuid2": false
+  },
+  "elapsedSec": 1.36,
+  "delta": {
+    "reports2xx": 23,
+    "suggest2xx": 5,
+    "analyzed": 1,
+    "failed": 0
+  },
+  "createdReportId": "c5947e70-7bf5-4491-a12a-37c747ea7278",
+  "frontendMetricsExposed": false,
+  "note": "20 GET requests split across 2 distinct report UUIDs (no UUID in metric labels). Blackbox exporter also probes Reports?$top=1&$select=ID every 5s; reports2xx delta includes ~floor(elapsedSec/5) probe calls."
+}

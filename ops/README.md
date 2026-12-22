@@ -4,7 +4,7 @@
 
 Ứng dụng React/Vite, SAP CAP và dữ liệu mẫu có sẵn từ dự án 8D Copilot. Nhánh `nt548/8d-devops` bổ sung môi trường container, cấu hình hạ tầng, pipeline, giám sát, khôi phục phiên bản và mô hình gợi ý nhóm lỗi. Môi trường nghiệm thu dùng dữ liệu demo và chạy riêng trên máy phát triển.
 
-[Xem minh chứng nghiệm thu trên máy local và AWS Academy](VERIFICATION.md).
+[Biên bản kiểm thử](VERIFICATION.md) · [Mẫu lưu kết quả](submission/evidence/README.md) · [Chạy k6 và đo gián đoạn](perf/README.md) · [Kế hoạch tích hợp](../docs/LO_TRINH_7_NGAY_NT548.md)
 
 ## Kiến trúc
 
@@ -42,21 +42,50 @@ Cần Node.js 22, Git, Docker Engine Linux và Docker Compose. Tại thư mục 
 node ops/scripts/setup-demo.mjs
 docker compose --env-file .env.nt548.local -f compose.nt548.yml build backend frontend model
 docker compose --env-file .env.nt548.local -f compose.nt548.yml up --no-build -d --wait --wait-timeout 240
-node ops/scripts/smoke.mjs
 ```
 
 Mở [8D Copilot local](http://127.0.0.1:8088). Trong chi tiết một báo cáo có mô tả, bấm **Suggest defect group** để kiểm tra kết quả và phiên bản mô hình. Cổng được bind vào loopback. Tài khoản demo có mật khẩu sinh ngẫu nhiên trong file môi trường local. Frontend proxy cấp quyền demo phía máy chủ.
 
+### Đối chiếu chính xác sau khi khởi động lại
+
+Trong PowerShell 7 trên Windows, lấy phiên bản kỳ vọng từ image vừa dựng. Khi nghiệm thu một lần triển khai, thay giá trị này bằng `modelVersion` trong `release.json` của revision tương ứng. Không lấy phiên bản kỳ vọng từ API đang được kiểm tra.
+
 ```powershell
-$env:EIGHTD_SMOKE_REPORT_ID = node ops/scripts/create-demo-report.mjs
-$before = node ops/scripts/smoke.mjs | ConvertFrom-Json
-docker compose --env-file .env.nt548.local -f compose.nt548.yml restart backend
-$env:EIGHTD_SMOKE_REPORT_ID = $before.reportId
-node ops/scripts/smoke.mjs
-Remove-Item Env:EIGHTD_SMOKE_REPORT_ID
+$compose = @('compose', '--env-file', '.env.nt548.local', '-f', 'compose.nt548.yml')
+$env:EIGHTD_SMOKE_URL = 'http://127.0.0.1:8088'
+$env:EIGHTD_SMOKE_STRICT = 'true'
+try {
+    Remove-Item Env:EIGHTD_EXPECTED_REPORT_SHA256 -ErrorAction SilentlyContinue
+    $metrics = docker run --rm --network none --entrypoint cat eightd-model:demo /app/artifacts/metrics.json | ConvertFrom-Json
+    if ($LASTEXITCODE -or !$metrics.passed) { throw 'Model metrics unavailable' }
+    $env:EIGHTD_EXPECTED_MODEL_VERSION = $metrics.model_version
+    $env:EIGHTD_SMOKE_REPORT_ID = node ops/scripts/create-demo-report.mjs
+    if ($LASTEXITCODE) { throw 'Could not create a demo report' }
+    $before = node ops/scripts/smoke.mjs | ConvertFrom-Json
+    if ($LASTEXITCODE -or !$before.reportSha256) { throw 'Initial smoke failed' }
+    $before
+    $env:EIGHTD_EXPECTED_REPORT_SHA256 = $before.reportSha256
+    foreach ($attempt in 1..2) {
+        docker @compose restart --no-deps backend
+        if ($LASTEXITCODE) { throw 'Restart failed' }
+        curl.exe --fail --silent --show-error --max-time 6 --retry 30 --retry-delay 2 --retry-all-errors --retry-max-time 150 "$env:EIGHTD_SMOKE_URL/health/ready"
+        if ($LASTEXITCODE) { throw 'Backend did not recover' }
+        node ops/scripts/smoke.mjs
+        if ($LASTEXITCODE) { throw "Smoke failed after restart $attempt" }
+    }
+} finally {
+    Remove-Item Env:EIGHTD_SMOKE_URL, Env:EIGHTD_SMOKE_STRICT, Env:EIGHTD_SMOKE_REPORT_ID, Env:EIGHTD_EXPECTED_MODEL_VERSION, Env:EIGHTD_EXPECTED_REPORT_SHA256 -ErrorAction SilentlyContinue
+}
 ```
 
-Nếu backend đang khởi động, đợi trạng thái healthy rồi chạy lại kiểm tra. Sau khi dừng thử nghiệm, `docker compose --env-file .env.nt548.local -f compose.nt548.yml stop` giữ volume cho lần sau.
+Lệnh `smoke.mjs` chờ tối đa 120 giây cho `Analyzing`. Trạng thái `Failed`, ID khác, bước trùng hoặc thiếu nội dung sẽ dừng phép kiểm. Mã SHA-256 gồm ID, trạng thái và nội dung của tám bước xếp theo thứ tự. Nếu bỏ chế độ strict và không có ID, lệnh chỉ kiểm tra nhanh báo cáo đầu tiên. Để dừng và giữ volume, chạy `docker compose --env-file .env.nt548.local -f compose.nt548.yml stop`.
+
+### Bàn giao cho máy tích hợp
+
+- **R2.** Chỉ bật `NT548_RELEASE_GATE=true` sau khi migration đã tạo hàng `nt548_release_gate(id=1, closed, owner_run, closed_at)` trên PostgreSQL. Hàng mở ban đầu có `closed=false`. CI tạo bảng thử trên DB tạm. Bản Compose mặc định và K3s vẫn cần migration, helper quản trị và quy trình đợi việc cũ của nhóm tích hợp. Khi đóng, bốn action phân tích trả `503 ANALYSIS_DRAINING`. Nếu thiếu hàng hoặc DB lỗi, ứng dụng từ chối nhận việc. Health, đọc báo cáo và gợi ý vẫn hoạt động khi gate đóng và DB còn sẵn sàng.
+- **Thử tác vụ đang chạy.** Chỉ trên demo bật gate cùng `MOCK_LLM=true`, có thể đặt `NT548_TEST_ANALYSIS_DELAY_MS=15000` trước khi khởi động. Giới hạn là 30 giây. Gỡ biến khi đo tải. Khi bật gate, khởi động Pod mới sẽ giữ các hàng `Analyzing`. Nếu Pod cũ chết, kiểm tra log và ID trước khi xử lý tác vụ kẹt.
+- **M2.** `set-release.mjs` nhận `GITHUB_SHA` của ứng dụng và `EIGHTD_RELEASE_ARTIFACT_DIR` chứa `model-metrics.json`, `image-ids.json` cùng `nt548-registry-digests.txt` trên Academy. K3d dùng tag `local-<12 ký tự đầu của ID image>` và có thể bỏ tệp registry. Lưu `release.json` cùng kustomization. Bản ghi có `appSha`, `images`, `imageIds`, `imageDigests`, `modelVersion`, `modelSha256`. Khi rollback, đọc lại metadata của revision đã phục hồi để xác minh. Giữ nguyên ID và SHA-256 của báo cáo. Không dùng mã model từ bản lỗi.
+- **O2 và K.** Nạp các rule vào Prometheus và cấu hình Alertmanager ở môi trường tích hợp. Xem [các lệnh k6](perf/README.md) trước khi đổi phiên bản gốc. Chạy riêng từng đợt đo tải và diễn tập lỗi, chỉ dùng dữ liệu tổng hợp.
 
 ## Chạy lại các cổng DevSecOps trên máy local
 
@@ -111,6 +140,7 @@ Data CSV gồm các tình huống mô phỏng bằng tiếng Anh và tiếng Vi�
 ```powershell
 python -m pip install -r ops/ml/requirements.txt
 python ops/ml/train.py --output ops/ml/artifacts/accepted
+python ops/ml/verify_artifacts.py ops/ml/artifacts/accepted
 python ops/ml/train.py --majority-baseline --output ops/ml/artifacts/rejected
 ```
 

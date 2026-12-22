@@ -1,0 +1,20 @@
+{
+  "dataset_sha256": "f0703e7b6fff968a0c0ef8176e4b1c15ddefcd510271c30a4dc8fb0be7110f56",
+  "training_code_sha256": "a1d7b1791e189c737e3c504f65222170e9df01ab016181c1faf6a407f27b05a0",
+  "train_counts": {
+    "surface": 16,
+    "dimensional": 16,
+    "assembly": 16
+  },
+  "test_counts": {
+    "surface": 5,
+    "dimensional": 5,
+    "assembly": 5
+  },
+  "classifier": "LogisticRegression",
+  "f1_macro": 1.0,
+  "threshold": 0.7,
+  "passed": true,
+  "model_sha256": "9e3aa929eb73e8a4a97c938edfdd2ce66b7c9ac57188916c077593e38870317d",
+  "model_version": "9e3aa929eb73e8a4"
+}

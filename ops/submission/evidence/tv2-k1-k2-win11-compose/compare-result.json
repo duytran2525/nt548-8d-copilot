@@ -1,0 +1,102 @@
+{
+  "setupId": "win11-docker-compose-loopback",
+  "baseUrl": "http://127.0.0.1:8088",
+  "reportId": "112f0299-6554-433e-bdf6-832a1597822d",
+  "scriptSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "before": {
+    "appSha": "865ea90b3f1b76dbd47eab52b97e9041dadedef0",
+    "expectedModelVersion": null,
+    "runs": [
+      {
+        "endedAt": "2026-12-19T17:15:39.190Z",
+        "p95Ms": {
+          "reports": 23.2837,
+          "suggest": 29.6034
+        },
+        "requests": 1202,
+        "dropped": 0,
+        "httpErrorRate": 0.0,
+        "actualRps": 10.014497768467045,
+        "violations": []
+      },
+      {
+        "endedAt": "2026-12-19T17:18:10.850Z",
+        "p95Ms": {
+          "reports": 17.24,
+          "suggest": 22.9041
+        },
+        "requests": 1202,
+        "dropped": 0,
+        "httpErrorRate": 0.0,
+        "actualRps": 10.015468774870072,
+        "violations": []
+      },
+      {
+        "endedAt": "2026-12-19T17:20:42.016Z",
+        "p95Ms": {
+          "reports": 12.845344999999995,
+          "suggest": 19.068
+        },
+        "requests": 1201,
+        "dropped": 0,
+        "httpErrorRate": 0.0,
+        "actualRps": 10.00741280146679,
+        "violations": []
+      }
+    ],
+    "medianP95Ms": {
+      "reports": 17.24,
+      "suggest": 22.9041
+    }
+  },
+  "after": {
+    "appSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+    "expectedModelVersion": "7a2e069ac51d9c5b",
+    "runs": [
+      {
+        "endedAt": "2026-12-19T17:25:11.557Z",
+        "p95Ms": {
+          "reports": 17.541,
+          "suggest": 24.9568
+        },
+        "requests": 1202,
+        "dropped": 0,
+        "httpErrorRate": 0.0,
+        "actualRps": 10.01523024061543,
+        "violations": []
+      },
+      {
+        "endedAt": "2026-12-19T17:27:42.713Z",
+        "p95Ms": {
+          "reports": 10.051279999999998,
+          "suggest": 14.4412
+        },
+        "requests": 1201,
+        "dropped": 0,
+        "httpErrorRate": 0.0,
+        "actualRps": 10.007744127397833,
+        "violations": []
+      },
+      {
+        "endedAt": "2026-12-19T17:30:13.711Z",
+        "p95Ms": {
+          "reports": 9.782034999999997,
+          "suggest": 14.2559
+        },
+        "requests": 1201,
+        "dropped": 0,
+        "httpErrorRate": 0.0,
+        "actualRps": 10.007805279827581,
+        "violations": []
+      }
+    ],
+    "medianP95Ms": {
+      "reports": 10.051279999999998,
+      "suggest": 14.4412
+    }
+  },
+  "changePercent": {
+    "reports": -41.69791183294664,
+    "suggest": -36.94927982326308
+  }
+}

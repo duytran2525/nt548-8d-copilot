@@ -1,0 +1,16 @@
+{
+  "runId": "local-p0-01",
+  "targetDb": "eightd_restore_local_p0_01",
+  "startedAt": "2026-12-19T16:58:12Z",
+  "endedAt": "2026-12-19T16:58:25Z",
+  "durationSeconds": 12,
+  "targetSeconds": 600,
+  "snapshotCreatedAt": "2026-12-19T16:58:03Z",
+  "s3Source": "",
+  "sha256": "aa7e7187e84d5cf7433bbc3668582b36e9b2477470b64693272ba83f0033c3eb",
+  "sha256Verified": true,
+  "matched": true,
+  "expectedFingerprint": {"reports" : 46, "disciplines" : 368, "reviewEvents" : 108, "analyzedWithInvalidDisciplines" : 0, "reportsSha256" : "baa4927222b62e66a2711dd2da7b691608d279580287baff749a4e15044b58ec", "disciplinesSha256" : "f0c1f52fb2eb2cdb4e2d77010cd08972869c6ed8c54b3f6ab4c8c99370c065d0", "reviewEventsSha256" : "1ac3b5c80b350461687d041a0ea23da43329746e76609b5a1fdc323fe98c3993"},
+  "actualFingerprint": {"reports" : 46, "disciplines" : 368, "reviewEvents" : 108, "analyzedWithInvalidDisciplines" : 0, "reportsSha256" : "baa4927222b62e66a2711dd2da7b691608d279580287baff749a4e15044b58ec", "disciplinesSha256" : "f0c1f52fb2eb2cdb4e2d77010cd08972869c6ed8c54b3f6ab4c8c99370c065d0", "reviewEventsSha256" : "1ac3b5c80b350461687d041a0ea23da43329746e76609b5a1fdc323fe98c3993"},
+  "rpoNote": "Manual backup only; periodic RPO cannot be claimed without scheduled backups."
+}

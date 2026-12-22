@@ -63,6 +63,12 @@
     dest: /usr/local/lib/eightd/academy-node
     mode: "0755"
 
+- name: Install the release gate helper
+  ansible.builtin.copy:
+    src: ../scripts/academy-gate.sh
+    dest: /usr/local/lib/eightd/academy-gate.sh
+    mode: "0755"
+
 - name: Grant access only to the release command
   ansible.builtin.copy:
     dest: /etc/sudoers.d/eightd-ci

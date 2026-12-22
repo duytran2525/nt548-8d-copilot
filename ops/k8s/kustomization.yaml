@@ -5,6 +5,9 @@
   "resources": ["namespace.yaml", "workloads.yaml", "monitoring.yaml"],
   "configMapGenerator": [
     {"name": "prometheus-config", "files": ["observability/prometheus.yml"]},
+    {"name": "prometheus-rules", "files": ["observability/rules.yml"]},
+    {"name": "alertmanager-config", "files": ["observability/alertmanager.yml"]},
+    {"name": "alert-receiver-code", "files": ["receiver.py=observability/alert-receiver.py"]},
     {"name": "blackbox-config", "files": ["observability/blackbox.yml"]},
     {"name": "grafana-sources", "files": ["observability/datasources.yml"]},
     {"name": "grafana-providers", "files": ["observability/dashboards.yml"]},

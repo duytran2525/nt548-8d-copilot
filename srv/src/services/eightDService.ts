@@ -33,6 +33,8 @@ import { analyze, analyzeDownstreamReport } from '../domain/eightd/eightDAnalyze
 import { mapCase } from '../domain/eightd/caseMapper';
 import { blockingIssues, validateDataset } from '../domain/eightd/datasetValidator';
 import { getGlobalModelConfig } from '../core/ai/globalModelConfig';
+import { recordAnalysis } from '../core/metrics';
+import { assertAnalysisAllowed, releaseGateEnabled, testAnalysisDelayMs } from '../domain/eightd/releaseGate';
 import {
     confirmDisciplineField,
     createReport,
@@ -111,7 +113,8 @@ function isFlatCasePayload(raw: any): boolean {
 }
 
 /**
- * Chạy một job nền SAU khi handler đã trả về, không có transaction bao quanh.
+ * Chạy một job nền sau khi CAP đã commit giao dịch của request, kể cả khi
+ * action thuộc một changeset. Rollback không phát sự kiện succeeded.
  *
  * ── Vì sao không dùng `cds.spawn` ──
  * `cds.spawn` dựng ĐÚNG MỘT transaction cho cả job và chỉ commit khi job xong.
@@ -126,10 +129,15 @@ function isFlatCasePayload(raw: any): boolean {
  * nó được lưu. `cds.tx` an toàn ở đây vì job không giữ transaction nào khác —
  * đúng điều kiện mà cảnh báo đầu `eightDRepository.ts` đòi hỏi.
  */
-function runDetached(job: () => Promise<void>): void {
-    setImmediate(() => {
-        cds.context = undefined;
-        job().catch((e) => LOG.error('Job nền dừng ngoài dự kiến:', e));
+function runDetached(req: cds.Request, job: () => Promise<void>): void {
+    req.on('succeeded', () => {
+        const run = () => {
+            cds.context = undefined;
+            job().catch((e) => LOG.error('Job nền dừng ngoài dự kiến:', e));
+        };
+        const delay = testAnalysisDelayMs();
+        if (delay) setTimeout(run, delay);
+        else setImmediate(run);
     });
 }
 
@@ -142,8 +150,9 @@ function runDetached(job: () => Promise<void>): void {
  * Không ném lỗi ra ngoài: không còn ai đứng đó mà nhận. Lỗi được ghi vào bản ghi
  * để người dùng đọc được ở UI.
  */
-function runInBackground(reportID: string, payload: string): void {
-    runDetached(async () => {
+function runInBackground(req: cds.Request, reportID: string, payload: string): void {
+    runDetached(req, async () => {
+        const startedNs = process.hrtime.bigint();
         try {
             let savedContext = false;
             let dbQueue = Promise.resolve();
@@ -172,6 +181,7 @@ function runInBackground(reportID: string, payload: string): void {
 
             await dbQueue;
             await cds.tx(() => saveResult(reportID, outcome));
+            recordAnalysis('analyzed', Number(process.hrtime.bigint() - startedNs) / 1e9);
 
             LOG.info(
                 `Report ${reportID} xong trong ${(outcome.durationMs / 1000).toFixed(1)}s, ` +
@@ -184,10 +194,10 @@ function runInBackground(reportID: string, payload: string): void {
             try {
                 await cds.tx(() => markFailed(reportID, describe(e)));
             } catch (writeErr: any) {
-                // Ghi lỗi mà cũng hỏng thì bản ghi kẹt ở `Analyzing`. Lần khởi
-                // động sau `sweepStuckAnalyzing` sẽ dọn.
+                // Khi bật release gate, cần đối chiếu ID này với log của Pod.
                 LOG.error(`Không ghi được trạng thái Failed cho ${reportID}:`, writeErr?.message);
             }
+            recordAnalysis('failed', Number(process.hrtime.bigint() - startedNs) / 1e9);
         }
     });
 }
@@ -196,12 +206,14 @@ function runInBackground(reportID: string, payload: string): void {
  * Chạy lại các bước downstream ở nền bằng AI rồi ghi kết quả.
  */
 function runDownstreamInBackground(
+    req: cds.Request,
     reportID: string,
     payload: string,
     existingDisciplines: any[],
     fromStep: string = 'D5',
 ): void {
-    runDetached(async () => {
+    runDetached(req, async () => {
+        const startedNs = process.hrtime.bigint();
         try {
             const fromCode = (DISCIPLINE_CODES.includes(fromStep as DisciplineCode) ? fromStep : 'D5') as DisciplineCode;
             const fromIndex = STEP_CODES.indexOf(fromCode);
@@ -226,6 +238,7 @@ function runDownstreamInBackground(
 
             await dbQueue;
             await cds.tx(() => saveDownstreamResult(reportID, outcome, downstreamCodes));
+            recordAnalysis('analyzed', Number(process.hrtime.bigint() - startedNs) / 1e9);
             LOG.info(
                 `Report ${reportID} downstream (từ ${fromStep}) xong trong ${(outcome.durationMs / 1000).toFixed(1)}s, ` +
                 `${outcome.tokensUsed} token` +
@@ -238,6 +251,7 @@ function runDownstreamInBackground(
             } catch (writeErr: any) {
                 LOG.error(`Không ghi được trạng thái Failed cho ${reportID}:`, writeErr?.message);
             }
+            recordAnalysis('failed', Number(process.hrtime.bigint() - startedNs) / 1e9);
         }
     });
 }
@@ -286,12 +300,15 @@ export function registerEightDHandlers(srv: any): void {
 
 
     // ── analyzeFromJson ──────────────────────────────────────────────────────
-    srv.on('analyzeFromJson', async (req: any) => {
+    srv.on('analyzeFromJson', async (req: cds.Request) => {
         const { payload, title } = req.data ?? {};
 
         if (typeof payload !== 'string' || !payload.trim()) {
             return req.error(400, 'payload is required and must be a JSON string.');
         }
+
+        const tx = cds.tx(req);
+        await assertAnalysisAllowed(tx);
 
         // Validate và map TRƯỚC khi tạo bản ghi: payload rác thì đừng để lại một
         // hàng Failed rỗng không nói lên điều gì.
@@ -312,8 +329,8 @@ export function registerEightDHandlers(srv: any): void {
             // dải số.
             if (isFlatCasePayload(raw) && !String(raw.notificationId ?? raw.notification_id ?? '').trim()) {
                 try {
-                    raw.notificationId = await allocateNumber(cds.tx(req) as any, 'DEFECT', async (code) => {
-                        const hit = await (cds.tx(req) as any).run(
+                    raw.notificationId = await allocateNumber(tx, 'DEFECT', async (code) => {
+                        const hit = await tx.run(
                             SELECT.one.from('cnma.proresolve.Reports').columns('ID').where({ notificationId: code }),
                         );
                         return !!hit;
@@ -343,13 +360,13 @@ export function registerEightDHandlers(srv: any): void {
             return req.error(code, describe(e));
         }
 
-        const reportID = await createReport(effectivePayload, context, title);
+        const reportID = await createReport(tx, effectivePayload, context, title);
 
         // Nạp cấu hình model vào cache trong transaction ngắn của request, để
         // job nền không phải chạm DB giữa chừng.
         await getGlobalModelConfig();
 
-        runInBackground(reportID, effectivePayload);
+        runInBackground(req, reportID, effectivePayload);
 
         LOG.info(`Report ${reportID} (case ${context.notificationId}) đã xếp lịch phân tích`);
         return reportID;
@@ -369,7 +386,7 @@ export function registerEightDHandlers(srv: any): void {
     //   2. `Reports.notificationId` phải thừa hưởng `Defects.defectId` — cùng một
     //      con số, không phải hai.
     //   3. Lỗi lật sang `In Process` ngay khi 8D mở ra.
-    srv.on('startEightD', async (req: any) => {
+    srv.on('startEightD', async (req: cds.Request) => {
         const defectID = String(req.data?.defectID ?? '').trim();
         const title = req.data?.title;
         if (!defectID) return req.error(400, 'defectID is required.');
@@ -384,7 +401,8 @@ export function registerEightDHandlers(srv: any): void {
         }
         const coordinator = String(req.data?.coordinator ?? '').trim() || null;
 
-        const tx: any = cds.tx(req);
+        const tx = cds.tx(req);
+        await assertAnalysisAllowed(tx);
 
         // Nhận cả UUID kỹ thuật lẫn số lỗi: danh sách ở UI hiển thị số, còn
         // bảng OData trả về ID. Bắt người gọi phải biết dùng cái nào là mời một
@@ -440,7 +458,7 @@ export function registerEightDHandlers(srv: any): void {
             return req.error(e instanceof PipelineError ? e.code : 400, describe(e));
         }
 
-        const reportID = await createReport(payload, context, title, defect.defectId, {
+        const reportID = await createReport(tx, payload, context, title, defect.defectId, {
             slaResponseDue: dueDate,
             coordinator,
         });
@@ -453,7 +471,7 @@ export function registerEightDHandlers(srv: any): void {
         );
 
         await getGlobalModelConfig();
-        runInBackground(reportID, payload);
+        runInBackground(req, reportID, payload);
 
         LOG.info(`Report ${reportID} mở từ lỗi ${defect.defectId}, đã xếp lịch phân tích`);
         return reportID;
@@ -483,13 +501,15 @@ export function registerEightDHandlers(srv: any): void {
     });
 
     // ── reanalyze ────────────────────────────────────────────────────────────
-    srv.on('reanalyze', async (req: any) => {
+    srv.on('reanalyze', async (req: cds.Request) => {
         const reportID = req.data?.reportID;
         if (typeof reportID !== 'string' || !reportID.trim()) {
             return req.error(400, 'reportID is required.');
         }
 
-        const row = await getReportForRerun(reportID);
+        const tx = cds.tx(req);
+        await assertAnalysisAllowed(tx);
+        const row = await getReportForRerun(tx, reportID);
         if (!row) return req.error(404, `Report ${reportID} not found.`);
         if (!row.sourcePayload) {
             return req.error(422, `Report ${reportID} has no sourcePayload to re-run.`);
@@ -498,32 +518,41 @@ export function registerEightDHandlers(srv: any): void {
             return req.error(409, `Report ${reportID} is already running.`);
         }
 
-        await markAnalyzing(reportID);
+        if (!await markAnalyzing(tx, row)) {
+            return req.error(409, 'Report changed before reanalysis. Please retry.');
+        }
         await getGlobalModelConfig();
 
         // `saveResult` xoá disciplines cũ rồi mới ghi bộ mới. Không merge: trộn
         // hai lần chạy khác model cho ra báo cáo không nhất quán mà chẳng ai truy
         // được phần nào từ đâu.
-        runInBackground(reportID, row.sourcePayload);
+        runInBackground(req, reportID, row.sourcePayload);
 
         LOG.info(`Report ${reportID} (case ${row.notificationId}) đã xếp lịch chạy lại`);
         return reportID;
     });
 
     // ── reanalyzeDownstream ───────────────────────────────────────────────────
-    srv.on('reanalyzeDownstream', async (req: any) => {
+    srv.on('reanalyzeDownstream', async (req: cds.Request) => {
         const { reportID, fromStep = 'D5' } = req.data ?? {};
         if (typeof reportID !== 'string' || !reportID.trim()) {
             return req.error(400, 'reportID is required.');
         }
 
-        const row = await getReportForRerun(reportID);
+        const tx = cds.tx(req);
+        await assertAnalysisAllowed(tx);
+        const row = await getReportForRerun(tx, reportID);
         if (!row) return req.error(404, `Report ${reportID} not found.`);
         if (!row.sourcePayload) {
             return req.error(422, `Report ${reportID} has no sourcePayload to re-run.`);
         }
-        const db = await cds.connect.to('db');
-        const existingDisciplines = await db.run(
+        if (releaseGateEnabled() && row.status === 'Analyzing') {
+            return req.error(409, `Report ${reportID} is already running.`);
+        }
+        if (!await markAnalyzing(tx, row)) {
+            return req.error(409, 'Report changed before reanalysis. Please retry.');
+        }
+        const existingDisciplines = await tx.run(
             SELECT.from('cnma.proresolve.Disciplines').where({ report_ID: reportID }),
         );
 
@@ -533,13 +562,12 @@ export function registerEightDHandlers(srv: any): void {
 
         // Xoá các bước downstream cũ khỏi DB để UI lập tức chuyển sang trạng thái sinh (Generating...)
         for (const code of downstreamCodes) {
-            await db.run(DELETE.from('cnma.proresolve.Disciplines').where({ report_ID: reportID, code }));
+            await tx.run(DELETE.from('cnma.proresolve.Disciplines').where({ report_ID: reportID, code }));
         }
 
-        await markAnalyzing(reportID);
         await getGlobalModelConfig();
 
-        runDownstreamInBackground(reportID, row.sourcePayload, existingDisciplines, fromStep);
+        runDownstreamInBackground(req, reportID, row.sourcePayload, existingDisciplines, fromStep);
 
         LOG.info(`Report ${reportID} (case ${row.notificationId}) đã xếp lịch phân tích lại các bước từ ${fromStep}`);
         return reportID;

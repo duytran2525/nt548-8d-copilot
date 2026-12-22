@@ -9,11 +9,11 @@ import joblib
 from sklearn.dummy import DummyClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score
+from sklearn.metrics import confusion_matrix, f1_score
 from sklearn.pipeline import make_pipeline
 
 
-LABELS = {'surface', 'dimensional', 'assembly'}
+LABELS = ['assembly', 'dimensional', 'surface']
 
 
 def load_splits(path):
@@ -29,8 +29,10 @@ def load_splits(path):
     splits = [[(row['description'], row['label']) for row in rows if row['split'] == split]
               for split in ('train', 'test')]
     for split in splits:
-        if {label for _, label in split} != LABELS:
+        if {label for _, label in split} != set(LABELS):
             raise ValueError('Every supported label must be represented in both splits')
+    if Counter(label for _, label in splits[1]) != dict.fromkeys(LABELS, 5):
+        raise ValueError('The fixed test set must have five samples per label')
     return splits
 
 
@@ -41,8 +43,8 @@ def main():
     parser.add_argument('--threshold', type=float, default=0.7)
     parser.add_argument('--majority-baseline', action='store_true')
     args = parser.parse_args()
-    if not 0 < args.threshold <= 1:
-        parser.error('threshold must be in (0, 1]')
+    if not 0.7 <= args.threshold <= 1:
+        parser.error('threshold must be in [0.7, 1]')
 
     train, test = load_splits(args.data)
     train_text, train_labels = zip(*train)
@@ -54,7 +56,9 @@ def main():
         classifier,
     )
     model.fit(train_text, train_labels)
-    score = float(f1_score(test_labels, model.predict(test_text), average='macro'))
+    predictions = model.predict(test_text)
+    scores = f1_score(test_labels, predictions, labels=LABELS, average=None)
+    score = float(scores.mean())
     dataset_sha = hashlib.sha256(args.data.read_bytes()).hexdigest()
     model_path = args.output / 'model.joblib'
     args.output.mkdir(parents=True, exist_ok=True)
@@ -66,6 +70,9 @@ def main():
         'train_counts': dict(Counter(train_labels)),
         'test_counts': dict(Counter(test_labels)),
         'classifier': type(classifier).__name__,
+        'labels': LABELS,
+        'confusion_matrix': confusion_matrix(test_labels, predictions, labels=LABELS).tolist(),
+        'f1_per_class': dict(zip(LABELS, scores.tolist())),
         'f1_macro': score,
         'threshold': args.threshold,
         'passed': passed,

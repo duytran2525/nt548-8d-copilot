@@ -1,0 +1,53 @@
+{
+  "appSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "initialRevision": "ae671ed228ee1bfe50c9cb339fe63162635c6e5e",
+  "failedRevision": "a68466e550badef66eaa94a18bce9bbba54b7ad2",
+  "restoredRevision": "9a0bc816aded7c92a920298a1fd3a7034005b3bf",
+  "reportId": "78e6b049-418f-4953-b77f-2c7678439015",
+  "reportSha256": "5cf78faa9e45da0ed644360cf24e63e1ebb300fec3da65088a31464b7b81ea27",
+  "modelVersion": "7a2e069ac51d9c5b",
+  "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+  "rollouts": [
+    {
+      "iteration": 1,
+      "runId": "local-rollout-1-173538",
+      "revision": "fe6fbc3302fe7e03751bea67532b2c4b06eff6e5",
+      "oldPod": "backend-6c4cb9957c-ldx7m",
+      "newPod": "backend-64d749cc9-qdncm",
+      "reportId": "78e6b049-418f-4953-b77f-2c7678439015",
+      "reportSha256": "5cf78faa9e45da0ed644360cf24e63e1ebb300fec3da65088a31464b7b81ea27",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "result": "passed"
+    },
+    {
+      "iteration": 2,
+      "runId": "local-rollout-2-173601",
+      "revision": "e01b1dcf2f0ca3d6a64da7ac7fbc406f905ed475",
+      "oldPod": "backend-64d749cc9-qdncm",
+      "newPod": "backend-69b49fbbcd-9jc5b",
+      "reportId": "78e6b049-418f-4953-b77f-2c7678439015",
+      "reportSha256": "5cf78faa9e45da0ed644360cf24e63e1ebb300fec3da65088a31464b7b81ea27",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "result": "passed"
+    },
+    {
+      "iteration": 3,
+      "runId": "local-rollout-3-173625",
+      "revision": "ae671ed228ee1bfe50c9cb339fe63162635c6e5e",
+      "oldPod": "backend-69b49fbbcd-9jc5b",
+      "newPod": "backend-756f9d5c48-zjtpf",
+      "reportId": "78e6b049-418f-4953-b77f-2c7678439015",
+      "reportSha256": "5cf78faa9e45da0ed644360cf24e63e1ebb300fec3da65088a31464b7b81ea27",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "result": "passed"
+    }
+  ],
+  "revertStartedUtc": "2026-12-19T17:37:11.2077074Z",
+  "revertEndedUtc": "2026-12-19T17:37:33.0036230Z",
+  "recoverySeconds": 21.8,
+  "imageIds": {
+    "frontend": "sha256:038f63c6cb0c9ed3c6ad9ea599da87ada0f241e5f3a9c53dd9b538d03f34948b",
+    "backend": "sha256:c96be478c7f8cfb86ddac8f4d6a9b0066552700f47f454b50c3585ccfb1f9a84",
+    "model": "sha256:0e4b7c6c17dd6a530555f5ff7e90fc7cba6faee111bdb512200581a408074201"
+  }
+}

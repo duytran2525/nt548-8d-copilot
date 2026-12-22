@@ -9,6 +9,7 @@ import { registerAppActivities } from './src/core/ai/activities';
 import { registerAppEmbeddingCorpora } from './src/core/ai/embeddingCorpora';
 import { initEmbeddings } from './src/core/ai/llmClient';
 import { runAiStartupProbes } from './src/core/ai/startupProbes';
+import { classifyRoute, metricsContentType, recordRequest, renderMetrics } from './src/core/metrics';
 import { registerAiAdminHandlers, seedDefaultModelsIfEmpty } from './src/services/aiAdminService';
 import { registerIdentityHandlers } from './src/services/identityService';
 import { registerEightDHandlers, sweepOnStartup } from './src/services/eightDService';
@@ -60,11 +61,28 @@ cds.on('bootstrap', (app: express.Application) => {
     // nhưng không trả lời bất kỳ request nào nữa.
     app.use((req, res, next) => {
         const start = Date.now();
-        res.on('finish', () => {
+        const startNs = process.hrtime.bigint();
+        // Capture originalUrl before Express/CAP sub-routers strip the mount prefix from req.path.
+        const fullPath = (req.originalUrl || req.url || req.path || '').split('?', 1)[0];
+        res.once('finish', () => {
             const duration = Date.now() - start;
+            if (fullPath !== '/metrics') {
+                const seconds = Number(process.hrtime.bigint() - startNs) / 1e9;
+                recordRequest(classifyRoute(fullPath), res.statusCode, seconds);
+            }
             logger.info(`${req.method} ${req.path} ${res.statusCode} ${duration}ms`);
         });
         next();
+    });
+
+    // Internal-only Prometheus scrape endpoint (not proxied by frontend Nginx).
+    app.get('/metrics', async (_req, res) => {
+        try {
+            res.setHeader('Content-Type', metricsContentType());
+            res.send(await renderMetrics());
+        } catch (error: any) {
+            res.status(500).send(error?.message ?? 'metrics error');
+        }
     });
 
     // ===== HEALTH CHECKS =====
@@ -219,10 +237,8 @@ cds.on('listening', () => {
 });
 
 async function startupTasks(): Promise<void> {
-    // Job phân tích 8D sống trong tiến trình này. Server chết giữa chừng thì bản
-    // ghi kẹt ở 'Analyzing' và UI quay vòng mãi không dừng — dọn ngay lúc boot.
-    // Bước này KHÔNG thuộc nhóm seed và chạy cả ở local: report kẹt sinh ra từ
-    // chính tiến trình local chết giữa chừng, không phải từ deploy.
+    // Dọn cả ở local. Repository bỏ qua thao tác này khi các Pod dùng chung
+    // release gate vì Pod cũ vẫn có thể đang xử lý báo cáo.
     try {
         await sweepOnStartup();
     } catch (e: any) {

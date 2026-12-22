@@ -17,6 +17,7 @@
 
 import { OrchestrationProvider } from '@cnma/sap-aicore-integrate/llm';
 import type { LlmProvider } from '@cnma/sap-aicore-integrate/types';
+import { DISCIPLINE_CODES, DISCIPLINE_TITLES } from '../../domain/eightd/types';
 import { DeepSeekLlmProvider } from './deepseekProvider';
 import { OpenAiEmbeddingLlmProvider } from './openAiEmbeddingProvider';
 import { GeminiLlmProvider } from './geminiProvider';
@@ -133,6 +134,31 @@ export function createAiCoreProvider(): LlmProvider {
   return new OrchestrationProvider();
 }
 
+// Only answer the application's own single-step system message in explicit mock mode.
+// Keep the real analyzer, persistence and report status transitions in the loop.
+function demoStep(system: unknown) {
+  if (process.env.MOCK_LLM !== 'true' || typeof system !== 'string') return;
+  const code = DISCIPLINE_CODES.find(step =>
+    system.startsWith(`## THIS CALL\nProduce EXACTLY ONE discipline object: ${step} `));
+  if (!code) return;
+  const instruction = {
+    D1: 'Assign a quality lead and a process owner to the review.',
+    D2: 'Record the defect, batch and number of affected parts.',
+    D3: 'Hold the affected batch pending inspection.',
+    D4: 'Compare the suspected cause with a known good sample.',
+    D5: 'Pilot the proposed correction on a separate batch.',
+    D6: 'Compare the pilot inspection results with the baseline.',
+    D7: 'Update the control plan and review the inspection checklist.',
+    D8: 'Request sign-off and archive the verification evidence.',
+  };
+  return {
+    code, sequence: DISCIPLINE_CODES.indexOf(code) + 1, title: DISCIPLINE_TITLES[code],
+    summary: `NT548 demo ${code} · ${DISCIPLINE_TITLES[code]}`,
+    content: `Synthetic exercise. ${instruction[code]}`,
+    actionItems: [], sources: [], dataBacked: false, confidence: 0, data: {},
+  };
+}
+
 /**
  * Provider chat giả cho tình huống chỉ có embedding mà không có chat.
  *
@@ -147,8 +173,9 @@ export function createMockChatProvider(): LlmProvider {
   return {
     name: 'mock-chat',
     async complete(messages: any[], config?: any) {
+      const step = messages[0]?.role === 'system' ? demoStep(messages[0].content) : undefined;
       return {
-        content: JSON.stringify({ mock: true, model: config?.model, messageCount: messages.length }),
+        content: JSON.stringify(step ?? { mock: true, model: config?.model, messageCount: messages.length }),
         finishReason: 'stop',
       };
     },
