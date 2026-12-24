@@ -28,7 +28,8 @@ export interface LocalLlmOptions {
 }
 
 export class OpenAICompatibleLlmProvider implements LlmProvider {
-  public readonly name = 'local-openai-compatible';
+  public readonly name: string;
+  private readonly official: boolean;
   private baseUrl: string;
   private apiKey: string;
   private defaultModel: string;
@@ -43,8 +44,11 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
       'http://localhost:11434/v1'
     ).replace(/\/+$/, '');
 
-    this.apiKey = options.apiKey || process.env.LOCAL_LLM_KEY || process.env.OPENAI_API_KEY || 'ollama';
-    this.defaultModel = options.model || process.env.LOCAL_LLM_MODEL || 'qwen2.5:3b';
+    this.official = this.baseUrl === 'https://api.openai.com/v1';
+    this.name = this.official ? 'openai' : 'local-openai-compatible';
+    this.apiKey = options.apiKey || (this.official ? process.env.OPENAI_API_KEY : process.env.LOCAL_LLM_KEY) || 'ollama';
+    if (this.official) this.embeddingsSupported = false;
+    this.defaultModel = options.model || (this.official ? process.env.OPENAI_MODEL : process.env.LOCAL_LLM_MODEL) || 'qwen2.5:3b';
 
     // Model ag/* hoặc không có LOCAL_LLM_EMBEDDING_MODEL riêng thì không gọi endpoint /embeddings
     if (this.defaultModel.startsWith('ag/') && !process.env.LOCAL_LLM_EMBEDDING_MODEL) {
@@ -54,11 +58,12 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     this.http = axios.create({
       baseURL: this.baseUrl,
       timeout: 180_000,
+      ...(this.official ? { maxRedirects: 0 } : {}),
     });
   }
 
   private getHeaders(): Record<string, string> {
-    const key = process.env.LOCAL_LLM_KEY || process.env.OPENAI_API_KEY || this.apiKey || 'ollama';
+    const key = this.apiKey;
     return {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${key}`,
@@ -66,6 +71,7 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
   }
 
   public getModelName(requestedModel?: string): string {
+    if (this.official) return this.defaultModel;
     const configured = process.env.LOCAL_LLM_MODEL || this.defaultModel;
     if (!requestedModel) return configured;
     const lower = requestedModel.toLowerCase();
@@ -116,11 +122,11 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     const payload: Record<string, any> = {
       model,
       messages: openAiMessages,
-      temperature: config?.temperature ?? 0.2,
+      ...(this.official ? { store: false } : { temperature: config?.temperature ?? 0.2 }),
     };
 
     if (config?.max_tokens) {
-      payload.max_tokens = config.max_tokens;
+      payload[this.official ? 'max_completion_tokens' : 'max_tokens'] = config.max_tokens;
     }
 
     if (config?.responseMimeType === 'application/json' || config?.responseSchema) {
@@ -173,6 +179,11 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
         finishReason: choice?.finish_reason || 'stop',
       };
     } catch (err: any) {
+      if (this.official) {
+        // The raw upstream error may contain key fragments or customer input.
+        if (err?.response?.status === 429) throw new Error('OpenAI 429. Hãy chờ một phút hoặc kiểm tra hạn mức API.');
+        throw new Error('OpenAI request failed (' + (err?.response?.status ?? 'connection') + ')');
+      }
       const detail = err?.response?.data?.error?.message || err?.message || String(err);
       console.error(`[Local LLM Error (${model})]:`, detail);
       throw new Error(`Local LLM Error (${this.baseUrl}): ${detail}`);
@@ -193,7 +204,7 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     const payload: Record<string, any> = {
       model,
       messages: openAiMessages,
-      temperature: config?.temperature ?? 0.2,
+      ...(this.official ? { store: false } : { temperature: config?.temperature ?? 0.2 }),
       tools: tools.map((t) => ({
         type: 'function',
         function: {
@@ -205,7 +216,7 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     };
 
     if (config?.max_tokens) {
-      payload.max_tokens = config.max_tokens;
+      payload[this.official ? 'max_completion_tokens' : 'max_tokens'] = config.max_tokens;
     }
 
     try {
@@ -248,6 +259,11 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
         finishReason: choice?.finish_reason || 'stop',
       };
     } catch (err: any) {
+      if (this.official) {
+        // The raw upstream error may contain key fragments or customer input.
+        if (err?.response?.status === 429) throw new Error('OpenAI 429. Hãy chờ một phút hoặc kiểm tra hạn mức API.');
+        throw new Error('OpenAI request failed (' + (err?.response?.status ?? 'connection') + ')');
+      }
       const detail = err?.response?.data?.error?.message || err?.message || String(err);
       console.error(`[Local LLM Tools Error (${model})]:`, detail);
       throw new Error(`Local LLM Error (${this.baseUrl}): ${detail}`);

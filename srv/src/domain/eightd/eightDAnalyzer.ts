@@ -47,6 +47,7 @@ import { STEP_CODES } from './precedent/profileRepository';
 import { planStepWaves } from './stepGraph';
 import { callAndParse, isTruncated } from './jsonExtract';
 import { postProcess } from './postProcess';
+import { analyzeOpenAiDemo } from './openAiDemo';
 import {
     buildFlexibleResponseSchema,
     buildRuntimeSources,
@@ -1047,6 +1048,7 @@ export async function analyze(
     // ── Facts ──
     const context = mapCase(raw);
     for (const w of warnings) context.gaps.push(`${w.constraintId}: ${w.message}`);
+    if (process.env.EIGHTD_OPENAI_DEMO === 'true') return analyzeOpenAiDemo(context, started);
 
     // Bổ trợ dữ liệu từ CDS database (lịch sử kiểm tra lô InspectionLots cho D2 & FmeaRegister cho D7)
     await enrichFromDatabase(context);

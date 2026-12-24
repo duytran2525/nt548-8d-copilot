@@ -28,7 +28,9 @@ import {
     verifyTaskCatalogueCoverage,
 } from './src/domain/eightd/valueHelpSeeder';
 
-dotenv.config({ path: path.resolve(__dirname, '../.env') });
+if (process.env.EIGHTD_OPENAI_DEMO !== 'true') {
+    dotenv.config({ path: path.resolve(__dirname, '../.env') });
+}
 
 const logger = cds.log('Bootstrap');
 
