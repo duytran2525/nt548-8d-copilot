@@ -31,7 +31,7 @@ Mã ứng dụng [`2e5729f`](https://github.com/duytran2525/nt548-8d-copilot/com
 
 **Giới hạn của lần chạy.** Compose khởi động lại backend sau khi báo cáo đã hoàn tất. Để xác minh một tác vụ đang chạy được bảo toàn, cần đóng nhận việc, đợi việc cũ và cập nhật Pod thật. Các bước tiếp theo gồm thử timeout và rollback, đối chiếu model cũ, đo thông báo firing/resolved, [đo k6 trước và sau](perf/README.md) và thử restore từ S3 vào DB tách biệt. Tại thời điểm đó, PR chưa triển khai lên AWS. Các bước vừa nêu đã được thực hiện trong đợt 19–22/12, xem đầu trang.
 
-**Hồ sơ nhóm 4.** [Báo cáo](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide](submission/NT548-8D-Copilot-Slide.pptx) · [Video 35 giây](submission/NT548-8D-Copilot-Minh-chung.webm) · [Hướng dẫn tái hiện](submission/evidence/README.md). Video dựng lại các mốc từ JSON và log đã lọc để trình chiếu ngoại tuyến.
+**Hồ sơ nhóm 4.** [Báo cáo](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide](submission/NT548-8D-Copilot-Slide.pdf) · [Video 35 giây](submission/NT548-8D-Copilot-Minh-chung.webm) · [Hướng dẫn tái hiện](submission/evidence/README.md). Video dựng lại các mốc từ JSON và log đã lọc để trình chiếu ngoại tuyến.
 
 ![Ba lần đọc cùng một báo cáo, kèm ca cố ý dùng hash sai](submission/evidence/ci-50508472566/restart-replay.png)
 

@@ -41,7 +41,7 @@ Trong cùng lượt `46622539923`, [metrics của job model](minh-chung-nt548/46
 
 ### 3 · Chốt hồ sơ nộp và phương án demo dự phòng
 
-- [Báo cáo](../ops/submission/NT548-8D-Copilot-Bao-cao.docx) còn trống tên giảng viên, nhóm và bảng thành viên/MSSV. [Slide](../ops/submission/NT548-8D-Copilot-Slide.pptx) gồm 8 trang, bìa chưa điền nhóm. Thêm phân công và ghi rõ phần kế thừa từ hackathon.
+- [Báo cáo](../ops/submission/NT548-8D-Copilot-Bao-cao.docx) còn trống tên giảng viên, nhóm và bảng thành viên/MSSV. [Slide](https://github.com/duytran2525/nt548-8d-copilot/blob/bd1de54feb658e3fb2348ab3883dacd9a57bbead/ops/submission/NT548-8D-Copilot-Slide.pptx) gồm 8 trang, bìa chưa điền nhóm. Thêm phân công và ghi rõ phần kế thừa từ hackathon.
 - Bổ sung ảnh app, trạng thái Argo CD, lỗi 503 và đồ thị Grafana cùng thời điểm. Ghi mã commit và số lượt chạy. Cập nhật [biên bản](../ops/VERIFICATION.md) với lần chạy 01/12 bên cạnh lượt tháng 11.
 - Repo riêng tư. Chuẩn bị ảnh, log rút gọn và video ngắn dự phòng nếu AWS Academy hoặc runner ngoại tuyến. Dùng dữ liệu mẫu, che thông tin đăng nhập. [Hướng dẫn mở lại môi trường](../ops/ACADEMY.md).
 
