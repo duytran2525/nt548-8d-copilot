@@ -1,0 +1,1027 @@
+{
+  "source": "Prometheus on Academy EC2 /api/v1/query, instant query with range vector at window end. Original scrape timestamps, UTC. HTTP samples matched Grafana data source proxy.",
+  "queries": [
+    "probe_http_status_code{job=\"eightd-http\",check=\"reports-api\"}",
+    "probe_success{job=\"eightd-http\",check=\"reports-api\"}",
+    "up{job=\"eightd-http\",check=\"reports-api\"}",
+    "ALERTS{alertname=\"NT548ReportsDown\"}"
+  ],
+  "receiver": "alert-receiver-events.json",
+  "alert": "NT548ReportsDown",
+  "configuredScrapeSeconds": 5,
+  "ruleForSeconds": 10,
+  "groupWaitSeconds": 5,
+  "thresholdSeconds": {
+    "firing": 30,
+    "resolved": 60
+  },
+  "cases": {
+    "D": {
+      "start": "2026-12-22T15:30:00Z",
+      "end": "2026-12-22T15:36:00Z",
+      "rangeVectorSeconds": 361,
+      "gitops": {
+        "gitopsSha": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+        "goodGitopsSha": "0a827a76ed2ef64d18add2d6ea24797225a20511",
+        "faultGitopsSha": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      "sampleCount": 72,
+      "http503Count": 6,
+      "first503": "2026-12-22T15:33:16.952Z",
+      "firingReceived": "2026-12-22T15:33:36.564804Z",
+      "first200After503": "2026-12-22T15:33:46.952Z",
+      "resolvedReceived": "2026-12-22T15:33:56.557998Z",
+      "firingDelaySeconds": 19.612804,
+      "resolvedDelaySeconds": 9.605998,
+      "betweenFirst503AndFirst200Seconds": 30.0,
+      "withinBothTargets": true,
+      "alertEvaluationUTC": {
+        "firing": [
+          "2026-12-22T15:33:31.531Z",
+          "2026-12-22T15:33:36.531Z",
+          "2026-12-22T15:33:41.531Z",
+          "2026-12-22T15:33:46.531Z"
+        ],
+        "pending": [
+          "2026-12-22T15:33:21.531Z",
+          "2026-12-22T15:33:26.531Z"
+        ]
+      },
+      "samples": [
+        {
+          "utc": "2026-12-22T15:30:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:31.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:46.955Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:30:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:31.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:31:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:31.954Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:32:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:16.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:21.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:26.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:31.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:36.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:41.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:33:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:31.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:34:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:31.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:35:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        }
+      ]
+    },
+    "E": {
+      "start": "2026-12-22T15:36:00Z",
+      "end": "2026-12-22T15:40:00Z",
+      "rangeVectorSeconds": 241,
+      "gitops": {
+        "gitopsSha": "294d4472e27221746c1ea1d05571ed81f520faae",
+        "faultGitopsSha": "4717c74e204b338f074f6ec079bb2685bdba603e"
+      },
+      "sampleCount": 48,
+      "http503Count": 9,
+      "first503": "2026-12-22T15:37:16.952Z",
+      "firingReceived": "2026-12-22T15:37:36.537626Z",
+      "first200After503": "2026-12-22T15:38:01.952Z",
+      "resolvedReceived": "2026-12-22T15:38:06.539357Z",
+      "firingDelaySeconds": 19.585626,
+      "resolvedDelaySeconds": 4.587357,
+      "betweenFirst503AndFirst200Seconds": 45.0,
+      "withinBothTargets": true,
+      "alertEvaluationUTC": {
+        "firing": [
+          "2026-12-22T15:37:31.531Z",
+          "2026-12-22T15:37:36.531Z",
+          "2026-12-22T15:37:41.531Z",
+          "2026-12-22T15:37:46.531Z",
+          "2026-12-22T15:37:51.531Z",
+          "2026-12-22T15:37:56.531Z",
+          "2026-12-22T15:38:01.531Z"
+        ],
+        "pending": [
+          "2026-12-22T15:37:21.531Z",
+          "2026-12-22T15:37:26.531Z"
+        ]
+      },
+      "samples": [
+        {
+          "utc": "2026-12-22T15:36:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:31.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:36:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:16.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:21.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:26.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:31.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:36.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:41.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:46.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:51.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:37:56.952Z",
+          "http": 503,
+          "probe_success": 0,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:31.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:38:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:01.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:06.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:11.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:16.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:21.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:26.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:31.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:36.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:41.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:46.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:51.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        },
+        {
+          "utc": "2026-12-22T15:39:56.952Z",
+          "http": 200,
+          "probe_success": 1,
+          "up": 1
+        }
+      ]
+    }
+  },
+  "current": {
+    "start": "2026-12-24T09:20:00Z",
+    "end": "2026-12-24T09:24:00Z",
+    "source": "Grafana datasource proxy / Prometheus HTTP status range vector [241s]",
+    "samples": [
+      {
+        "utc": "2026-12-24T09:20:01.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:06.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:11.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:16.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:21.955Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:26.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:31.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:36.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:41.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:46.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:51.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:20:56.955Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:01.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:06.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:11.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:16.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:21.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:26.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:31.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:36.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:41.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:46.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:51.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:21:56.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:01.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:06.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:11.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:16.954Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:21.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:26.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:31.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:36.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:41.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:46.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:51.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:22:56.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:01.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:06.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:11.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:16.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:21.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:26.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:31.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:36.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:41.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:46.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:51.952Z",
+        "http": 200
+      },
+      {
+        "utc": "2026-12-24T09:23:56.952Z",
+        "http": 200
+      }
+    ]
+  },
+  "separateMeasurementsD": {
+    "source": "../tv2-academy-20261222T145109Z/D/verification.json and D/continuity.jsonl",
+    "workflow": {
+      "revertStartedUtc": "2026-12-22T15:33:18Z",
+      "revertEndedUtc": "2026-12-22T15:33:58Z",
+      "revertSeconds": 40
+    },
+    "client1Hz": {
+      "samples": 301,
+      "first503Utc": "2026-12-22T15:33:07.630Z",
+      "last503Utc": "2026-12-22T15:33:51.630Z",
+      "sustainedRecoveryUtc": "2026-12-22T15:33:52.630Z",
+      "http503Count": 37,
+      "nonHttpSamples": 1,
+      "faultWindowSeconds": 45.0,
+      "note": "The default comparator stops at the first three good samples following any failure. An isolated status 0 preceded the 503 exercise. The fault-specific window includes intermittent successful requests and ends at sustained recovery after the final 503."
+    }
+  }
+}

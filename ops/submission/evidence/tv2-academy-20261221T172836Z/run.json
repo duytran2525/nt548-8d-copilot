@@ -1,0 +1,39 @@
+{
+  "runId": "tv2-academy-20261221T172836Z",
+  "env": "AWS Academy EC2 TV2 / Linux x64 / SSM",
+  "scope": "Host preflight only. Ran the deploy job first step as eightd-ci with simulated runner variables on the same TV2 node in both cases. No GitHub job, runner registration, image or app deployment tested here. No command ran on TV1.",
+  "startedAt": "2026-12-21T17:28:36Z",
+  "endedAt": "2026-12-21T17:28:49Z",
+  "result": "passed",
+  "appSha": null,
+  "manifestSourceSha": null,
+  "gitopsSha": null,
+  "reportId": null,
+  "reportSha256": null,
+  "imageDigests": null,
+  "dockerImageIds": null,
+  "modelVersion": null,
+  "modelSha256": null,
+  "checks": {
+    "scriptSha256": "580d92ce0654d62fbc5a7a21c46c50c398bc75716b2cf4d8584290a05097569a",
+    "selector": [
+      "self-hosted",
+      "linux",
+      "x64",
+      "nt548-8d-tv2"
+    ],
+    "hostPin": "Verified against TV2 state and cloud-init via pinned SSH over SSM",
+    "testCases": [
+      {
+        "simulatedRunnerName": "eightd-academy-tv2",
+        "exitCode": 0
+      },
+      {
+        "simulatedRunnerName": "eightd-academy",
+        "exitCode": 1
+      }
+    ],
+    "githubIdle": "not_verified",
+    "acceptance": "not_run"
+  }
+}

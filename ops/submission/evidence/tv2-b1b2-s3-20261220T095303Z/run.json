@@ -1,0 +1,80 @@
+{
+  "runId": "tv2-b1b2-s3-20261220T095303Z",
+  "backupRunId": "b1b2-s3-20261220T095303Z",
+  "env": "Windows / Git Bash / k3d-eightd-nt548 / eightd-demo / AWS Academy us-east-1 / Docker",
+  "appSha": "7c9780a92bff60e6b22a8db47d209989744e23fb",
+  "workingTreeChanges": [
+    "ops/backup/backup.sh",
+    "ops/tests/backup.test.sh"
+  ],
+  "scriptSha256": {
+    "backup.sh": "6aade8ec06cfa15a3fa4eb13ed78de2bd38ceba117e7d9dfd3e3de35da2a0074",
+    "restore-test.sh": "f91da4388a6e15f88a0151ad039469725da5367ba1565528718cd359f2683637",
+    "fingerprint.sql": "a848aa2a5c7b559bef3d809ba69fed2f71158da1cd53c1b60a6ce31e805a76a7"
+  },
+  "manifestSourceSha": null,
+  "gitopsSha": null,
+  "imageDigests": null,
+  "modelVersion": null,
+  "reportId": null,
+  "startedAt": "2026-12-20T09:53:03Z",
+  "endedAt": "2026-12-20T09:54:19Z",
+  "result": "passed",
+  "scope": "Manual B1/B2. Local k3d PostgreSQL 16 to private S3, fresh isolated Docker restore from S3. No deployment, GitOps sync, application image, model or single-report check. Times cover backup through restore. appSha is the base HEAD. The backup fix is uncommitted.",
+  "tools": {
+    "bash": "5.3.15(1)-release",
+    "kubectl": "v1.36.1",
+    "postgresClient": "16.14",
+    "awsCli": "2.44.5",
+    "dockerServer": "29.9.2",
+    "restoreImage": "pgvector/pgvector:0.8.2-pg16"
+  },
+  "checks": {
+    "windowsTocProbe": {
+      "sourceRunId": "b1b2-s3-20261220T094605Z",
+      "oldCommandTimedOutSeconds": 10,
+      "fixedExit": 0,
+      "fixedSeconds": 0.48,
+      "invalidInputExit": 1,
+      "invalidInputSeconds": 0.8
+    },
+    "dryRunTests": {
+      "backupPassed": 10,
+      "restorePassed": 8,
+      "failed": 0
+    },
+    "blockPublicAccess": {
+      "BlockPublicAcls": true,
+      "IgnorePublicAcls": true,
+      "BlockPublicPolicy": true,
+      "RestrictPublicBuckets": true
+    },
+    "defaultEncryption": "AES256",
+    "objectEncryption": {
+      "backup.dump": "AES256",
+      "metadata.json": "AES256"
+    },
+    "s3Verified": true,
+    "backupSha256": "ef7f349e4470437cdb9bb98f261f6b8265798a15e0324845a77f1cffd7fc4724",
+    "sha256Verified": true,
+    "fingerprintMatched": true,
+    "restoreDurationSeconds": 41,
+    "restoreTargetSeconds": 600,
+    "corruptDumpRejectedBeforeDbConnect": true,
+    "corruptionTest": {
+      "bytesAppended": 1,
+      "exitCode": 1,
+      "reason": "Dump SHA-256 mismatch before touching target DB",
+      "dockerInvoked": false
+    },
+    "restoreContainerRemoved": true
+  },
+  "commands": [
+    "bash ops/tests/backup.test.sh",
+    "bash ops/tests/restore.test.sh",
+    "bash ops/backup/backup.sh",
+    "bash ops/backup/restore-test.sh"
+  ],
+  "reproduction": "See ../../../backup/README.md. Use fresh IDs and directories, BACKUP_MODE=k8s, AWS_PROFILE=nt548, AWS_REGION=us-east-1 and RESTORE_S3_URI from the new backup metadata. No kubectl wrapper.",
+  "redaction": "AWS account ID replaced in both S3 URIs. Local dumps and raw metadata excluded."
+}

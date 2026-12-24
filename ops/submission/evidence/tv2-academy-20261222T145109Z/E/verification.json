@@ -1,0 +1,411 @@
+{
+  "actions": null,
+  "startedAt": "2026-12-22T15:37:02.349Z",
+  "before": {
+    "utc": "2026-12-22T15:37:00.597Z",
+    "argo": {
+      "sync": "Synced",
+      "health": "Healthy",
+      "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+      "conditionTypes": []
+    },
+    "pods": {
+      "alert-08cb265ff9": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "alertmanager-02ddb783a6": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "backend-9b4766cc91": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "blackbox-90ea5618fc": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "frontend-ca8f91d9f8": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "grafana-b80923d20a": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "model-6c1ca4db7c": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "postgres-6c0cf468ef": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "prometheus-b179169af1": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      }
+    },
+    "diskGiB": 17,
+    "nodeReady": true,
+    "clean": true,
+    "gitopsSha": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+    "manifestSourceSha": null,
+    "modelVersion": "7a2e069ac51d9c5b",
+    "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "imageIds": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "imageDigests": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "images": {
+      "frontend": "eightd-frontend:verified-b5a38ae3b074",
+      "backend": "eightd-backend:verified-97742c6091de",
+      "model": "eightd-model:verified-b170c2679cd5"
+    },
+    "delayConfigured": false,
+    "faultConfigured": false,
+    "gate": {
+      "closed": false,
+      "ownerRun": null,
+      "closedAt": null,
+      "analyzingCount": 0
+    }
+  },
+  "initialProbe": {
+    "utc": "2026-12-22T15:36:46.952Z",
+    "value": 1
+  },
+  "probes": [
+    {
+      "utc": "2026-12-22T15:36:46.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:36:51.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:36:56.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:37:01.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:37:06.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:37:11.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:37:16.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:21.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:26.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:31.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:36.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:41.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:46.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:51.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:37:56.952Z",
+      "value": 0
+    },
+    {
+      "utc": "2026-12-22T15:38:01.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:38:06.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:38:11.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:38:16.952Z",
+      "value": 1
+    },
+    {
+      "utc": "2026-12-22T15:38:21.952Z",
+      "value": 1
+    }
+  ],
+  "changes": [
+    {
+      "utc": "2026-12-22T15:37:03.821Z",
+      "http": [
+        200,
+        200
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:17.111Z",
+      "http": [
+        200,
+        503
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:18.128Z",
+      "http": [
+        200,
+        200
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:20.158Z",
+      "http": [
+        200,
+        503
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:21.173Z",
+      "http": [
+        200,
+        200
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:22.181Z",
+      "http": [
+        200,
+        503
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:24.212Z",
+      "http": [
+        200,
+        200
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:26.232Z",
+      "http": [
+        200,
+        503
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:52.060Z",
+      "http": [
+        200,
+        200
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:53.068Z",
+      "http": [
+        200,
+        503
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:54.085Z",
+      "http": [
+        200,
+        200
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:58.153Z",
+      "http": [
+        200,
+        503
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:37:59.170Z",
+      "http": [
+        200,
+        200
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:38:00.178Z",
+      "http": [
+        200,
+        503
+      ]
+    },
+    {
+      "utc": "2026-12-22T15:38:02.200Z",
+      "http": [
+        200,
+        200
+      ]
+    }
+  ],
+  "faultRevision": "4717c74e204b338f074f6ec079bb2685bdba603e",
+  "firstFailure": "2026-12-22T15:37:16.952Z",
+  "firing": {
+    "receivedAt": "2026-12-22T15:37:36.537626Z",
+    "alertname": "NT548ReportsDown",
+    "status": "firing",
+    "startsAt": "2026-12-22T15:37:31.531Z",
+    "endsAt": "0001-01-01T00:00:00Z"
+  },
+  "during": {
+    "sync": "Synced",
+    "health": "Healthy",
+    "revision": "4717c74e204b338f074f6ec079bb2685bdba603e",
+    "conditionTypes": []
+  },
+  "restoreRevision": "294d4472e27221746c1ea1d05571ed81f520faae",
+  "firstRecovery": "2026-12-22T15:38:01.952Z",
+  "resolved": {
+    "receivedAt": "2026-12-22T15:38:06.539357Z",
+    "alertname": "NT548ReportsDown",
+    "status": "resolved",
+    "startsAt": "2026-12-22T15:37:31.531Z",
+    "endsAt": "2026-12-22T15:38:06.531Z"
+  },
+  "firingSeconds": 19.586,
+  "resolvedSeconds": 4.587,
+  "verification": {
+    "utc": "2026-12-22T15:38:09.155Z",
+    "strict": true,
+    "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+    "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+    "modelVersion": "7a2e069ac51d9c5b",
+    "revision": "294d4472e27221746c1ea1d05571ed81f520faae"
+  },
+  "after": {
+    "utc": "2026-12-22T15:38:09.155Z",
+    "argo": {
+      "sync": "Synced",
+      "health": "Healthy",
+      "revision": "294d4472e27221746c1ea1d05571ed81f520faae",
+      "conditionTypes": []
+    },
+    "pods": {
+      "alert-08cb265ff9": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "alertmanager-02ddb783a6": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "backend-3a849591bc": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "backend-0ffc9513b5": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "blackbox-90ea5618fc": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "frontend-ca8f91d9f8": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "grafana-b80923d20a": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "model-6c1ca4db7c": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "postgres-6c0cf468ef": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "prometheus-b179169af1": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      }
+    },
+    "diskGiB": 17,
+    "nodeReady": true,
+    "clean": true,
+    "gitopsSha": "294d4472e27221746c1ea1d05571ed81f520faae",
+    "manifestSourceSha": null,
+    "modelVersion": "7a2e069ac51d9c5b",
+    "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "imageIds": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "imageDigests": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "images": {
+      "frontend": "eightd-frontend:verified-b5a38ae3b074",
+      "backend": "eightd-backend:verified-97742c6091de",
+      "model": "eightd-model:verified-b170c2679cd5"
+    },
+    "delayConfigured": false,
+    "faultConfigured": false,
+    "gate": {
+      "closed": false,
+      "ownerRun": null,
+      "closedAt": null,
+      "analyzingCount": 0
+    }
+  },
+  "endedAt": "2026-12-22T15:38:10.057Z"
+}

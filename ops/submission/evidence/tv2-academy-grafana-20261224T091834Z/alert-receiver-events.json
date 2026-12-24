@@ -1,0 +1,40 @@
+{
+  "source": "AWS Academy TV2 / K3s eightd-demo / previous alert-receiver container stdout, filtered on EC2 via SSM",
+  "note": "Only matching records on 2026-12-22. Current in-memory /events restarted on 2026-12-24. Scenario assigned by UTC window. Unset firing endsAt omitted.",
+  "events": [
+    {
+      "receivedAt": "2026-12-22T15:33:36.564804Z",
+      "alertname": "NT548ReportsDown",
+      "check": "reports-api",
+      "status": "firing",
+      "startsAt": "2026-12-22T15:33:31.531Z",
+      "scenario": "D"
+    },
+    {
+      "receivedAt": "2026-12-22T15:33:56.557998Z",
+      "alertname": "NT548ReportsDown",
+      "check": "reports-api",
+      "status": "resolved",
+      "startsAt": "2026-12-22T15:33:31.531Z",
+      "endsAt": "2026-12-22T15:33:51.531Z",
+      "scenario": "D"
+    },
+    {
+      "receivedAt": "2026-12-22T15:37:36.537626Z",
+      "alertname": "NT548ReportsDown",
+      "check": "reports-api",
+      "status": "firing",
+      "startsAt": "2026-12-22T15:37:31.531Z",
+      "scenario": "E"
+    },
+    {
+      "receivedAt": "2026-12-22T15:38:06.539357Z",
+      "alertname": "NT548ReportsDown",
+      "check": "reports-api",
+      "status": "resolved",
+      "startsAt": "2026-12-22T15:37:31.531Z",
+      "endsAt": "2026-12-22T15:38:06.531Z",
+      "scenario": "E"
+    }
+  ]
+}

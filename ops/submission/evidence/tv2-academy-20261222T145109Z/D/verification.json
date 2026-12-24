@@ -1,0 +1,434 @@
+{
+  "actions": {
+    "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51095761185",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "startedAt": "2026-12-22T15:27:18Z",
+    "endedAt": "2026-12-22T15:34:02Z",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "verify / infrastructure",
+        "result": "success",
+        "startedAt": "2026-12-22T15:27:27Z",
+        "endedAt": "2026-12-22T15:28:26Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "verify / model",
+        "result": "success",
+        "startedAt": "2026-12-22T15:27:28Z",
+        "endedAt": "2026-12-22T15:27:51Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "verify / app",
+        "result": "success",
+        "startedAt": "2026-12-22T15:27:26Z",
+        "endedAt": "2026-12-22T15:31:10Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "publish",
+        "result": "success",
+        "startedAt": "2026-12-22T15:31:19Z",
+        "endedAt": "2026-12-22T15:31:58Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "deploy",
+        "result": "success",
+        "startedAt": "2026-12-22T15:32:00Z",
+        "endedAt": "2026-12-22T15:34:01Z",
+        "tv2Runner": true
+      }
+    ]
+  },
+  "operations": {
+    "before": {
+      "utc": "2026-12-22T15:31:31.489Z",
+      "argo": {
+        "sync": "Synced",
+        "health": "Healthy",
+        "revision": "0a827a76ed2ef64d18add2d6ea24797225a20511",
+        "conditionTypes": []
+      },
+      "pods": {
+        "alert-08cb265ff9": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "alertmanager-02ddb783a6": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "backend-14b635a6ca": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "blackbox-90ea5618fc": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "frontend-ee1fd86a37": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "grafana-b80923d20a": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "model-584972ea25": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "postgres-6c0cf468ef": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "prometheus-b179169af1": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        }
+      },
+      "diskGiB": 17,
+      "nodeReady": true,
+      "clean": true,
+      "gitopsSha": "0a827a76ed2ef64d18add2d6ea24797225a20511",
+      "manifestSourceSha": null,
+      "modelVersion": "7a2e069ac51d9c5b",
+      "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+      "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+      "imageIds": {
+        "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+        "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+        "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+      },
+      "imageDigests": {
+        "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+        "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+        "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+      },
+      "images": {
+        "frontend": "eightd-frontend:verified-b5a38ae3b074",
+        "backend": "eightd-backend:verified-97742c6091de",
+        "model": "eightd-model:verified-b170c2679cd5"
+      },
+      "delayConfigured": false,
+      "faultConfigured": false,
+      "gate": {
+        "closed": false,
+        "ownerRun": null,
+        "closedAt": null,
+        "analyzingCount": 0
+      }
+    },
+    "startedAt": "2026-12-22T15:31:32.921Z",
+    "changes": [
+      {
+        "utc": "2026-12-22T15:31:33.288Z",
+        "http": [
+          200,
+          200
+        ],
+        "revision": "0a827a76ed2ef64d18add2d6ea24797225a20511"
+      },
+      {
+        "utc": "2026-12-22T15:33:06.341Z",
+        "http": [
+          200,
+          503
+        ],
+        "revision": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      {
+        "utc": "2026-12-22T15:33:07.284Z",
+        "http": [
+          200,
+          200
+        ],
+        "revision": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      {
+        "utc": "2026-12-22T15:33:09.169Z",
+        "http": [
+          200,
+          503
+        ],
+        "revision": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      {
+        "utc": "2026-12-22T15:33:11.011Z",
+        "http": [
+          200,
+          200
+        ],
+        "revision": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      {
+        "utc": "2026-12-22T15:33:11.945Z",
+        "http": [
+          200,
+          503
+        ],
+        "revision": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      {
+        "utc": "2026-12-22T15:33:12.907Z",
+        "http": [
+          200,
+          200
+        ],
+        "revision": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      {
+        "utc": "2026-12-22T15:33:13.879Z",
+        "http": [
+          200,
+          503
+        ],
+        "revision": "34184f8c9827c0606a54b5c8914371e6ea791852"
+      },
+      {
+        "utc": "2026-12-22T15:33:45.930Z",
+        "http": [
+          200,
+          200
+        ],
+        "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183"
+      },
+      {
+        "utc": "2026-12-22T15:33:49.643Z",
+        "http": [
+          200,
+          503
+        ],
+        "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183"
+      },
+      {
+        "utc": "2026-12-22T15:33:50.562Z",
+        "http": [
+          200,
+          200
+        ],
+        "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183"
+      },
+      {
+        "utc": "2026-12-22T15:33:51.559Z",
+        "http": [
+          200,
+          503
+        ],
+        "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183"
+      },
+      {
+        "utc": "2026-12-22T15:33:53.678Z",
+        "http": [
+          200,
+          200
+        ],
+        "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183"
+      }
+    ],
+    "timeline": [
+      {
+        "utc": "2026-12-22T15:31:33.266Z",
+        "gate": {
+          "closed": false,
+          "ownerRun": null,
+          "closedAt": null,
+          "analyzingCount": 0
+        },
+        "revision": "0a827a76ed2ef64d18add2d6ea24797225a20511"
+      },
+      {
+        "utc": "2026-12-22T15:32:43.960Z",
+        "gate": {
+          "closed": true,
+          "ownerRun": "51095761185",
+          "closedAt": "2026-12-22T15:32:43.011971+00:00",
+          "analyzingCount": 0
+        },
+        "revision": "0a827a76ed2ef64d18add2d6ea24797225a20511"
+      },
+      {
+        "utc": "2026-12-22T15:33:59.794Z",
+        "gate": {
+          "closed": false,
+          "ownerRun": null,
+          "closedAt": null,
+          "analyzingCount": 0
+        },
+        "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183"
+      }
+    ],
+    "after": {
+      "utc": "2026-12-22T15:33:59.844Z",
+      "argo": {
+        "sync": "Synced",
+        "health": "Healthy",
+        "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+        "conditionTypes": []
+      },
+      "pods": {
+        "alert-08cb265ff9": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "alertmanager-02ddb783a6": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "backend-975c3db499": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "backend-9b4766cc91": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "blackbox-90ea5618fc": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "frontend-ca8f91d9f8": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "grafana-b80923d20a": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "model-6c1ca4db7c": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "postgres-6c0cf468ef": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "prometheus-b179169af1": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        }
+      },
+      "diskGiB": 16,
+      "nodeReady": true,
+      "clean": true,
+      "gitopsSha": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+      "manifestSourceSha": null,
+      "modelVersion": "7a2e069ac51d9c5b",
+      "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+      "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+      "imageIds": {
+        "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+        "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+        "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+      },
+      "imageDigests": {
+        "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+        "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+        "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+      },
+      "images": {
+        "frontend": "eightd-frontend:verified-b5a38ae3b074",
+        "backend": "eightd-backend:verified-97742c6091de",
+        "model": "eightd-model:verified-b170c2679cd5"
+      },
+      "delayConfigured": false,
+      "faultConfigured": false,
+      "gate": {
+        "closed": false,
+        "ownerRun": null,
+        "closedAt": null,
+        "analyzingCount": 0
+      }
+    },
+    "endedAt": "2026-12-22T15:34:01.589Z",
+    "faultRevision": "34184f8c9827c0606a54b5c8914371e6ea791852",
+    "parentIsGood": true,
+    "restoredTreeMatches": true,
+    "faultContainsPatch": true,
+    "revertNamesCandidate": true,
+    "reportAfter": {
+      "utc": "2026-12-22T15:34:01.881Z",
+      "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+      "status": "Analyzed",
+      "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+      "codes": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8"
+      ]
+    },
+    "rechecked": {
+      "utc": "2026-12-22T15:34:03.988Z",
+      "strict": true,
+      "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+      "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "revision": "28b6be3d1e19da98849edd39b00a6d6e6281e183"
+    }
+  },
+  "rollback": {
+    "restoredSha": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+    "revertSeconds": 40,
+    "revertStartedUtc": "2026-12-22T15:33:18Z",
+    "revertEndedUtc": "2026-12-22T15:33:58Z",
+    "confirmed503": true,
+    "strictChecks": 2,
+    "strictBeforeRecovery": true,
+    "strictCheckTimes": [
+      "2026-12-22T15:32:16.0393891Z",
+      "2026-12-22T15:33:58.4727759Z"
+    ]
+  },
+  "continuity": {
+    "setupId": "tv2-ssm-academy",
+    "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "scriptSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "resolutionSeconds": 1,
+    "samples": 301,
+    "failedSamples": 38,
+    "timeouts": 0,
+    "longestFailureStreak": 31,
+    "firstFailureAt": "2026-12-22T15:32:51.630Z",
+    "stableAt": "2026-12-22T15:32:52.630Z",
+    "stableAtEnd": true,
+    "disruptionSeconds": 1.0,
+    "revertSeconds": 40.0
+  },
+  "faultWindow": {
+    "first503Utc": "2026-12-22T15:33:07.630Z",
+    "last503Utc": "2026-12-22T15:33:51.630Z",
+    "sustainedRecoveryUtc": "2026-12-22T15:33:52.630Z",
+    "http503Count": 37,
+    "nonHttpSamples": 1,
+    "faultWindowSeconds": 45.0,
+    "note": "The default comparator stops at the first three good samples following any failure. An isolated status 0 preceded the 503 exercise. The fault-specific window includes intermittent successful requests and ends at sustained recovery after the final 503."
+  }
+}

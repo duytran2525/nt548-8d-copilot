@@ -1,0 +1,24 @@
+{
+  "mode": "continuity",
+  "baseUrl": "http://localhost:18128",
+  "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+  "expectedModelVersion": null,
+  "setupId": "tv2-ssm-academy",
+  "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+  "scriptSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+  "endedAt": "2026-12-22T15:36:39.921Z",
+  "seconds": 300,
+  "elapsedMs": 300291.9791,
+  "requests": 301,
+  "dropped": 0,
+  "httpFailed": {
+    "rate": 0.12624584717607973,
+    "passes": 38,
+    "fails": 263
+  },
+  "invalidPayload": {
+    "passes": 0,
+    "fails": 301,
+    "rate": 0
+  }
+}

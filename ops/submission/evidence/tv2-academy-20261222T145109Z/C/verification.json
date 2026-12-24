@@ -1,0 +1,287 @@
+{
+  "actions": null,
+  "startedAt": "2026-12-22T15:25:30.439Z",
+  "original": {
+    "utc": "2026-12-22T15:25:28.666Z",
+    "argo": {
+      "sync": "Synced",
+      "health": "Healthy",
+      "revision": "fc80a514974d474cfe75101143c28e8b1dee7c29",
+      "conditionTypes": []
+    },
+    "pods": {
+      "alert-08cb265ff9": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "alertmanager-02ddb783a6": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "backend-bd26c22fc9": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "blackbox-90ea5618fc": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "frontend-ee1fd86a37": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "grafana-b80923d20a": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "model-584972ea25": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "postgres-6c0cf468ef": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "prometheus-b179169af1": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      }
+    },
+    "diskGiB": 17,
+    "nodeReady": true,
+    "clean": true,
+    "gitopsSha": "fc80a514974d474cfe75101143c28e8b1dee7c29",
+    "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+    "modelVersion": "7a2e069ac51d9c5b",
+    "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "imageIds": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "imageDigests": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "images": {
+      "frontend": "eightd-frontend:verified-b5a38ae3b074",
+      "backend": "eightd-backend:verified-97742c6091de",
+      "model": "eightd-model:verified-b170c2679cd5"
+    },
+    "delayConfigured": false,
+    "faultConfigured": false,
+    "gate": {
+      "closed": false,
+      "ownerRun": null,
+      "closedAt": null,
+      "analyzingCount": 0
+    }
+  },
+  "testRevision": "cfb0d84eba7432a76a5df603f09a514dd9e023b4",
+  "smokeBefore": {
+    "utc": "2026-12-22T15:25:58.693Z",
+    "strict": true,
+    "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+    "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+    "modelVersion": "7a2e069ac51d9c5b",
+    "revision": "cfb0d84eba7432a76a5df603f09a514dd9e023b4"
+  },
+  "inFlight": {
+    "reportId": "1cef2b20-2dc0-4f1d-aec3-eea4253163f8",
+    "status": "Analyzing",
+    "utc": "2026-12-22T15:26:00.030Z"
+  },
+  "beforeClose": {
+    "closed": false,
+    "ownerRun": null,
+    "closedAt": null,
+    "analyzingCount": 1
+  },
+  "close": {
+    "ownerRun": "nt548-tv2-C-1797953158",
+    "status": "closed"
+  },
+  "beforeWait": {
+    "closed": true,
+    "ownerRun": "nt548-tv2-C-1797953158",
+    "closedAt": "2026-12-22T15:26:00.656685+00:00",
+    "analyzingCount": 1
+  },
+  "wait": {
+    "timeoutSeconds": 4,
+    "elapsedSeconds": 4.914,
+    "exitCode": 1,
+    "timedOut": true,
+    "endedAt": "2026-12-22T15:26:05.876Z"
+  },
+  "afterWait": {
+    "closed": true,
+    "ownerRun": "nt548-tv2-C-1797953158",
+    "closedAt": "2026-12-22T15:26:00.656685+00:00",
+    "analyzingCount": 1
+  },
+  "revisionAfterWait": "cfb0d84eba7432a76a5df603f09a514dd9e023b4",
+  "statusAfterWait": {
+    "reportId": "1cef2b20-2dc0-4f1d-aec3-eea4253163f8",
+    "status": "Analyzing",
+    "utc": "2026-12-22T15:26:06.186Z"
+  },
+  "smokeAfter": {
+    "utc": "2026-12-22T15:26:07.779Z",
+    "strict": true,
+    "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+    "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+    "modelVersion": "7a2e069ac51d9c5b",
+    "revision": "cfb0d84eba7432a76a5df603f09a514dd9e023b4"
+  },
+  "reopen": {
+    "status": "open",
+    "releasedBy": "nt548-tv2-C-1797953158"
+  },
+  "afterOpen": {
+    "closed": false,
+    "ownerRun": null,
+    "closedAt": null,
+    "analyzingCount": 1
+  },
+  "acceptedAfterReopen": {
+    "utc": "2026-12-22T15:26:39.160Z",
+    "reportId": "20eb7c94-4062-4698-8974-3ef79a90bf82",
+    "status": "Analyzed",
+    "reportSha256": "3ed580f8dd3cfff8658ae49ee52f1e6d8625ea5180af061018713283631e749f",
+    "codes": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8"
+    ]
+  },
+  "completed": {
+    "utc": "2026-12-22T15:26:39.168Z",
+    "reportId": "1cef2b20-2dc0-4f1d-aec3-eea4253163f8",
+    "status": "Analyzed",
+    "reportSha256": "bb787580ccf07dbabdbc82b8a69b58307a1607588643ffa9aa72a4d890cc0044",
+    "codes": [
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "D8"
+    ]
+  },
+  "beforeRestore": "cfb0d84eba7432a76a5df603f09a514dd9e023b4",
+  "restored": {
+    "utc": "2026-12-22T15:27:07.233Z",
+    "strict": true,
+    "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+    "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+    "modelVersion": "7a2e069ac51d9c5b",
+    "revision": "0a827a76ed2ef64d18add2d6ea24797225a20511"
+  },
+  "after": {
+    "utc": "2026-12-22T15:27:07.234Z",
+    "argo": {
+      "sync": "Synced",
+      "health": "Healthy",
+      "revision": "0a827a76ed2ef64d18add2d6ea24797225a20511",
+      "conditionTypes": []
+    },
+    "pods": {
+      "alert-08cb265ff9": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "alertmanager-02ddb783a6": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "backend-14b635a6ca": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "blackbox-90ea5618fc": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "frontend-ee1fd86a37": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "grafana-b80923d20a": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "model-584972ea25": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "postgres-6c0cf468ef": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "prometheus-b179169af1": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      }
+    },
+    "diskGiB": 17,
+    "nodeReady": true,
+    "clean": true,
+    "gitopsSha": "0a827a76ed2ef64d18add2d6ea24797225a20511",
+    "manifestSourceSha": null,
+    "modelVersion": "7a2e069ac51d9c5b",
+    "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "imageIds": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "imageDigests": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "images": {
+      "frontend": "eightd-frontend:verified-b5a38ae3b074",
+      "backend": "eightd-backend:verified-97742c6091de",
+      "model": "eightd-model:verified-b170c2679cd5"
+    },
+    "delayConfigured": false,
+    "faultConfigured": false,
+    "gate": {
+      "closed": false,
+      "ownerRun": null,
+      "closedAt": null,
+      "analyzingCount": 0
+    }
+  },
+  "endedAt": "2026-12-22T15:27:08.130Z"
+}

@@ -1,0 +1,27 @@
+{
+  "runId": "b1b2-s3-20261220T095303Z",
+  "createdAt": "2026-12-20T09:53:05Z",
+  "mode": "k8s",
+  "namespace": "eightd-demo",
+  "appSha": "7c9780a92bff60e6b22a8db47d209989744e23fb",
+  "dbName": "eightd_demo",
+  "dbMajor": "16",
+  "extensions": [
+    "pg_trgm",
+    "uuid-ossp",
+    "vector"
+  ],
+  "sizeBytes": 628934,
+  "sha256": "ef7f349e4470437cdb9bb98f261f6b8265798a15e0324845a77f1cffd7fc4724",
+  "s3Uri": "s3://nt548-8d-backups-<account-id>-us-east-1/nt548/8d/20261220T095305Z-b1b2-s3-20261220T095303Z/backup.dump",
+  "s3Verified": true,
+  "fingerprint": {
+    "reports": 48,
+    "disciplines": 384,
+    "reviewEvents": 108,
+    "analyzedWithInvalidDisciplines": 0,
+    "reportsSha256": "eacb2dfb2e50557b76acafc134b440d4c12d9efc0ea0c14e7a3c8c3145c38c8a",
+    "disciplinesSha256": "2b3a66fb26e197cc42edd1c559a61c4e87df65581ba074c53e3fa362fd470874",
+    "reviewEventsSha256": "1ac3b5c80b350461687d041a0ea23da43329746e76609b5a1fdc323fe98c3993"
+  }
+}

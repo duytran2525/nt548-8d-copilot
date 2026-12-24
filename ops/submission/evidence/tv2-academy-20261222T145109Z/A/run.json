@@ -1,0 +1,37 @@
+{
+  "runId": "tv2-academy-20261222T145109Z-A",
+  "env": "AWS Academy / EC2 / K3s",
+  "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+  "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+  "gitopsSha": "1e5824052e8d709429d87c9820ea5db19b897a2c",
+  "imageIds": {
+    "frontend": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+    "backend": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+    "model": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f"
+  },
+  "imageDigests": {
+    "frontend": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+    "backend": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+    "model": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f"
+  },
+  "modelVersion": "7a2e069ac51d9c5b",
+  "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+  "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+  "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+  "actionsUrl": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51087507256",
+  "startedAt": "2026-12-22T14:51:09Z",
+  "endedAt": "2026-12-22T15:02:45.176Z",
+  "result": "passed",
+  "scope": "Bootstrap the empty internal repository and verify a newly analyzed synthetic report. The bootstrap workflow ran first. The EC2 report and strict verification followed.",
+  "checks": {
+    "emptyBefore": true,
+    "strictSmoke": true,
+    "fullModelHash": true,
+    "modelApiVersion": true,
+    "threeImages": true,
+    "databaseReady": true,
+    "gateOpen": true,
+    "allPodsReady": true,
+    "workflowSucceededOnTV2": true
+  }
+}
