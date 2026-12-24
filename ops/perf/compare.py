@@ -172,11 +172,14 @@ def continuity(summary, samples, revert_start, revert_end):
         revert = (utc(revert_end) - utc(revert_start)).total_seconds()
         require(revert >= 0, "revert ends before it starts")
 
-    first = stable = None
+    first = server = stable = None
     streak = longest = good = failures = 0
     for index, row in enumerate(rows):
         if not row["contentOk"]:
             first = first or row
+            if row["status"] >= 500:
+                server = server or row
+            stable = None
             good = 0
             failures += 1
             streak += 1
@@ -186,14 +189,18 @@ def continuity(summary, samples, revert_start, revert_end):
             good += 1
             if first and not stable and good == 3:
                 stable = rows[index - 2]
-    duration = (stable["time"] - first["time"]).total_seconds() if stable else None
+    def until_stable(row):
+        return (stable["time"] - row["time"]).total_seconds() if row and stable else None
+
     return {
         "setupId": run["setupId"], "reportId": run["reportId"], "appSha": run["appSha"],
         "scriptSha": run["scriptSha"], "resolutionSeconds": 1, "samples": len(rows),
         "failedSamples": failures, "timeouts": sum(row["timeout"] for row in rows),
         "longestFailureStreak": longest, "firstFailureAt": first and first["startedAt"],
         "stableAt": stable and stable["startedAt"], "stableAtEnd": good >= 3,
-        "disruptionSeconds": duration, "revertSeconds": revert,
+        "disruptionSeconds": until_stable(first),
+        "firstServerErrorAt": server and server["startedAt"],
+        "serverErrorSeconds": until_stable(server), "revertSeconds": revert,
     }, good >= 3
 
 

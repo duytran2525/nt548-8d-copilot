@@ -10,6 +10,7 @@ set -euo pipefail
 #   academy-gate.sh close <run-id>
 #   academy-gate.sh wait  <run-id> [timeout-seconds]
 #   academy-gate.sh open  <run-id>
+#   academy-gate.sh fail  <run-id> <report-id>   (only after the Pod analyzing it is gone)
 #   academy-gate.sh status
 
 cmd="${1:-}"
@@ -161,7 +162,24 @@ SQL
         [[ "$out" == *"opened:false"* ]] || fail "Unexpected open result: $out"
         printf '{"status":"open","releasedBy":"%s"}\n' "$run_id"
         ;;
+    fail)
+        # Recover one report left in Analyzing by a Pod that died. The gate must be held by this run,
+        # and the row must have been untouched for 10 minutes, so a live analysis is never overwritten.
+        [[ $# -eq 3 ]] || fail "Usage: $0 fail <run-id> <report-id>"
+        validate_run_id "$run_id"
+        [[ "$3" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]] || fail "Invalid report-id"
+        out="$(run_psql -v run_id="$run_id" -v report_id="$3" <<'SQL' | tr -d '\r'
+UPDATE cnma_proresolve_reports
+SET status = 'Failed', errormessage = 'Pod stopped during analysis. Run the analysis again.', modifiedat = NOW()
+WHERE id = :'report_id' AND status = 'Analyzing' AND modifiedat < NOW() - INTERVAL '10 minutes'
+  AND EXISTS (SELECT 1 FROM nt548_release_gate WHERE id = 1 AND closed AND owner_run = :'run_id')
+RETURNING 'failed:' || id;
+SQL
+)" || fail "Could not update the report"
+        [[ "$out" == *"failed:$3"* ]] || fail "Nothing changed: the gate is not held by '$run_id', or the report is not a stale Analyzing row"
+        printf '{"status":"failed","reportId":"%s"}\n' "$3"
+        ;;
     *)
-        fail "Usage: $0 {status|close|wait|open} [run-id] [timeout-seconds]"
+        fail "Usage: $0 {status|close|wait|open|fail} [run-id] [timeout-seconds|report-id]"
         ;;
 esac

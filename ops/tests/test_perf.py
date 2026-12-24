@@ -162,6 +162,19 @@ class PerfTest(unittest.TestCase):
         self.assertEqual(result["timeouts"], 1)
         self.assertEqual(result["failedSamples"], 4)
 
+    def test_intermittent_failures_last_until_the_final_recovery(self):
+        # Three good samples between two failure bursts do not end the disruption.
+        result = self.continuity([200, 503, 200, 200, 200, 503, 503, 200, 200, 200])
+        self.assertEqual(result["firstFailureAt"], utc(1))
+        self.assertEqual(result["stableAt"], utc(7))
+        self.assertEqual(result["disruptionSeconds"], 6)
+
+    def test_server_errors_are_timed_apart_from_an_earlier_connection_failure(self):
+        result = self.continuity([200, 0, 200, 200, 200, 503, 503, 200, 200, 200])
+        self.assertEqual(result["disruptionSeconds"], 6)
+        self.assertEqual(result["firstServerErrorAt"], utc(5))
+        self.assertEqual(result["serverErrorSeconds"], 2)
+
     def test_no_detected_failure_is_limited_to_sampling_resolution(self):
         result = self.continuity([200] * 4)
         self.assertEqual(result["resolutionSeconds"], 1)
@@ -180,7 +193,8 @@ class PerfTest(unittest.TestCase):
             lambda row: f'time="{utc(0)}" level=info msg={json.dumps(json.dumps(row))} source=console',
         ]:
             result = self.continuity([503, 200, 200, 200, 503, 503], code=1, encode=encode)
-            self.assertEqual(result["stableAt"], utc(1))
+            self.assertIsNone(result["stableAt"])
+            self.assertIsNone(result["disruptionSeconds"])
             self.assertFalse(result["stableAtEnd"])
             self.assertEqual(result["longestFailureStreak"], 2)
 

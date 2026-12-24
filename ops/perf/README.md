@@ -51,7 +51,7 @@ k6 run --log-format=raw --console-output="$run.jsonl" -e MODE=continuity -e "OUT
 python ops/perf/compare.py --continuity "$run.json" "$run.jsonl"
 ```
 
-Mỗi giây chỉ đọc báo cáo một lần. Giữ cả JSON tổng kết và các dòng `startedAt` (UTC), `reportId`, `status`, `timeout`, `contentOk`. Tệp mẫu được sắp theo giờ gửi khi đọc. Khoảng cách ngoài 0,5–1,5 giây bị từ chối. Phân tích đếm chuỗi lỗi liên tiếp dài nhất và thời gian từ lỗi đầu tới mẫu tốt đầu trong ba mẫu tốt liên tiếp. Không thấy lỗi ở độ phân giải 1 giây hoặc chưa xác nhận phục hồi thì `disruptionSeconds` là `null`. Dùng thêm `--revert-start` và `--revert-end` với hai mốc ISO 8601 đuôi `Z` từ log để tính riêng `revertSeconds`.
+Mỗi giây chỉ đọc báo cáo một lần. Giữ cả JSON tổng kết và các dòng `startedAt` (UTC), `reportId`, `status`, `timeout`, `contentOk`. Tệp mẫu được sắp theo giờ gửi khi đọc. Khoảng cách ngoài 0,5–1,5 giây bị từ chối. Phân tích đếm chuỗi lỗi liên tiếp dài nhất và thời gian từ lỗi đầu tới lần phục hồi cuối cùng, tức mẫu tốt đầu tiên của chuỗi ít nhất ba mẫu tốt không còn lỗi nào phía sau. `serverErrorSeconds` tính cùng mốc kết thúc nhưng bắt đầu từ phản hồi 5xx đầu tiên, nên không gồm lỗi kết nối xảy ra trước đó. Không thấy lỗi ở độ phân giải 1 giây hoặc chưa xác nhận phục hồi thì `disruptionSeconds` là `null`. Dùng thêm `--revert-start` và `--revert-end` với hai mốc ISO 8601 đuôi `Z` từ log để tính riêng `revertSeconds`.
 
 Mã thoát của `compare.py` là 0 khi đạt ngưỡng hoặc ổn định cuối chuỗi, 1 khi vượt ngưỡng hoặc chưa ổn định, 2 khi dữ liệu không đủ tin cậy hoặc sai đối số. Khi diễn tập 503, kiểm tra thêm `failedSamples` và log triển khai.
 
