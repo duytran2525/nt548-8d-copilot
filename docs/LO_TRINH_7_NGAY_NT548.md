@@ -117,7 +117,7 @@ Giả định mỗi người có 4 giờ/ngày trong 6 ngày đầu và 2 giờ 
 
 ### Danh mục trước khi nộp
 
-- [ ] [Báo cáo](../ops/submission/NT548-8D-Copilot-Bao-cao.docx) và [slide](../ops/submission/NT548-8D-Copilot-Slide.pptx) có thông tin nhóm, tên giảng viên, MSSV, phân công và đóng góp mới.
+- [ ] [Báo cáo](../ops/submission/NT548-8D-Copilot-Bao-cao.docx) và [slide](../ops/submission/NT548-8D-Copilot-Slide.pdf) có thông tin nhóm, tên giảng viên, MSSV, phân công và đóng góp mới.
 - [ ] Có sơ đồ đường đi từ commit đến K3s, bảng số liệu trước/sau, một slide về thất bại và phục hồi, một slide về chi phí và giới hạn.
 - [ ] Mỗi con số có link hoặc tệp chứng minh. Kiểm tra người chấm có thể xem tài liệu kể cả khi repo private. Loại khóa, mật khẩu và dữ liệu thô trước khi chia sẻ.
 - [ ] [Biên bản](../ops/VERIFICATION.md) trỏ tới đúng revision, mã run và video dự phòng. Tệp mới trong `docs/` mặc định bị Git bỏ qua nên đưa phần minh chứng đã lọc vào `ops/submission/evidence/` khi nộp. Giữ slide môn học ở máy.

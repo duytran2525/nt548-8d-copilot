@@ -2,7 +2,7 @@
 
 Xây dựng quy trình CI/CD theo GitOps, tích hợp DevSecOps và MLOps để triển khai 8D Copilot trên Kubernetes tại AWS Academy. 8D Copilot hỗ trợ kỹ sư chất lượng lập báo cáo xử lý lỗi sản xuất theo phương pháp 8D, từ mô tả sự cố và phân tích nguyên nhân đến xác minh biện pháp khắc phục. Kỹ sư đối chiếu bằng chứng và phê duyệt quyết định.
 
-[Báo cáo PDF](ops/submission/NT548-8D-Copilot-Bao-cao.pdf) · [Slide PDF](ops/submission/NT548-8D-Copilot-Slide.pdf) · [PPTX](ops/submission/NT548-8D-Copilot-Slide.pptx) · [Hướng dẫn chạy demo](ops/README.md) · [Minh chứng nghiệm thu](ops/VERIFICATION.md) · [Hướng dẫn AWS Academy](ops/ACADEMY.md)
+[Báo cáo PDF](ops/submission/NT548-8D-Copilot-Bao-cao.pdf) · [Slide PDF](ops/submission/NT548-8D-Copilot-Slide.pdf) · [Hướng dẫn chạy demo](ops/README.md) · [Minh chứng nghiệm thu](ops/VERIFICATION.md) · [Hướng dẫn AWS Academy](ops/ACADEMY.md)
 
 Nhóm 4 kế thừa ứng dụng 8D Copilot từ một cuộc thi hackathon. Phần thực hiện cho môn NT548 là quy trình DevOps trong `ops/`, `.github/workflows/`, `labs/` và các thay đổi ở backend phục vụ phát hành an toàn. Trên Compose, K3s và AWS Academy, nội dung D1–D8 do LLM mô phỏng tạo ra. Bản dùng OpenAI được mô tả riêng trong [OPENAI-DEMO.md](OPENAI-DEMO.md).
 
