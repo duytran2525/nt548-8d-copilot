@@ -1,0 +1,209 @@
+{
+  "state": {
+    "utc": "2026-12-22T15:43:10.335Z",
+    "argo": {
+      "sync": "Synced",
+      "health": "Healthy",
+      "revision": "294d4472e27221746c1ea1d05571ed81f520faae",
+      "conditionTypes": []
+    },
+    "pods": {
+      "alert-08cb265ff9": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "alertmanager-02ddb783a6": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "backend-3a849591bc": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "blackbox-90ea5618fc": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "frontend-ca8f91d9f8": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "grafana-b80923d20a": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "model-6c1ca4db7c": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "postgres-6c0cf468ef": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      },
+      "prometheus-b179169af1": {
+        "phase": "Running",
+        "ready": true,
+        "restarts": 0
+      }
+    },
+    "diskGiB": 17,
+    "nodeReady": true,
+    "clean": true,
+    "gitopsSha": "294d4472e27221746c1ea1d05571ed81f520faae",
+    "manifestSourceSha": null,
+    "modelVersion": "7a2e069ac51d9c5b",
+    "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "imageIds": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "imageDigests": {
+      "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+      "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+      "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+    },
+    "images": {
+      "frontend": "eightd-frontend:verified-b5a38ae3b074",
+      "backend": "eightd-backend:verified-97742c6091de",
+      "model": "eightd-model:verified-b170c2679cd5"
+    },
+    "delayConfigured": false,
+    "faultConfigured": false,
+    "gate": {
+      "closed": false,
+      "ownerRun": null,
+      "closedAt": null,
+      "analyzingCount": 0
+    }
+  },
+  "strict": {
+    "utc": "2026-12-22T15:43:13.690Z",
+    "strict": true,
+    "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+    "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+    "modelVersion": "7a2e069ac51d9c5b",
+    "revision": "294d4472e27221746c1ea1d05571ed81f520faae"
+  },
+  "chain": {
+    "utc": "2026-12-22T15:43:17.370Z",
+    "revision": "294d4472e27221746c1ea1d05571ed81f520faae",
+    "images": {
+      "frontend": {
+        "ociTop": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+        "platformManifest": "sha256:7aab2c466bd09be8d71274b775bbb4197217eba406f9010fea91945c1ff9fc17",
+        "configId": "sha256:c13a33b7db8ccf1cc58b396d3225b71c0a6d0f67535782f1ee7c7ad29c337ad2",
+        "actual": [
+          "sha256:c13a33b7db8ccf1cc58b396d3225b71c0a6d0f67535782f1ee7c7ad29c337ad2"
+        ],
+        "dockerId": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+        "registry": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+        "dockerVerified": true,
+        "runningVerified": true,
+        "registryMatches": true
+      },
+      "backend": {
+        "ociTop": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+        "platformManifest": "sha256:d3883b26d75bc92d3eb510bd8acc4c1a831c47683967590c0ac8abc0ea66bb6d",
+        "configId": "sha256:1d21c34cd956620e2c0dda06fd87470d6ac7715502c65e7486d48b421f245a29",
+        "actual": [
+          "sha256:1d21c34cd956620e2c0dda06fd87470d6ac7715502c65e7486d48b421f245a29"
+        ],
+        "dockerId": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+        "registry": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+        "dockerVerified": true,
+        "runningVerified": true,
+        "registryMatches": true
+      },
+      "model": {
+        "ociTop": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd",
+        "platformManifest": "sha256:2c0ccca31383354b829c389c5488a659e0c7c7dc19a2dd3711ca36de66603fec",
+        "configId": "sha256:b3be79a488cf35e785895fbef9262ae7c4713548c58e8c2c97a37b66d6821afb",
+        "actual": [
+          "sha256:b3be79a488cf35e785895fbef9262ae7c4713548c58e8c2c97a37b66d6821afb"
+        ],
+        "dockerId": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd",
+        "registry": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd",
+        "dockerVerified": true,
+        "runningVerified": true,
+        "registryMatches": true
+      }
+    },
+    "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+    "modelMatch": true
+  },
+  "readyPostgres": true,
+  "sameTreeAsB3": true,
+  "argoReady": 7,
+  "runnerListeners": 1,
+  "workers": 0,
+  "runnerService": "active",
+  "versions": {
+    "k3s": "v1.33.5+k3s1",
+    "node": "v18.19.1",
+    "postgres": "16.14"
+  },
+  "gitopsHistory": [
+    {
+      "sha": "294d4472e27221746c1ea1d05571ed81f520faae",
+      "utc": "2026-12-22T15:37:37+00:00"
+    },
+    {
+      "sha": "4717c74e204b338f074f6ec079bb2685bdba603e",
+      "utc": "2026-12-22T15:37:03+00:00"
+    },
+    {
+      "sha": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+      "utc": "2026-12-22T15:33:18+00:00"
+    },
+    {
+      "sha": "34184f8c9827c0606a54b5c8914371e6ea791852",
+      "utc": "2026-12-22T15:32:44+00:00"
+    },
+    {
+      "sha": "0a827a76ed2ef64d18add2d6ea24797225a20511",
+      "utc": "2026-12-22T15:26:39+00:00"
+    },
+    {
+      "sha": "cfb0d84eba7432a76a5df603f09a514dd9e023b4",
+      "utc": "2026-12-22T15:25:30+00:00"
+    },
+    {
+      "sha": "fc80a514974d474cfe75101143c28e8b1dee7c29",
+      "utc": "2026-12-22T15:24:05+00:00"
+    },
+    {
+      "sha": "32b10a82074381ae91d5ff47fb507939d2f188e0",
+      "utc": "2026-12-22T15:18:12+00:00"
+    },
+    {
+      "sha": "37bb5498c1745aba705df6e54bd5271d0cbc5ecb",
+      "utc": "2026-12-22T15:16:30+00:00"
+    },
+    {
+      "sha": "8af8efa745f2582df2c19dc2751ff64a2c4f7711",
+      "utc": "2026-12-22T15:10:34+00:00"
+    },
+    {
+      "sha": "6327e81f9b752de3e85003c9acbf1b90a86a406d",
+      "utc": "2026-12-22T15:09:05+00:00"
+    },
+    {
+      "sha": "914ba27c28c950fa16762aef966cb52174e0518a",
+      "utc": "2026-12-22T15:03:33+00:00"
+    },
+    {
+      "sha": "1e5824052e8d709429d87c9820ea5db19b897a2c",
+      "utc": "2026-12-22T14:59:59+00:00"
+    }
+  ]
+}

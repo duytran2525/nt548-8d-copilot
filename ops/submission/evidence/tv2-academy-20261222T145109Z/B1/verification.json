@@ -1,0 +1,343 @@
+{
+  "actions": {
+    "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51090147745",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "startedAt": "2026-12-22T15:02:57Z",
+    "endedAt": "2026-12-22T15:09:43Z",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "verify / model",
+        "result": "success",
+        "startedAt": "2026-12-22T15:03:05Z",
+        "endedAt": "2026-12-22T15:03:25Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "verify / infrastructure",
+        "result": "success",
+        "startedAt": "2026-12-22T15:03:20Z",
+        "endedAt": "2026-12-22T15:04:15Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "verify / app",
+        "result": "success",
+        "startedAt": "2026-12-22T15:03:07Z",
+        "endedAt": "2026-12-22T15:07:23Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "publish",
+        "result": "success",
+        "startedAt": "2026-12-22T15:07:30Z",
+        "endedAt": "2026-12-22T15:08:18Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "deploy",
+        "result": "success",
+        "startedAt": "2026-12-22T15:08:20Z",
+        "endedAt": "2026-12-22T15:09:42Z",
+        "tv2Runner": true
+      }
+    ]
+  },
+  "preparation": {
+    "original": "1e5824052e8d709429d87c9820ea5db19b897a2c",
+    "temp": "914ba27c28c950fa16762aef966cb52174e0518a",
+    "verified": {
+      "utc": "2026-12-22T15:04:01.639Z",
+      "strict": true,
+      "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+      "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "revision": "914ba27c28c950fa16762aef966cb52174e0518a"
+    }
+  },
+  "observed": {
+    "before": {
+      "utc": "2026-12-22T15:04:31.801Z",
+      "argo": {
+        "sync": "Synced",
+        "health": "Healthy",
+        "revision": "914ba27c28c950fa16762aef966cb52174e0518a",
+        "conditionTypes": []
+      },
+      "pods": {
+        "alert-08cb265ff9": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "alertmanager-02ddb783a6": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "backend-4fa20db51d": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "blackbox-90ea5618fc": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "frontend-43366e83ba": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "grafana-b80923d20a": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "model-1bce8b6a20": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "postgres-6c0cf468ef": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "prometheus-b179169af1": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        }
+      },
+      "diskGiB": 19,
+      "nodeReady": true,
+      "clean": true,
+      "gitopsSha": "914ba27c28c950fa16762aef966cb52174e0518a",
+      "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+      "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+      "imageIds": {
+        "frontend": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+        "backend": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+        "model": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f"
+      },
+      "imageDigests": {
+        "frontend": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+        "backend": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+        "model": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f"
+      },
+      "images": {
+        "frontend": "eightd-frontend:verified-39f64bc97fad",
+        "backend": "eightd-backend:verified-9fe97909abb9",
+        "model": "eightd-model:verified-3991a78af5e0"
+      },
+      "delayConfigured": true,
+      "faultConfigured": false,
+      "gate": {
+        "closed": false,
+        "ownerRun": null,
+        "closedAt": null,
+        "analyzingCount": 0
+      }
+    },
+    "observingSince": "2026-12-22T15:04:32.850Z",
+    "timeline": [
+      {
+        "utc": "2026-12-22T15:08:33.951Z",
+        "closed": false,
+        "ownerRun": null,
+        "closedAt": null,
+        "analyzingCount": 1
+      },
+      {
+        "utc": "2026-12-22T15:09:00.958Z",
+        "closed": true,
+        "ownerRun": "51090147745",
+        "closedAt": "2026-12-22T15:09:00.179179+00:00",
+        "analyzingCount": 1
+      },
+      {
+        "utc": "2026-12-22T15:09:03.854Z",
+        "closed": true,
+        "ownerRun": "51090147745",
+        "closedAt": "2026-12-22T15:09:00.179179+00:00",
+        "analyzingCount": 0
+      },
+      {
+        "utc": "2026-12-22T15:09:40.148Z",
+        "closed": false,
+        "ownerRun": null,
+        "closedAt": null,
+        "analyzingCount": 0
+      }
+    ],
+    "lockObservedUtc": "2026-12-22T15:08:31.879Z",
+    "active": {
+      "reportId": "e6ecf1f5-8c6c-4d8b-a793-6af82d3921ce",
+      "status": "Analyzing",
+      "utc": "2026-12-22T15:08:32.965Z"
+    },
+    "preClose": {
+      "utc": "2026-12-22T15:08:32.965Z",
+      "closed": false,
+      "ownerRun": null,
+      "closedAt": null,
+      "analyzingCount": 1
+    },
+    "blocked": {
+      "utc": "2026-12-22T15:09:00.958Z",
+      "beforeCount": 47,
+      "result": "503 ANALYSIS_DRAINING",
+      "afterCount": 47,
+      "gateAfter": {
+        "closed": true,
+        "ownerRun": "51090147745",
+        "closedAt": "2026-12-22T15:09:00.179179+00:00",
+        "analyzingCount": 1
+      }
+    },
+    "beforeReplacement": {
+      "utc": "2026-12-22T15:09:03.869Z",
+      "reportId": "e6ecf1f5-8c6c-4d8b-a793-6af82d3921ce",
+      "status": "Analyzed",
+      "reportSha256": "e6f73739cc41a51e03cb35eb1b4210de6c28de7de40b5a2cb419568172d66c6c",
+      "codes": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8"
+      ],
+      "pods": [
+        "backend-4fa20db51d"
+      ],
+      "revision": "914ba27c28c950fa16762aef966cb52174e0518a"
+    },
+    "after": {
+      "utc": "2026-12-22T15:09:40.148Z",
+      "argo": {
+        "sync": "Synced",
+        "health": "Healthy",
+        "revision": "6327e81f9b752de3e85003c9acbf1b90a86a406d",
+        "conditionTypes": []
+      },
+      "pods": {
+        "alert-08cb265ff9": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "alertmanager-02ddb783a6": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "backend-9403272227": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "blackbox-90ea5618fc": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "frontend-4bf93f5e1e": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "grafana-b80923d20a": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "model-37c0f18e6f": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "postgres-6c0cf468ef": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "prometheus-b179169af1": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        }
+      },
+      "diskGiB": 18,
+      "nodeReady": true,
+      "clean": true,
+      "gitopsSha": "6327e81f9b752de3e85003c9acbf1b90a86a406d",
+      "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+      "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+      "imageIds": {
+        "frontend": "sha256:2163ed6c52a41e7b09d002c0c7324450675292a7d787f24dc1c07a8c25cfbb50",
+        "backend": "sha256:8ff7130a199e8804b2addf43a7bde7a7c6139a0bf04e9da031e356107c3afbcb",
+        "model": "sha256:72736ab27c1920c36612f966cde403f96e4986407ac24e02600267750c1810b5"
+      },
+      "imageDigests": {
+        "frontend": "sha256:2163ed6c52a41e7b09d002c0c7324450675292a7d787f24dc1c07a8c25cfbb50",
+        "backend": "sha256:8ff7130a199e8804b2addf43a7bde7a7c6139a0bf04e9da031e356107c3afbcb",
+        "model": "sha256:72736ab27c1920c36612f966cde403f96e4986407ac24e02600267750c1810b5"
+      },
+      "images": {
+        "frontend": "eightd-frontend:verified-2163ed6c52a4",
+        "backend": "eightd-backend:verified-8ff7130a199e",
+        "model": "eightd-model:verified-72736ab27c19"
+      },
+      "delayConfigured": false,
+      "faultConfigured": false,
+      "gate": {
+        "closed": false,
+        "ownerRun": null,
+        "closedAt": null,
+        "analyzingCount": 0
+      }
+    },
+    "afterReplacement": {
+      "utc": "2026-12-22T15:09:41.503Z",
+      "reportId": "e6ecf1f5-8c6c-4d8b-a793-6af82d3921ce",
+      "status": "Analyzed",
+      "reportSha256": "e6f73739cc41a51e03cb35eb1b4210de6c28de7de40b5a2cb419568172d66c6c",
+      "codes": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8"
+      ]
+    },
+    "afterAdmission": {
+      "utc": "2026-12-22T15:09:42.404Z",
+      "reportId": "4e848fd3-e792-4fe3-9d7d-6743c3f6708f",
+      "status": "Analyzed",
+      "reportSha256": "2f7ef3ab1134240bb24054f2cf67e4662cf178b8798ec98e2df01b79da9eb4d6",
+      "codes": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8"
+      ]
+    },
+    "endedAt": "2026-12-22T15:09:42.404Z"
+  }
+}

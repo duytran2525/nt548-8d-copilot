@@ -1,0 +1,43 @@
+{
+  "runId": "tv2-academy-20261222T145109Z-D",
+  "env": "AWS Academy / EC2 / K3s",
+  "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+  "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+  "gitopsSha": "28b6be3d1e19da98849edd39b00a6d6e6281e183",
+  "imageIds": {
+    "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+    "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+    "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+  },
+  "imageDigests": {
+    "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+    "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+    "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+  },
+  "modelVersion": "7a2e069ac51d9c5b",
+  "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+  "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+  "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+  "actionsUrl": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51095761185",
+  "startedAt": "2026-12-22T15:27:18Z",
+  "endedAt": "2026-12-22T15:34:02Z",
+  "result": "passed",
+  "scope": "Intentional Reports API failure and automatic git revert on the demo cluster. k6 sampled the same synthetic report through SSM at 1 Hz. Revert duration is measured inside the release script. Disruption spans first failed sample to the first of three successful samples.",
+  "checks": {
+    "verified503": true,
+    "rollbackTarget": true,
+    "strictBeforeRecovery": true,
+    "afterOpen": true,
+    "baselineVerified": true,
+    "rollbackHistory": true,
+    "continuityProbe": true,
+    "workflowSucceededOnTV2": true
+  },
+  "goodGitopsSha": "0a827a76ed2ef64d18add2d6ea24797225a20511",
+  "faultGitopsSha": "34184f8c9827c0606a54b5c8914371e6ea791852",
+  "revertStartedUtc": "2026-12-22T15:33:18Z",
+  "revertEndedUtc": "2026-12-22T15:33:58Z",
+  "revertSeconds": 40,
+  "disruptionSeconds": 1.0,
+  "http503WindowSeconds": 45.0
+}

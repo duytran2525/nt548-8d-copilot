@@ -1,0 +1,258 @@
+{
+  "actions": {
+    "url": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51087507256",
+    "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+    "startedAt": "2026-12-22T14:51:09Z",
+    "endedAt": "2026-12-22T15:01:19Z",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "verify / app",
+        "result": "success",
+        "startedAt": "2026-12-22T14:51:18Z",
+        "endedAt": "2026-12-22T14:55:48Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "verify / model",
+        "result": "success",
+        "startedAt": "2026-12-22T14:51:18Z",
+        "endedAt": "2026-12-22T14:51:44Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "verify / infrastructure",
+        "result": "success",
+        "startedAt": "2026-12-22T14:51:18Z",
+        "endedAt": "2026-12-22T14:52:14Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "publish",
+        "result": "success",
+        "startedAt": "2026-12-22T14:55:56Z",
+        "endedAt": "2026-12-22T14:56:55Z",
+        "tv2Runner": null
+      },
+      {
+        "name": "deploy",
+        "result": "success",
+        "startedAt": "2026-12-22T14:56:57Z",
+        "endedAt": "2026-12-22T15:01:18Z",
+        "tv2Runner": true
+      }
+    ]
+  },
+  "before": {
+    "state": {
+      "utc": "2026-12-22T14:53:07.519Z",
+      "argo": {
+        "sync": "Unknown",
+        "health": "Healthy",
+        "revision": null,
+        "conditionTypes": [
+          "ComparisonError"
+        ]
+      },
+      "pods": {},
+      "diskGiB": 22,
+      "nodeReady": true,
+      "clean": true,
+      "gate": null
+    },
+    "tools": {
+      "node": true,
+      "rsync": true,
+      "k6": false,
+      "git": true,
+      "sudo": true
+    },
+    "readySecret": true,
+    "helperHashes": {
+      "academy-gate.sh": "ae5648c9e615c7529c686a35642d7bd7a404ec78f5b54cf81c322ea1fc305a1c",
+      "academy-node": "ddfcb584b97d1b37c9aaa4ad488da8a0835955d3db549e9314f49c52af5d2de8",
+      "cloud-smoke.py": "5c0b273cd1012d8c076cac5f5698a22e48b68f6201077f456a9ebcdac63cc04c"
+    }
+  },
+  "baseline": {
+    "baseline": {
+      "utc": "2026-12-22T15:01:44.818Z",
+      "argo": {
+        "sync": "Synced",
+        "health": "Healthy",
+        "revision": "1e5824052e8d709429d87c9820ea5db19b897a2c",
+        "conditionTypes": []
+      },
+      "pods": {
+        "alert-08cb265ff9": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "alertmanager-02ddb783a6": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "backend-01d9339a60": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "blackbox-90ea5618fc": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "frontend-43366e83ba": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "grafana-b80923d20a": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "model-1bce8b6a20": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "postgres-6c0cf468ef": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        },
+        "prometheus-b179169af1": {
+          "phase": "Running",
+          "ready": true,
+          "restarts": 0
+        }
+      },
+      "diskGiB": 19,
+      "nodeReady": true,
+      "clean": true,
+      "gitopsSha": "1e5824052e8d709429d87c9820ea5db19b897a2c",
+      "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+      "modelVersion": "7a2e069ac51d9c5b",
+      "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+      "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+      "imageIds": {
+        "frontend": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+        "backend": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+        "model": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f"
+      },
+      "imageDigests": {
+        "frontend": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+        "backend": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+        "model": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f"
+      },
+      "images": {
+        "frontend": "eightd-frontend:verified-39f64bc97fad",
+        "backend": "eightd-backend:verified-9fe97909abb9",
+        "model": "eightd-model:verified-3991a78af5e0"
+      },
+      "delayConfigured": false,
+      "faultConfigured": false,
+      "gate": {
+        "closed": false,
+        "ownerRun": null,
+        "closedAt": null,
+        "analyzingCount": 0
+      }
+    },
+    "report": {
+      "utc": "2026-12-22T15:01:46.475Z",
+      "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+      "status": "Analyzed",
+      "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+      "codes": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8"
+      ]
+    }
+  },
+  "strict": {
+    "utc": "2026-12-22T15:02:02.738Z",
+    "strict": true,
+    "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+    "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+    "modelVersion": "7a2e069ac51d9c5b",
+    "revision": "1e5824052e8d709429d87c9820ea5db19b897a2c",
+    "modelApiVersionMatch": true,
+    "postgresReady": true,
+    "dbGate": {
+      "closed": false,
+      "ownerRun": null,
+      "closedAt": null,
+      "analyzingCount": 0
+    },
+    "servicesReady": true
+  },
+  "runtime": {
+    "utc": "2026-12-22T15:02:45.176Z",
+    "revision": "1e5824052e8d709429d87c9820ea5db19b897a2c",
+    "images": {
+      "frontend": {
+        "ociTop": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+        "platformManifest": "sha256:5799f628edd5bba03bfba9093fe377e94966d88823720f6faa92d016434a333a",
+        "configId": "sha256:0be2384c21e28c4762fef03021c60a558d9e8de80e0f840934e0a0ee9396f978",
+        "actual": [
+          "sha256:0be2384c21e28c4762fef03021c60a558d9e8de80e0f840934e0a0ee9396f978"
+        ],
+        "dockerId": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+        "registry": "sha256:39f64bc97fadb472e1bcced6acd4b764fe1c2dd97ac4423dc3ce3e5e329d7d1d",
+        "dockerVerified": true,
+        "runningVerified": true,
+        "registryMatches": true
+      },
+      "backend": {
+        "ociTop": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+        "platformManifest": "sha256:a21d0e5fa0c9d4fdcbddcc6c1e68afb8f2587765a726fb5cd4a4aaf37cebd057",
+        "configId": "sha256:bbacab54dc970b514c6992a34fcea007c68dac7c11c80a729d3807e6c7f8a09e",
+        "actual": [
+          "sha256:bbacab54dc970b514c6992a34fcea007c68dac7c11c80a729d3807e6c7f8a09e"
+        ],
+        "dockerId": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+        "registry": "sha256:9fe97909abb9982e23d6e9e84ba8b654b52e7d82ea4631fb57d389a6f3e5d737",
+        "dockerVerified": true,
+        "runningVerified": true,
+        "registryMatches": true
+      },
+      "model": {
+        "ociTop": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f",
+        "platformManifest": "sha256:dba84379482c6803696d35b910b7631c2fb1992c80c41fa5cd0f27fc589d98df",
+        "configId": "sha256:3d7cc97634d654a661bfe4bdbb5b637be7d17ff65eac29a094c10981cbb1d7fb",
+        "actual": [
+          "sha256:3d7cc97634d654a661bfe4bdbb5b637be7d17ff65eac29a094c10981cbb1d7fb"
+        ],
+        "dockerId": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f",
+        "registry": "sha256:3991a78af5e0e8cc24472e3b5d1ec1ce7447f9c352dab7ae873a060b971d540f",
+        "dockerVerified": true,
+        "runningVerified": true,
+        "registryMatches": true
+      }
+    },
+    "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+    "modelMatch": true
+  },
+  "transport": {
+    "port": true,
+    "host": true,
+    "alias": true,
+    "strict": true,
+    "mode": "0o600"
+  },
+  "notes": [
+    "During initial checkout, the runner account switched GitHub SSH to port 443 with strict host verification.",
+    "During database startup, the migration container retried three times before completing. Kubernetes reported missing image pull secret warnings. All runtime images were imported from the verified bundle.",
+    "The model health API returns a version only. The full SHA-256 was computed from model.joblib in the running model container. Docker and GHCR identifiers refer to the OCI index. Each runtime image ID is the platform config digest verified through the index and manifest."
+  ]
+}

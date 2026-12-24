@@ -1,5 +1,7 @@
 # Thực hành NT548.R12
 
+> **Bài nộp chính thức nằm ở ba repo riêng:** [Lab 01](https://github.com/duytran2525/nt548-lab01-aws-iac), [Lab 02](https://github.com/duytran2525/nt548-lab02-cicd), [Lab 03](https://github.com/duytran2525/nt548-lab03-monitoring). Thư mục này giữ lịch sử phát triển đến ngày 14/12/2026. Riêng câu 2 của Lab 02 đã chạy đúng CodeCommit, CodeBuild và CodePipeline ngày 24/12/2026, xem [minh chứng](https://github.com/duytran2525/nt548-lab02-cicd/tree/main/labs/02/evidence/native). Các báo cáo DOCX trong `reports/` là bản nháp cũ.
+
 Lab 1 và Lab 2 dùng mã hạ tầng riêng. Lab 2 sử dụng ứng dụng microservices 8D Copilot đã có trong repo để build, test và triển khai. Phần Terraform của lab có state riêng trong `labs/.local` khi chạy trên máy cá nhân. Trên Academy, mỗi lượt kiểm thử có state riêng trong thư mục của runner. Mỗi lần kiểm thử AWS chỉ cần một kiến trúc VPC của lab hoạt động.
 
 ## Chạy kiểm thử trên AWS Academy

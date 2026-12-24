@@ -1,0 +1,48 @@
+{
+  "utc": "2026-12-22T15:11:32.914Z",
+  "revision": "8af8efa745f2582df2c19dc2751ff64a2c4f7711",
+  "images": {
+    "frontend": {
+      "ociTop": "sha256:2163ed6c52a41e7b09d002c0c7324450675292a7d787f24dc1c07a8c25cfbb50",
+      "platformManifest": "sha256:03356403d92860d25401093b43beea1446c5b0134be1660fa4aeb1d06f3d4d52",
+      "configId": "sha256:d3158359d9c65ab206cb48faa9c1cf38aedb6e8fe229d48226a0954a60976a92",
+      "actual": [
+        "sha256:d3158359d9c65ab206cb48faa9c1cf38aedb6e8fe229d48226a0954a60976a92"
+      ],
+      "dockerId": "sha256:2163ed6c52a41e7b09d002c0c7324450675292a7d787f24dc1c07a8c25cfbb50",
+      "registry": "sha256:2163ed6c52a41e7b09d002c0c7324450675292a7d787f24dc1c07a8c25cfbb50",
+      "dockerVerified": true,
+      "runningVerified": true,
+      "registryMatches": true
+    },
+    "backend": {
+      "ociTop": "sha256:8ff7130a199e8804b2addf43a7bde7a7c6139a0bf04e9da031e356107c3afbcb",
+      "platformManifest": "sha256:b155d915b02566d573744b119512c4add8032b324a34d700c9a204ab1dbf8344",
+      "configId": "sha256:a48fc0118725dfdd463cbdedd35ca43b31b58bd8d3d24aadb7820530b32b07a1",
+      "actual": [
+        "sha256:a48fc0118725dfdd463cbdedd35ca43b31b58bd8d3d24aadb7820530b32b07a1"
+      ],
+      "dockerId": "sha256:8ff7130a199e8804b2addf43a7bde7a7c6139a0bf04e9da031e356107c3afbcb",
+      "registry": "sha256:8ff7130a199e8804b2addf43a7bde7a7c6139a0bf04e9da031e356107c3afbcb",
+      "dockerVerified": true,
+      "runningVerified": true,
+      "registryMatches": true
+    },
+    "model": {
+      "ociTop": "sha256:72736ab27c1920c36612f966cde403f96e4986407ac24e02600267750c1810b5",
+      "platformManifest": "sha256:f7804d05b4bb977a556f5080ef3e814d7ec9f1d63b163271b567816e117d3e8b",
+      "configId": "sha256:809819ef44b0feff7f7fbe90647212a7491e62d1cca1b73ee556ee4c987fbf2a",
+      "actual": [
+        "sha256:809819ef44b0feff7f7fbe90647212a7491e62d1cca1b73ee556ee4c987fbf2a"
+      ],
+      "dockerId": "sha256:72736ab27c1920c36612f966cde403f96e4986407ac24e02600267750c1810b5",
+      "registry": "sha256:72736ab27c1920c36612f966cde403f96e4986407ac24e02600267750c1810b5",
+      "dockerVerified": true,
+      "runningVerified": true,
+      "registryMatches": true
+    }
+  },
+  "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+  "modelMatch": true,
+  "note": "Observed while staging the temporary delay for B2. The B1 Docker IDs, GHCR digests and model hash were unchanged."
+}

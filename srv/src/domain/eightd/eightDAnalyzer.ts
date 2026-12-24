@@ -47,6 +47,7 @@ import { STEP_CODES } from './precedent/profileRepository';
 import { planStepWaves } from './stepGraph';
 import { callAndParse, isTruncated } from './jsonExtract';
 import { postProcess } from './postProcess';
+import { analyzeOpenAiDemo } from './openAiDemo';
 import {
     buildFlexibleResponseSchema,
     buildRuntimeSources,
@@ -100,6 +101,10 @@ const ACTIVITY_ANALYZE = 'analyzeDefect';
 const ACTIVITY_STRUCTURE = 'analyzeDefectStructuredFields';
 /** Chẩn đoán mù dùng activity riêng để admin chỉnh model/budget độc lập. */
 const ACTIVITY_DIAGNOSE = 'reviewQuality';
+
+/** Ghi vào báo cáo model đã sinh nội dung. Khi MOCK_LLM bật, tên trong cấu hình không phải model đã chạy. */
+const reportedModel = async (activity: string) =>
+    process.env.MOCK_LLM === 'true' ? 'mock-llm' : resolveModel(activity);
 
 /**
  * Kiểm "đủ ruột" cho output một bước — validate của `callAndParse`.
@@ -1047,6 +1052,7 @@ export async function analyze(
     // ── Facts ──
     const context = mapCase(raw);
     for (const w of warnings) context.gaps.push(`${w.constraintId}: ${w.message}`);
+    if (process.env.EIGHTD_OPENAI_DEMO === 'true') return analyzeOpenAiDemo(context, started);
 
     // Bổ trợ dữ liệu từ CDS database (lịch sử kiểm tra lô InspectionLots cho D2 & FmeaRegister cho D7)
     await enrichFromDatabase(context);
@@ -1088,8 +1094,8 @@ export async function analyze(
         : await phase('analyze', () => generateReport(context, enrichment, independent, perStep));
 
     const [parseModel, analyzeModel] = await Promise.all([
-        resolveModel(ACTIVITY_PARSE),
-        resolveModel(ACTIVITY_ANALYZE),
+        reportedModel(ACTIVITY_PARSE),
+        reportedModel(ACTIVITY_ANALYZE),
     ]);
 
     const runtime = Object.fromEntries(result.disciplines.flatMap((discipline) => {
@@ -1190,8 +1196,8 @@ export async function analyzeDownstreamReport(
     );
 
     const [parseModel, analyzeModel] = await Promise.all([
-        resolveModel(ACTIVITY_PARSE),
-        resolveModel(ACTIVITY_ANALYZE),
+        reportedModel(ACTIVITY_PARSE),
+        reportedModel(ACTIVITY_ANALYZE),
     ]);
 
     const runtime = Object.fromEntries(result.disciplines.flatMap((discipline) => {

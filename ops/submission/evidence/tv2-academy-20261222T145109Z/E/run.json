@@ -1,0 +1,36 @@
+{
+  "runId": "tv2-academy-20261222T145109Z-E",
+  "env": "AWS Academy / EC2 / K3s",
+  "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+  "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+  "gitopsSha": "294d4472e27221746c1ea1d05571ed81f520faae",
+  "imageIds": {
+    "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+    "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+    "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+  },
+  "imageDigests": {
+    "frontend": "sha256:b5a38ae3b07486308530352d6921a8784a50945329e29ba7f78b0beaf0c1702a",
+    "backend": "sha256:97742c6091deba9410c9e1f7f30728b3e3caec1ab2a821758f89d38f23d4376d",
+    "model": "sha256:b170c2679cd557b6c7e4790610f281c829ef7eb9a76fc26227e829d9973a85cd"
+  },
+  "modelVersion": "7a2e069ac51d9c5b",
+  "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+  "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+  "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+  "actionsUrl": null,
+  "startedAt": "2026-12-22T15:37:02.349Z",
+  "endedAt": "2026-12-22T15:38:10.057Z",
+  "result": "passed",
+  "scope": "Separate controlled HTTP 503 on the internal demo branch. Durations use the first failed and first recovered Prometheus probe timestamps and the internal receiver timestamps. No extra Actions dispatch.",
+  "checks": {
+    "probeObserved": true,
+    "firingTarget": true,
+    "resolvedTarget": true,
+    "sameAlert": true,
+    "recovery": true
+  },
+  "faultGitopsSha": "4717c74e204b338f074f6ec079bb2685bdba603e",
+  "firingSeconds": 19.586,
+  "resolvedSeconds": 4.587
+}

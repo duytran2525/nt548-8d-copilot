@@ -25,6 +25,7 @@ import { useUserInfo } from '@/hooks/use-user-info';
 import { VALUE_HELP_IDS } from '@/services/value-help-service';
 import { useTourControl, useWalkthrough } from '@/components/walkthrough';
 import { AnalyzeDialog } from './analyze-dialog';
+import { OpenAIDemo } from './openai-demo';
 import { GettingStartedBanner } from './getting-started-banner';
 
 /**
@@ -578,7 +579,9 @@ export function EightDListPage() {
                 </div>
             </div>
 
-            <GettingStartedBanner />
+            {import.meta.env.VITE_OPENAI_DEMO_MODEL
+                ? <OpenAIDemo onScheduled={goToNewReport} busy={running > 0} />
+                : <GettingStartedBanner />}
 
             {running > 0 && (
                 <div className="flex items-center gap-2 text-sm text-info bg-info/5 border border-info/20 rounded-lg px-3.5 py-2.5">

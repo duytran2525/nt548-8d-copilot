@@ -51,6 +51,17 @@ function firstNonEmpty(...values: Array<string | undefined>): string | undefined
  * `LOCAL_LLM_URL` của Ollama chỉ thắng khi hai cái trên vắng mặt.
  */
 export function resolveChatProvider(): ProviderChoice {
+  // Explicit local demo only. Never route its key to an endpoint from .env.
+  if (process.env.EIGHTD_OPENAI_DEMO === 'true') {
+    const key = process.env.OPENAI_API_KEY?.trim();
+    const model = process.env.OPENAI_MODEL?.trim();
+    if (!key || !model) throw new Error('Missing OpenAI demo configuration');
+    const provider = new OpenAICompatibleLlmProvider({
+      baseUrl: 'https://api.openai.com/v1', apiKey: key, model,
+    });
+    return { provider, label: 'OpenAI', detail: 'model ' + model };
+  }
+
   const deepseekKey = process.env.DEEPSEEK_API_KEY;
   if (deepseekKey && deepseekKey.trim().length > 0) {
     const provider = new DeepSeekLlmProvider();

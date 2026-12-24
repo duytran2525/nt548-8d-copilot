@@ -1,0 +1,41 @@
+{
+  "runId": "tv2-academy-20261222T145109Z-B1",
+  "env": "AWS Academy / EC2 / K3s",
+  "appSha": "13a867d628d692a778716adcf7db0bd21ace97d9",
+  "manifestSourceSha": "788f531d9743abe8e3600ac4e16881ebee8e3b44",
+  "gitopsSha": "6327e81f9b752de3e85003c9acbf1b90a86a406d",
+  "imageIds": {
+    "frontend": "sha256:2163ed6c52a41e7b09d002c0c7324450675292a7d787f24dc1c07a8c25cfbb50",
+    "backend": "sha256:8ff7130a199e8804b2addf43a7bde7a7c6139a0bf04e9da031e356107c3afbcb",
+    "model": "sha256:72736ab27c1920c36612f966cde403f96e4986407ac24e02600267750c1810b5"
+  },
+  "imageDigests": {
+    "frontend": "sha256:2163ed6c52a41e7b09d002c0c7324450675292a7d787f24dc1c07a8c25cfbb50",
+    "backend": "sha256:8ff7130a199e8804b2addf43a7bde7a7c6139a0bf04e9da031e356107c3afbcb",
+    "model": "sha256:72736ab27c1920c36612f966cde403f96e4986407ac24e02600267750c1810b5"
+  },
+  "modelVersion": "7a2e069ac51d9c5b",
+  "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+  "reportId": "e3097c6e-2fac-4d4c-9300-cebe70e63be0",
+  "reportSha256": "bb3692a7b7d3e2db39e217b5ec44c46b85c0ca9fbf89475a665f508617021e91",
+  "actionsUrl": "https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51090147745",
+  "startedAt": "2026-12-22T15:02:57Z",
+  "endedAt": "2026-12-22T15:09:43Z",
+  "result": "passed",
+  "scope": "Controlled upgrade of the same application SHA. A temporary 30 second analysis delay was committed only to the internal demo branch. The workflow replaced the backend Pod and removed the delay. Pod aliases use truncated hashes of Kubernetes UIDs.",
+  "checks": {
+    "activeBeforeClose": true,
+    "ownerAndDrain": true,
+    "blockedBeforeWrite": true,
+    "sameReport": true,
+    "actualReplacement": true,
+    "upgrade": true,
+    "afterOpen": true,
+    "modelIdentity": true,
+    "strictBaseline": true,
+    "workflowSucceededOnTV2": true
+  },
+  "previousGitopsSha": "914ba27c28c950fa16762aef966cb52174e0518a",
+  "activeReportId": "e6ecf1f5-8c6c-4d8b-a793-6af82d3921ce",
+  "activeReportSha256": "e6f73739cc41a51e03cb35eb1b4210de6c28de7de40b5a2cb419568172d66c6c"
+}

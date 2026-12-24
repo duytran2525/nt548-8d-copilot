@@ -1,0 +1,47 @@
+{
+  "utc": "2026-12-22T15:17:36.800Z",
+  "revision": "37bb5498c1745aba705df6e54bd5271d0cbc5ecb",
+  "images": {
+    "frontend": {
+      "ociTop": "sha256:0df865702fb8ff4a5d6ff090bc15eb31acf0b54abf93ecdab423a600cd3d4abb",
+      "platformManifest": "sha256:221a2f7b6b748e0c8835d876836a08529c09047eb29acf62477dcfbedfa4258a",
+      "configId": "sha256:bce3d4b8e01a3fa2298166d379dee5a38d89e6407257ac59a32e989df57b4ed8",
+      "actual": [
+        "sha256:bce3d4b8e01a3fa2298166d379dee5a38d89e6407257ac59a32e989df57b4ed8"
+      ],
+      "dockerId": "sha256:0df865702fb8ff4a5d6ff090bc15eb31acf0b54abf93ecdab423a600cd3d4abb",
+      "registry": "sha256:0df865702fb8ff4a5d6ff090bc15eb31acf0b54abf93ecdab423a600cd3d4abb",
+      "dockerVerified": true,
+      "runningVerified": true,
+      "registryMatches": true
+    },
+    "backend": {
+      "ociTop": "sha256:32f889f75926563c33c0ffa2e19f642b115fea7b4c376852db1fe8083b03e9f3",
+      "platformManifest": "sha256:173f23479fdb9c9ab30e2598b261e096801c3ef61a00db6547f7d1aa6670111f",
+      "configId": "sha256:c4624d6159212a167c2a86c6b4ae55ce6065f09ac7187dc5564e58ca32a0f25b",
+      "actual": [
+        "sha256:c4624d6159212a167c2a86c6b4ae55ce6065f09ac7187dc5564e58ca32a0f25b"
+      ],
+      "dockerId": "sha256:32f889f75926563c33c0ffa2e19f642b115fea7b4c376852db1fe8083b03e9f3",
+      "registry": "sha256:32f889f75926563c33c0ffa2e19f642b115fea7b4c376852db1fe8083b03e9f3",
+      "dockerVerified": true,
+      "runningVerified": true,
+      "registryMatches": true
+    },
+    "model": {
+      "ociTop": "sha256:630252f7c411cb9442ee9cf0dab9ae6eeedc7a47ae0a672f6ff740fbe6b44d05",
+      "platformManifest": "sha256:50cc70d4c4a93217c132d15a619d4a95eb27718339a553e206e98674586b9ed3",
+      "configId": "sha256:aa79f0d6a239a362dd969593a3e6d8f3646a4d4df6b5e89ed7ba9a7529969e0a",
+      "actual": [
+        "sha256:aa79f0d6a239a362dd969593a3e6d8f3646a4d4df6b5e89ed7ba9a7529969e0a"
+      ],
+      "dockerId": "sha256:630252f7c411cb9442ee9cf0dab9ae6eeedc7a47ae0a672f6ff740fbe6b44d05",
+      "registry": "sha256:630252f7c411cb9442ee9cf0dab9ae6eeedc7a47ae0a672f6ff740fbe6b44d05",
+      "dockerVerified": true,
+      "runningVerified": true,
+      "registryMatches": true
+    }
+  },
+  "modelSha256": "7a2e069ac51d9c5b31599f5885b77643833f5e40c368a3afc6c0930a09c9a4ef",
+  "modelMatch": true
+}
