@@ -27,9 +27,10 @@ test('the NT548 demo emits eight distinct synthetic steps through the analyzer c
     // The action assigns notificationId before invoking analyze().
     const sample = readFileSync('test-case-valid-sample.json', 'utf8');
     const emitted: DisciplineDraft[] = [];
-    const { result } = await analyze(sample, async ({ discipline }) => {
+    const { result, models } = await analyze(sample, async ({ discipline }) => {
         emitted.push(discipline);
     });
+    expect(models).toEqual({ parse: 'mock-llm', analyze: 'mock-llm' });
     expect(emitted.map(d => d.code).sort()).toEqual(DISCIPLINE_CODES);
     expect(result.disciplines.map(d => d.code)).toEqual(DISCIPLINE_CODES);
     for (const d of emitted) {

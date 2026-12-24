@@ -7,6 +7,7 @@ import { ValueHelpHandler } from '@cnma/cap-valuehelp/srv';
 
 import { registerAppActivities } from './src/core/ai/activities';
 import { registerAppEmbeddingCorpora } from './src/core/ai/embeddingCorpora';
+import { isAllowedOrigin } from './src/core/corsPolicy';
 import { initEmbeddings } from './src/core/ai/llmClient';
 import { runAiStartupProbes } from './src/core/ai/startupProbes';
 import { classifyRoute, metricsContentType, recordRequest, renderMetrics } from './src/core/metrics';
@@ -48,7 +49,7 @@ cds.on('bootstrap', (app: express.Application) => {
 
     // ===== CORS =====
     app.use(cors({
-        origin: (origin, callback) => callback(null, true),
+        origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
