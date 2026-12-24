@@ -1,5 +1,21 @@
 # Nghiệm thu 8D Copilot · NT548.R12
 
+## Nghiệm thu AWS Academy ngày 22/12/2026
+
+Bản [`13a867d`](https://github.com/duytran2525/nt548-8d-copilot/commit/13a867d628d692a778716adcf7db0bd21ace97d9) chạy trên EC2 của AWS Academy với LLM mô phỏng. Ngưỡng do nhóm đặt. [Dữ liệu gốc và cách tính](submission/evidence/tv2-academy-20261222T145109Z/README.md) · [Ảnh và mẫu đo Grafana](submission/evidence/tv2-academy-grafana-20261224T091834Z/)
+
+| Kịch bản | Kết quả | Lượt chạy |
+|---|---|---|
+| A. Khởi tạo và lưu báo cáo mẫu | Đủ D1–D8, có SHA-256 để đối chiếu | [51087507256](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51087507256) |
+| B1–B3. Cập nhật khi còn tác vụ đang phân tích | Đợi tác vụ xong mới thay Pod, báo cáo giữ nguyên SHA-256 | [51090147745](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51090147745), [51091807602](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51091807602), [51093578428](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51093578428) |
+| C. Hết hạn chờ | Giới hạn 4 giây, dừng sau 4,914 giây, revision giữ nguyên | Chạy qua Session Manager |
+| D. Lỗi HTTP 503 có chủ đích | Smoke test phát hiện lỗi. Hoàn tác và xác minh trong 40 giây. Client thấy lỗi ngắt quãng 45 giây | [51095761185](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/51095761185) |
+| E. Cảnh báo | Firing sau 19,586 giây, resolved sau 4,587 giây | Chạy qua Session Manager |
+
+Smoke test quyết định việc hoàn tác. Cảnh báo chỉ báo cho người vận hành. Cụm có một node và lỗi trong kịch bản D do nhóm tạo ra. Backup đã thử từ PostgreSQL trên k3d, chưa thử từ database Academy.
+
+**Sau nghiệm thu.** Ngày 25/12/2026, nhóm bổ sung bản vá thư viện, giới hạn CORS, nhãn model `mock-llm` cho báo cáo mô phỏng và lệnh xử lý báo cáo kẹt. Các thay đổi này được kiểm tra bằng CI và chưa được triển khai lại lên Academy. Số đo phía trên chỉ thuộc về `13a867d`.
+
 ## Phiên bản ngày 19/12/2026
 
 Mã ứng dụng [`2e5729f`](https://github.com/duytran2525/nt548-8d-copilot/commit/2e5729f9c57c9a0524a4cb9ee7dde38965d4cfac) đã qua cả ba job `app`, `infrastructure` và `model` trong [GitHub Actions 50508472566](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50508472566). Commit đóng gói hồ sơ sau đó giữ nguyên mã ứng dụng. [Bảng 12 ca nghiệm thu](../docs/superpowers/plans/2026-12-19-nt548-8d-copilot.md#e1--ngày-57--nghiệm-thu-tích-hợp) ghi rõ phần nào còn chờ môi trường tích hợp.
@@ -13,7 +29,7 @@ Mã ứng dụng [`2e5729f`](https://github.com/duytran2525/nt548-8d-copilot/com
 | Mô hình và API | [Metrics từ image](submission/evidence/ci-50508472566/model-metrics.json) có mã `7fa79ce491a8da1b` khớp cả ba lần đọc. F1-macro đạt 1,000 trên 15 mẫu mô phỏng. [Đối chứng](submission/evidence/ci-50508472566/rejected.json) đạt 0,167, dưới ngưỡng 0,70. LLM chạy ở chế độ mô phỏng. |
 | Hạ tầng và giám sát | [Tổng kết CI](submission/evidence/ci-50508472566/run.json) ghi nhận Checkov đạt 3 phép kiểm và chặn mẫu mở SSH cho mọi IPv4. Trivy không phát hiện lỗi CRITICAL có bản vá trong ba image. Ba quy tắc Prometheus vượt qua [6 tình huống mô phỏng](tests/alerts/cases.yml). |
 
-**Giới hạn của lần chạy.** Compose khởi động lại backend sau khi báo cáo đã hoàn tất. Để xác minh một tác vụ đang chạy được bảo toàn, cần đóng nhận việc, đợi việc cũ và cập nhật Pod thật. Các bước tiếp theo gồm thử timeout và rollback, đối chiếu model cũ, đo thông báo firing/resolved, [đo k6 trước và sau](perf/README.md) và thử restore từ S3 vào DB tách biệt. PR này chưa triển khai lên AWS.
+**Giới hạn của lần chạy.** Compose khởi động lại backend sau khi báo cáo đã hoàn tất. Để xác minh một tác vụ đang chạy được bảo toàn, cần đóng nhận việc, đợi việc cũ và cập nhật Pod thật. Các bước tiếp theo gồm thử timeout và rollback, đối chiếu model cũ, đo thông báo firing/resolved, [đo k6 trước và sau](perf/README.md) và thử restore từ S3 vào DB tách biệt. Tại thời điểm đó, PR chưa triển khai lên AWS. Các bước vừa nêu đã được thực hiện trong đợt 19–22/12, xem đầu trang.
 
 **Hồ sơ nhóm 4.** [Báo cáo](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide](submission/NT548-8D-Copilot-Slide.pptx) · [Video 35 giây](submission/NT548-8D-Copilot-Minh-chung.webm) · [Hướng dẫn tái hiện](submission/evidence/README.md). Video dựng lại các mốc từ JSON và log đã lọc để trình chiếu ngoại tuyến.
 

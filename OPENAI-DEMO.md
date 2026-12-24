@@ -13,4 +13,10 @@ File riêng cần có OPENAI_API_KEY và OPENAI_MODEL. Nếu bỏ đường dẫ
 3. Đọc **Bản nháp AI** và **Case Overview**. Kỹ sư xử lý và phê duyệt riêng trong **8D Disciplines**. Mở lại báo cáo đã lưu không cần gọi lại mô hình.
 4. Dừng bằng Ctrl+C trong terminal chạy demo. Dữ liệu SQLite và giao diện đã build nằm trong ops/.local/openai-demo, tách khỏi db.sqlite của dự án.
 
+## Bản demo trên Lightsail
+
+Nhóm dựng tạm một máy Lightsail trong tài khoản AWS cá nhân để trình bày ngày 25/12/2026. Máy này không thuộc quy trình GitOps và không dùng làm bằng chứng nghiệm thu. Máy chỉ mở cổng 443, dùng chứng chỉ Let's Encrypt và chặn API khi chưa đăng nhập. EventBridge Scheduler được đặt lịch xóa đúng máy này vào chiều 26/12/2026. Sau đó thu hồi khóa OpenAI của bản demo. Địa chỉ và thông tin đăng nhập được chia sẻ riêng, không ghi vào Git.
+
+## Phạm vi của bản trên máy cá nhân
+
 Đây là bản demo cục bộ dùng xác thực phát triển, chỉ lắng nghe trên 127.0.0.1. Không chuyển tiếp cổng ra Internet. Backend gửi mô tả sự cố, loại sự cố, ngày phát hiện, số lượng, thông tin vật tư và trạm làm việc tới OpenAI trong một yêu cầu. Luồng tạo nháp bỏ qua tìm kiếm tiền lệ, embedding và chẩn đoán độc lập. Các chức năng nâng cao như tạo lại từng bước sử dụng quy trình riêng và có thể vượt hạn mức. Kết quả của demo này không dùng làm bằng chứng nghiệm thu AWS Academy.
