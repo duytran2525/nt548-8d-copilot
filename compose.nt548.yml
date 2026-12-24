@@ -9,6 +9,8 @@ x-backend-runtime: &backend-runtime
     EIGHTD_DEMO_PASSWORD: ${EIGHTD_DEMO_PASSWORD:?Run node ops/scripts/setup-demo.mjs}
     EIGHTD_MODEL_URL: http://model:8000
     MOCK_LLM: "true"
+    NT548_RELEASE_GATE: "true"
+    NT548_TEST_ANALYSIS_DELAY_MS: ${NT548_TEST_ANALYSIS_DELAY_MS:-0}
 
 services:
   postgres:

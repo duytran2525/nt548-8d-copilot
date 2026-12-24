@@ -1,0 +1,13 @@
+{
+  "runId": "drain-it-1797701435811",
+  "appSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "testAnalysisDelayMs": 15000,
+  "concurrentSubmissions": 20,
+  "acceptedCount": 10,
+  "rejectedCount": 10,
+  "rejectionStatus": 503,
+  "rejectionCode": "ANALYSIS_DRAINING",
+  "reopenedReportId": "97c0e217-4a5c-4c13-bfc6-e01ef612d366",
+  "dbDeltaVerified": true,
+  "result": "passed"
+}

@@ -1,0 +1,24 @@
+{
+  "mode": "continuity",
+  "baseUrl": "http://frontend.eightd-demo.svc.cluster.local:8080",
+  "reportId": "78e6b049-418f-4953-b77f-2c7678439015",
+  "expectedModelVersion": "7a2e069ac51d9c5b",
+  "setupId": "k3d-eightd-nt548-incluster",
+  "appSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "scriptSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "endedAt": "2026-12-19T17:51:46.619Z",
+  "seconds": 75,
+  "elapsedMs": 75001.320266,
+  "requests": 76,
+  "dropped": 0,
+  "httpFailed": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 76
+  },
+  "invalidPayload": {
+    "fails": 76,
+    "rate": 0,
+    "passes": 0
+  }
+}

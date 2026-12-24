@@ -1,6 +1,35 @@
-# Minh chứng kiểm thử local · NT548.R12
+# Nghiệm thu 8D Copilot · NT548.R12
 
-## Kiểm tra được ghi nhận
+## Phiên bản ngày 19/12/2026
+
+Mã ứng dụng [`2e5729f`](https://github.com/duytran2525/nt548-8d-copilot/commit/2e5729f9c57c9a0524a4cb9ee7dde38965d4cfac) đã qua cả ba job `app`, `infrastructure` và `model` trong [GitHub Actions 50508472566](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/50508472566). Commit đóng gói hồ sơ sau đó giữ nguyên mã ứng dụng. [Bảng 12 ca nghiệm thu](../docs/superpowers/plans/2026-12-19-nt548-8d-copilot.md#e1--ngày-57--nghiệm-thu-tích-hợp) ghi rõ phần nào còn chờ môi trường tích hợp.
+
+| Phép kiểm | Quan sát và nguồn đối chiếu |
+|---|---|
+| Mốc gốc | [Thử API giả lập](../docs/minh-chung-nt548/smoke-local.json) cho thấy bản `865ea90` vẫn báo thành công khi trạng thái là `Failed` hoặc `Analyzing`. Bản mới đòi đúng ID, trạng thái `Analyzed`, đủ tám bước có nội dung và chỉ chờ tối đa 120 giây. |
+| Máy phát triển | [Mốc gốc](submission/evidence/tv1-baseline-865ea90/run.json) có 1.446 bài Jest đạt. [Bản mới](submission/evidence/tv1-local-2e5729f/run.json) có 1.484 bài đạt, tăng 38 bài. Cả hai bỏ qua 22 bài Graph. Hai phép kiểm TypeScript, 28 bài Node và 19 bài Python đều đạt trên bản mới. |
+| Tiếp nhận việc trên PostgreSQL | Khi khóa đóng, [API trả 503 kèm ANALYSIS_DRAINING](submission/evidence/ci-50508472566/admission.json) và số dòng báo cáo không tăng. CI mở khóa của chính lượt thử rồi tạo báo cáo qua SAP CAP. Bảng khóa nằm trong DB tạm của CI. |
+| Dữ liệu qua hai lần khởi động lại | Cùng ID `167b4116-1612-4a28-b50d-e21588610ca1`, cùng D1–D8 và cùng SHA-256 ở ba thời điểm [trước](submission/evidence/ci-50508472566/smoke.json), [sau lần 1](submission/evidence/ci-50508472566/smoke-after-1.json) và [sau lần 2](submission/evidence/ci-50508472566/smoke-after-2.json). [Cố ý đổi hash](submission/evidence/ci-50508472566/smoke-mismatch.json) khiến lệnh thoát mã 1 đúng lý do. |
+| Mô hình và API | [Metrics từ image](submission/evidence/ci-50508472566/model-metrics.json) có mã `7fa79ce491a8da1b` khớp cả ba lần đọc. F1-macro đạt 1,000 trên 15 mẫu mô phỏng. [Đối chứng](submission/evidence/ci-50508472566/rejected.json) đạt 0,167, dưới ngưỡng 0,70. LLM chạy ở chế độ mô phỏng. |
+| Hạ tầng và giám sát | [Tổng kết CI](submission/evidence/ci-50508472566/run.json) ghi nhận Checkov đạt 3 phép kiểm và chặn mẫu mở SSH cho mọi IPv4. Trivy không phát hiện lỗi CRITICAL có bản vá trong ba image. Ba quy tắc Prometheus vượt qua [6 tình huống mô phỏng](tests/alerts/cases.yml). |
+
+**Giới hạn của lần chạy.** Compose khởi động lại backend sau khi báo cáo đã hoàn tất. Để xác minh một tác vụ đang chạy được bảo toàn, cần đóng nhận việc, đợi việc cũ và cập nhật Pod thật. Các bước tiếp theo gồm thử timeout và rollback, đối chiếu model cũ, đo thông báo firing/resolved, [đo k6 trước và sau](perf/README.md) và thử restore từ S3 vào DB tách biệt. PR này chưa triển khai lên AWS.
+
+**Hồ sơ nhóm 4.** [Báo cáo](submission/NT548-8D-Copilot-Bao-cao.docx) · [Slide](submission/NT548-8D-Copilot-Slide.pptx) · [Video 35 giây](submission/NT548-8D-Copilot-Minh-chung.webm) · [Hướng dẫn tái hiện](submission/evidence/README.md). Video dựng lại các mốc từ JSON và log đã lọc để trình chiếu ngoại tuyến.
+
+![Ba lần đọc cùng một báo cáo, kèm ca cố ý dùng hash sai](submission/evidence/ci-50508472566/restart-replay.png)
+
+*Ảnh trích từ video minh chứng. Để đọc đầy đủ mã SHA-256, xem ba tệp JSON của lần chạy Compose trong bảng trên.*
+
+## Diễn tập AWS Academy ngày 01/12/2026
+
+Trong [lượt 46622539923](https://github.com/duytran2525/nt548-8d-copilot/actions/runs/46622539923), Argo CD báo Healthy lúc 10:08:01 UTC. Một giây sau API trả 503. Đến 10:08:51, smoke đọc lại được cùng báo cáo. [Log triển khai](../docs/minh-chung-nt548/46622539923/deploy-excerpt.txt) ghi **49 giây tính từ khi bắt đầu hoàn tác**. Cần đo riêng khoảng gián đoạn người dùng quan sát được.
+
+## Các đợt nghiệm thu trước đó
+
+Những bảng dưới đây lưu kết quả của các phiên bản cũ để đối chiếu. Mỗi lượt có bộ ID và revision riêng.
+
+### Kiểm tra được ghi nhận
 
 | Phép kiểm | Kết quả |
 |---|---|
@@ -21,7 +50,7 @@
 
 Điểm F1 trên dữ liệu mô phỏng dùng để kiểm chứng quy trình phát hành. Báo cáo chất lượng trên dữ liệu vận hành cần một bộ đánh giá riêng.
 
-## Lượt diễn tập GitOps đã nghiệm thu
+### Lượt diễn tập GitOps đã nghiệm thu
 
 | Giai đoạn | Revision của repo GitOps local | Kết quả |
 |---|---|---|
@@ -31,11 +60,11 @@
 
 Thời gian 43,7 giây được đo từ lúc bắt đầu `git revert` tới khi smoke test của revision hoàn tác trả kết quả thành công. Script ghi bằng chứng lượt chạy vào `ops/.local/gitops-evidence.json`.
 
-## Phạm vi nghiệm thu local
+### Phạm vi nghiệm thu local
 
 Đợt local sử dụng Docker, K3s, dữ liệu mẫu và cấu hình mô phỏng LLM. Mô hình gợi ý được huấn luyện và phục vụ riêng bằng scikit-learn. Kết quả triển khai thật được ghi ở phần AWS Academy bên dưới.
 
-## Nghiệm thu trên AWS Academy
+### Nghiệm thu trên AWS Academy
 
 | Phép kiểm | Kết quả |
 |---|---|

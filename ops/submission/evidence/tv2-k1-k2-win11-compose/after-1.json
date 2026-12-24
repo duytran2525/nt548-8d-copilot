@@ -1,0 +1,34 @@
+{
+  "mode": "steady",
+  "baseUrl": "http://127.0.0.1:8088",
+  "reportId": "112f0299-6554-433e-bdf6-832a1597822d",
+  "expectedModelVersion": "7a2e069ac51d9c5b",
+  "setupId": "win11-docker-compose-loopback",
+  "appSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "scriptSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "endedAt": "2026-12-19T17:25:11.557Z",
+  "seconds": 120,
+  "elapsedMs": 120017.2109,
+  "requests": 1202,
+  "dropped": 0,
+  "httpFailed": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 1202
+  },
+  "invalidPayload": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 1202
+  },
+  "reports": {
+    "requests": 961,
+    "samples": 961,
+    "p95Ms": 17.541
+  },
+  "suggest": {
+    "requests": 241,
+    "samples": 241,
+    "p95Ms": 24.9568
+  }
+}

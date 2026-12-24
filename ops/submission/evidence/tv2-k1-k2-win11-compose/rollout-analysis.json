@@ -1,0 +1,16 @@
+{
+  "setupId": "k3d-eightd-nt548-incluster",
+  "reportId": "78e6b049-418f-4953-b77f-2c7678439015",
+  "appSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "scriptSha": "275bfcc48f6b202f827e267ad0f703e3e40d7936",
+  "resolutionSeconds": 1,
+  "samples": 76,
+  "failedSamples": 0,
+  "timeouts": 0,
+  "longestFailureStreak": 0,
+  "firstFailureAt": null,
+  "stableAt": null,
+  "stableAtEnd": true,
+  "disruptionSeconds": null,
+  "revertSeconds": null
+}

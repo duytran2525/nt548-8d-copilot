@@ -21,8 +21,8 @@ db.sqlite*
 
 # Environment and credentials
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 default-env.json
 
 # Logs

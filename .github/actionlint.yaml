@@ -1,4 +1,5 @@
 self-hosted-runner:
   labels:
     - nt548-academy
+    - nt548-8d-tv2
     - nt548-labs

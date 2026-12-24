@@ -1,0 +1,15 @@
+{
+  "runId": "local-p0-01",
+  "createdAt": "2026-12-19T16:58:03Z",
+  "mode": "compose",
+  "namespace": "eightd-demo",
+  "appSha": "865ea90b3f1b76dbd47eab52b97e9041dadedef0",
+  "dbName": "eightd_demo",
+  "dbMajor": "16",
+  "extensions": ["pg_trgm", "uuid-ossp", "vector"],
+  "sizeBytes": 605684,
+  "sha256": "aa7e7187e84d5cf7433bbc3668582b36e9b2477470b64693272ba83f0033c3eb",
+  "s3Uri": "",
+  "s3Verified": false,
+  "fingerprint": {"reports" : 46, "disciplines" : 368, "reviewEvents" : 108, "analyzedWithInvalidDisciplines" : 0, "reportsSha256" : "baa4927222b62e66a2711dd2da7b691608d279580287baff749a4e15044b58ec", "disciplinesSha256" : "f0c1f52fb2eb2cdb4e2d77010cd08972869c6ed8c54b3f6ab4c8c99370c065d0", "reviewEventsSha256" : "1ac3b5c80b350461687d041a0ea23da43329746e76609b5a1fdc323fe98c3993"}
+}

@@ -7,10 +7,45 @@
 ## Mở lại môi trường
 
 1. Mở Learner Lab, chọn **Start Lab**, đợi AWS chuyển xanh và cập nhật thông tin phiên ngắn hạn vào profile `nt548`. Vùng triển khai là `us-east-1`.
-2. Kiểm tra EC2 báo `Online` trong Systems Manager, rồi kiểm tra runner `eightd-academy` báo online trong repo GitHub private. EC2 dùng `LabInstanceProfile` do bài lab cấp.
-3. Chạy workflow `NT548 Academy deployment` trên `nt548/8d-devops`. Biến repo `ENABLE_NT548_ACADEMY` phải bằng `true`. Dùng `simulate_fault=false` để triển khai tốt, rồi `simulate_fault=true` để diễn tập tự hoàn tác.
+2. Kiểm tra EC2 báo `Online` trong Systems Manager, rồi kiểm tra runner `eightd-academy-tv2` báo **Idle** trong repo GitHub private. EC2 dùng `LabInstanceProfile` do bài lab cấp.
+3. Sau khi được duyệt, chạy `NT548 Academy deployment` trên `nt548/8d-devops` với `ENABLE_NT548_ACADEMY=true`. Khi Git nội bộ chưa có HEAD và cụm demo trống, chọn `release_mode=bootstrap` và `simulate_fault=false`. Những lần sau dùng `upgrade` cùng UUID và SHA-256 D1–D8 của báo cáo đã phân tích trên EC2. Chỉ bật `simulate_fault` trong buổi diễn tập được duyệt.
 
 Pipeline ghi các revision vào `/srv/eightd/gitops` trên EC2. Argo CD đọc repo manifest qua dịch vụ Git nội bộ. Image được đóng gói thành artifact sau kiểm tra, phát hành vào GHCR private và lưu digest trong `nt548-registry-evidence`. Runner trên EC2 nhập chính image từ artifact của cùng lượt chạy vào K3s và kiểm tra kết quả qua lệnh giới hạn quyền. Quy trình Academy dùng quyền do lab cấp.
+
+## Runner riêng của TV2
+
+Job `deploy` của `nt548-academy.yml` chọn `[self-hosted, linux, x64, nt548-8d-tv2]`. Giữ nguyên runner `eightd-academy` của TV1 và nhãn `nt548-academy` cho các bài lab. Không thêm nhãn đó vào runner TV2, kể cả khi runner TV1 đang Offline.
+
+Trên EC2 TV2, kiểm tra máy qua SSM và đối chiếu định danh EC2 trong state riêng của TV2 với cloud-init và DMI. Không in giá trị ra terminal. Sau khi đối chiếu, quản trị viên tạo tệp xác thực một lần bằng quyền root trên đúng máy. Lệnh dưới đây từ chối ghi đè tệp cũ.
+
+```bash
+set -euo pipefail
+pin=/etc/eightd-academy-tv2.sha256
+test ! -e "$pin"
+test ! -L "$pin"
+test -s /var/lib/cloud/data/instance-id
+[[ "$(cat /var/lib/cloud/data/instance-id)" == "$(cat /sys/class/dmi/id/board_asset_tag)" ]]
+( set -C; umask 022; sha256sum /sys/class/dmi/id/board_asset_tag > "$pin" )
+```
+
+Chủ repo kiểm tra tên và nhãn mới chưa được dùng, rồi cấp mã đăng ký ngắn hạn qua kênh riêng. Chạy `config.sh` bằng `eightd-ci` trong thư mục runner trên EC2 đã xác minh. Nhập mã tại lời nhắc ẩn, không đưa vào dòng lệnh hoặc log. Giữ các nhãn mặc định. Không dùng `--replace`.
+
+```bash
+./config.sh --url https://github.com/duytran2525/nt548-8d-copilot --name eightd-academy-tv2 --labels nt548-8d-tv2 --work _work
+```
+
+Sau khi cấu hình thành công, quản trị viên cài dịch vụ bằng `sudo ./svc.sh install eightd-ci` và `sudo ./svc.sh start` tại thư mục runner. Đối chiếu tên, tài khoản tiến trình, trạng thái lắng nghe và trạng thái **Idle** trên GitHub. Nếu đã có cấu hình hoặc service, kiểm tra hiện trạng trước khi làm tiếp.
+
+Bước đầu của job kiểm tra tên runner, hệ điều hành, kiến trúc, tài khoản, dấu xác thực máy do root quản lý, dịch vụ K3s và Git nội bộ, nhánh `gitops-demo` và helper. Nếu sai, job dừng trước checkout. Khi đổi máy, xác minh lại máy đích với người quản lý state trước khi tạo dấu xác thực mới. Không sao chép dấu xác thực giữa hai máy.
+
+## Đối chiếu bản phát hành mới
+
+Tại [PR tích hợp](https://github.com/duytran2525/nt548-8d-copilot/pull/1), GitHub Actions kiểm thử Compose, PostgreSQL, mô hình và quy tắc Prometheus trên runner tạm. Chỉ một lần chạy Academy đã triển khai và xác minh mới là bằng chứng trên EC2.
+
+1. Trước khi chạy, kiểm tra nhánh đích và nhãn runner `nt548-8d-tv2`. Nếu có `NT548_GITOPS_REPOSITORY`, ghi nhận cả SHA nguồn manifest ở nhánh `gitops-demo` của repo đó.
+2. Trong `nt548-app-evidence`, đối chiếu `evidence/model-metrics.json` lấy từ image với mã API trong các tệp `smoke*.json` của ca đạt. Tệp `smoke-mismatch.json` là ca âm phải bị từ chối. `nt548-model-baseline` chỉ chứa kết quả đối chứng.
+3. Trong lượt Academy, `nt548-verified-images` mang theo `image-ids.json` và `model-metrics.json`. Job publish kiểm tra cả ba ID, đối chiếu metrics rồi tải lên GHCR. Job deploy nhận thêm `nt548-registry-digests.txt` và truyền `EIGHTD_RELEASE_ARTIFACT_DIR` cho `set-release.mjs`. Kết quả là `ops/k8s/release.json` ở repo GitOps nội bộ.
+4. **Trước khi diễn tập R3**, cần ghép migration và helper đóng/mở gate, cập nhật lệnh verify trên node để nhận ID, hash, mã mô hình theo revision và đặt thời hạn cho kiểm tra đầy đủ. Xem [giao diện bàn giao](README.md) và [checklist R3](../docs/superpowers/plans/2026-12-19-nt548-8d-copilot.md). Luồng verify cũ chỉ kiểm tra nhanh. Không dùng kết quả đó để kết luận rằng tác vụ đang chạy được bảo toàn.
 
 ## Mở ứng dụng và bảng điều khiển
 
@@ -39,7 +74,7 @@ terraform -chdir=ops/terraform output -json -state=../.local/academy/academy.tfs
     Set-Content ops/.local/academy/resources.json -Encoding utf8NoBOM
 ```
 
-Node dùng Ubuntu 24.04. Với địa chỉ SSH có thể truy cập trực tiếp, chạy `ansible-playbook -i <inventory> -e academy_gitops=true ops/ansible/k3s.yml`. Khi quản trị qua Systems Manager, chuyển `ops/ansible` cùng `ops/scripts/cloud-smoke.py` và `ops/scripts/academy-node.sh` vào máy, cài `ansible-core` và chạy playbook qua inventory `localhost,` với `-c local`. Sau đó đăng ký runner Linux x64 với nhãn `nt548-academy` cho repo riêng. Chạy dịch vụ runner bằng tài khoản `eightd-ci` đã tạo bởi Ansible.
+Node dùng Ubuntu 24.04. Với địa chỉ SSH có thể truy cập trực tiếp, chạy `ansible-playbook -i <inventory> -e academy_gitops=true ops/ansible/k3s.yml`. Khi quản trị qua Systems Manager, chuyển `ops/ansible` cùng `ops/scripts/cloud-smoke.py`, `ops/scripts/academy-gate.sh` và `ops/scripts/academy-node.sh` vào máy, cài `ansible-core` và chạy playbook qua inventory `localhost,` với `-c local`. Sau đó làm theo mục [Runner riêng của TV2](#runner-riêng-của-tv2).
 
 ## Kiểm soát chi phí
 

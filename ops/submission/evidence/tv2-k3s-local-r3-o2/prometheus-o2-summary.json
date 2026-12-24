@@ -1,0 +1,16 @@
+{
+  "windowUtc": "2026-12-19T17:37:50Z..2026-12-19T17:39:05Z",
+  "backendHealthAllSamples": 1,
+  "modelHealthAllSamples": 1,
+  "reportsApiFirstFailScrapeUtc": "2026-12-19T17:37:55Z",
+  "reportsApiFirstFailHttpStatus": 503,
+  "reportsApiFirstOkScrapeUtc": "2026-12-19T17:38:55Z",
+  "reportsApiFirstOkHttpStatus": 200,
+  "firingReceivedUtc": "2026-12-19T17:38:11.521766Z",
+  "firingDelaySecondsFromScrape": 16.5,
+  "firingTargetSeconds": 30,
+  "resolvedReceivedUtc": "2026-12-19T17:39:01.521020Z",
+  "resolvedDelaySecondsFromScrape": 6.5,
+  "resolvedTargetSeconds": 60,
+  "result": "passed"
+}

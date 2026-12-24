@@ -19,6 +19,7 @@
     "seed:graph": "cds bind --exec --profile graph -- node --import ./node_modules/tsx/dist/loader.mjs scripts/seed-graph-library.mjs",
     "predev": "npm run bundle:library",
     "dev": "concurrently -k -p \"[{name}]\" -c \"cyan.bold,magenta.bold\" -n \"BE,FE\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "demo:openai": "node scripts/openai-demo.cjs",
     "dev:local": "concurrently -k -p \"[{name}]\" -c \"cyan.bold,magenta.bold\" -n \"BE,FE\" \"npm run dev:backend:local\" \"npm run dev:frontend\"",
     "dev:pg": "concurrently -k -p \"[{name}]\" -c \"cyan.bold,magenta.bold\" -n \"BE,FE\" \"npm run dev:backend:pg\" \"npm run dev:frontend\"",
     "dev:backend": "tsx node_modules/@sap/cds-dk/bin/cds-tsx.js watch --profile local --port 4008 --exclude app,dist,gen,mock-data,docs,plans,resources,db.sqlite,db.sqlite-wal,db.sqlite-shm < NUL",
@@ -64,7 +65,8 @@
     "express": "^4.21.2",
     "passport": "^0.7.0",
     "pg": "^8.13.1",
-    "pgvector": "^0.2.0"
+    "pgvector": "^0.2.0",
+    "prom-client": "^15.1.3"
   },
   "devDependencies": {
     "@cap-js/cds-types": "^0.9.0",

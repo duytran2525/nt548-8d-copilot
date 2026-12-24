@@ -9,6 +9,12 @@
 - [User and judge guide](USER-AND-JUDGE-GUIDE.md) - Product navigation, guided tours and the review workflow.
 - [NT548 DevOps guide](../ops/README.md) - CI/CD, GitOps, infrastructure and demo instructions.
 
+## NT548 team plan (Vietnamese)
+
+- [Seven-day roadmap](LO_TRINH_7_NGAY_NT548.md) - Start here for TV1 and TV2 responsibilities, deadlines and acceptance criteria.
+- [Implementation checklist](superpowers/plans/2026-12-19-nt548-8d-copilot.md) - Find the tasks assigned to each member, test steps and expected evidence.
+- [Baseline assessment](DANH_GIA_NT548_8D_COPILOT.md) - Review the gaps at `865ea90`, the local smoke test and the earlier AWS Academy drill.
+
 ## Product and workflow
 
 - [AI requirements](<AI Requirements - 8D Copilot POC.md>) - POC scope, input data, step requirements and acceptance criteria.

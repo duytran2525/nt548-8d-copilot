@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { OpenAIDraft } from './openai-demo';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -82,8 +83,9 @@ function formatEur(v: number | null) {
     }).format(v);
 }
 
-type MainTab = 'disciplines' | 'evidence' | 'summary';
+type MainTab = 'draft' | 'disciplines' | 'evidence' | 'summary';
 
+const demoModel = import.meta.env.VITE_OPENAI_DEMO_MODEL;
 const MAIN_TABS: { value: MainTab; label: string; icon: typeof Layers }[] = [
     { value: 'disciplines', label: '8D Disciplines', icon: Layers },
     { value: 'evidence', label: 'Evidence', icon: Database },
@@ -98,7 +100,7 @@ export function EightDDetailPage() {
     const [showAudit, setShowAudit] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [activeDiscipline, setActiveDiscipline] = useState('D1');
-    const [mainTab, setMainTab] = useState<MainTab>('disciplines');
+    const [mainTab, setMainTab] = useState<MainTab>(demoModel ? 'draft' : 'disciplines');
     useTourControl('caseDetail.tab', setMainTab);
     /*
      * Bước mà tab Evidence phải mở sẵn khi người dùng bấm badge từ tab bên kia.
@@ -219,6 +221,8 @@ export function EightDDetailPage() {
     const disciplines = [...(report.disciplines ?? [])].sort((a, b) => a.sequence - b.sequence);
     const customerFacing = isCustomerComplaint(report.origin);
     const running = report.status === 'Analyzing';
+    const showDraft = demoModel && !running && report.status !== 'Failed' &&
+        report.aiModelParse === 'local' && report.aiModelAnalyze?.startsWith('gpt-') && disciplines.length === 8;
     const caseActions = parseCaseActions(report.caseContext);
 
     const handleExportExcel = async () => {
@@ -238,7 +242,7 @@ export function EightDDetailPage() {
         <div className="p-6 md:p-8 w-full min-w-0 space-y-6">
 
             {/* ── Header ── */}
-            <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className={cn('flex flex-col justify-between gap-4', demoModel ? '2xl:flex-row 2xl:items-start' : 'md:flex-row md:items-start')}>
                 <div className="min-w-0" data-tour="case-header">
                     <Button variant="ghost" size="sm" className="-ml-2 mb-1" onClick={() => {
                         void queryClient.invalidateQueries({ queryKey: ['8d'] });
@@ -278,7 +282,7 @@ export function EightDDetailPage() {
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                <div className={cn('flex items-center gap-2 flex-wrap', !demoModel && 'shrink-0')}>
                     <Button
                         variant="outline"
                         size="sm"
@@ -331,8 +335,9 @@ export function EightDDetailPage() {
             {running && (
                 <div className="flex items-center gap-2 text-sm text-info bg-info/5 border border-info/20 rounded-lg px-4 py-3">
                     <Spinner className="w-4 h-4" />
-                    Analysis in progress - extracting facts, then drafting the eight disciplines.
-                    This page updates automatically.
+                    {demoModel
+                        ? 'OpenAI đang soạn bản nháp D1–D8. Trang sẽ tự cập nhật khi có kết quả.'
+                        : 'Analysis in progress - extracting facts, then drafting the eight disciplines. This page updates automatically.'}
                 </div>
             )}
 
@@ -343,7 +348,9 @@ export function EightDDetailPage() {
                     <div>
                         <p className="font-medium">Analysis failed</p>
                         <p className="text-sm mt-1 text-muted-foreground">
-                            An error occurred during AI analysis execution. Please retry running the analysis or inspect the browser console for details.
+                            {demoModel && report.errorMessage?.includes('429')
+                                ? 'OpenAI đang giới hạn yêu cầu. Hãy chờ một phút hoặc kiểm tra hạn mức API trước khi bấm Re-analyze.'
+                                : 'An error occurred during AI analysis execution. Please retry running the analysis or inspect the browser console for details.'}
                         </p>
                     </div>
                 </div>
@@ -351,8 +358,13 @@ export function EightDDetailPage() {
 
             {/* ── Main Content ── */}
             <CaseProvenanceProvider caseContext={report.caseContext} precedentsJson={report.precedentsJson} reportID={id}>
-                <Tabs value={mainTab} onValueChange={(v) => setMainTab(v as MainTab)} className="w-full space-y-6">
-                    <TabsList data-tour="case-tabs" className="h-10 w-full max-w-lg gap-1 rounded-xl border border-border/80 bg-muted/60 p-1">
+                <Tabs value={mainTab === 'draft' && !showDraft ? 'disciplines' : mainTab} onValueChange={(v) => setMainTab(v as MainTab)} className={showDraft ? 'w-full space-y-2' : 'w-full space-y-6'}>
+                    <TabsList data-tour="case-tabs" className={cn('h-10 w-full gap-1 rounded-xl border border-border/80 bg-muted/60 p-1', showDraft ? 'max-w-2xl flex-wrap h-auto' : 'max-w-lg')}>
+                        {showDraft && (
+                            <TabsTrigger value="draft" className="h-8 flex-1 gap-1.5 rounded-lg text-xs font-semibold">
+                                <Sparkles className="size-3.5" /> Bản nháp AI
+                            </TabsTrigger>
+                        )}
                         {MAIN_TABS.map(({ value, label, icon: Icon }) => (
                             <TabsTrigger
                                 key={value}
@@ -365,6 +377,11 @@ export function EightDDetailPage() {
                         ))}
                     </TabsList>
 
+                    {showDraft && (
+                        <TabsContent value="draft">
+                            <OpenAIDraft report={report} steps={disciplines} />
+                        </TabsContent>
+                    )}
                     <TabsContent value="disciplines" className="mt-0 outline-none">
                         <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
 
