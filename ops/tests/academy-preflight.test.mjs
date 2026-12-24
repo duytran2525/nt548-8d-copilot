@@ -21,7 +21,7 @@ test('exercise the workflow preflight against a disposable host fixture', t => {
     const dir = mkdtempSync(join(tmpdir(), 'tv2-preflight-'));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const bash = process.platform === 'win32' ? 'D:\\Git\\bin\\bash.exe' : 'bash';
-    const script = deploy.split('        run: |\n')[1].split('\n      - uses: actions/checkout@v4')[0]
+    const script = deploy.split('        run: |\n')[1].split('\n      - uses: actions/checkout@')[0]
         .replaceAll('/etc/eightd-academy-tv2.sha256', 'host.sha256')
         .replaceAll('/sys/class/dmi/id/board_asset_tag', 'machine')
         .replaceAll('/usr/local/lib/eightd/academy-node', './helper.exe');
