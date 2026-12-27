@@ -30,5 +30,12 @@ case "${1:-}:$#" in
         [[ $3 =~ ^[a-zA-Z0-9._-]{1,64}$ ]] || exit 2
         exec /usr/local/lib/eightd/academy-gate.sh "$2" "$3"
         ;;
-    *) echo "Expected import, verify <rev> [model | id hash model], or gate <status|close|wait|open> [run-id]" >&2; exit 2 ;;
+    gate:4)
+        # Pod-loss recovery: mark one stale Analyzing report Failed while this run holds the gate.
+        [[ $2 == "fail" ]] || exit 2
+        [[ $3 =~ ^[a-zA-Z0-9._-]{1,64}$ ]] || exit 2
+        [[ $4 =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]] || exit 2
+        exec /usr/local/lib/eightd/academy-gate.sh fail "$3" "$4"
+        ;;
+    *) echo "Expected import, verify <rev> [model | id hash model], gate <status|close|wait|open> [run-id], or gate fail <run-id> <report-id>" >&2; exit 2 ;;
 esac

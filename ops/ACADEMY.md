@@ -52,7 +52,7 @@ Tại [PR tích hợp](https://github.com/duytran2525/nt548-8d-copilot/pull/1), 
 Job bị hủy, quá giờ hoặc mất runner có thể để cổng tiếp nhận ở trạng thái đóng. Khi đó ứng dụng vẫn cho đọc báo cáo, còn yêu cầu phân tích mới nhận HTTP 503. Đây là trạng thái an toàn. Không bấm **Cancel** khi job `deploy` đang chạy. Để mở lại, vào node qua Session Manager:
 
 ```bash
-sudo /usr/local/lib/eightd/academy-gate.sh status
+sudo /usr/local/lib/eightd/academy-node gate status
 sudo git -C /srv/eightd/gitops log -3 --oneline
 sudo k3s kubectl -n argocd get application eightd
 sudo k3s kubectl -n eightd-demo get pods
@@ -61,17 +61,17 @@ sudo k3s kubectl -n eightd-demo get pods
 1. Ghi lại `ownerRun`. Kiểm tra trên GitHub rằng lượt đó đã kết thúc.
 2. Kiểm tra Argo CD báo `Synced / Healthy` ở đúng HEAD và mọi Pod đều sẵn sàng. Nếu HEAD là bản lỗi, hoàn tác commit đó trước khi mở cổng.
 3. Đọc lại báo cáo mẫu bằng lệnh `verify` của `academy-node.sh`, dùng ID, SHA-256 và mã mô hình của revision đang chạy.
-4. Mở cổng bằng đúng chủ cũ: `sudo /usr/local/lib/eightd/academy-gate.sh open <ownerRun>`.
+4. Mở cổng bằng đúng chủ cũ: `sudo /usr/local/lib/eightd/academy-node gate open <ownerRun>`.
 
 Nếu Pod chết khi đang phân tích, báo cáo có thể kẹt ở `Analyzing` và lượt phát hành sau sẽ đợi đến hết hạn. Sau khi xác nhận Pod cũ đã mất, chuyển đúng báo cáo đó sang `Failed` rồi mở cổng:
 
 ```bash
-sudo /usr/local/lib/eightd/academy-gate.sh close recover-1
-sudo /usr/local/lib/eightd/academy-gate.sh fail recover-1 <report-id>
-sudo /usr/local/lib/eightd/academy-gate.sh open recover-1
+sudo /usr/local/lib/eightd/academy-node gate close recover-1
+sudo /usr/local/lib/eightd/academy-node gate fail recover-1 <report-id>
+sudo /usr/local/lib/eightd/academy-node gate open recover-1
 ```
 
-Lệnh `fail` chỉ nhận một ID, đòi cổng do đúng chủ giữ và từ chối báo cáo vừa thay đổi trong 10 phút gần nhất. Node dựng trước ngày 25/12/2026 cần chạy lại playbook để có lệnh này.
+Các lệnh đi qua `academy-node`, lệnh duy nhất mà quy tắc sudoers cho phép tài khoản `eightd-ci` chạy. Lệnh `fail` chỉ nhận một ID, đòi cổng do đúng chủ giữ và từ chối báo cáo vừa thay đổi trong 10 phút gần nhất. Hàng của cổng bị khóa trong lúc cập nhật báo cáo, nên lệnh `open` không thể chen vào giữa. Node dựng trước ngày 25/12/2026 cần chạy lại playbook để có lệnh này.
 
 ## Mở ứng dụng và bảng điều khiển
 
